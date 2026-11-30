@@ -73,6 +73,9 @@
         <command name="switch right" code="WSpcswrt" description="Switch to the Space on the right.">
             <cocoa class="WhichSpace.SwitchRightCommand"/>
         </command>
+        <command name="switch to" code="WSpcswob" description="Switch to a Space on its own display. Positions count fullscreen Spaces.">
+            <direct-parameter type="space" description="The Space to show, e.g. space 2 of display 2 or current space."/>
+        </command>
         <command name="switch to previous space" code="WSpcswpv" description="Switch back to the Space last visited on the current display.">
             <cocoa class="WhichSpace.SwitchToPreviousSpaceCommand"/>
         </command>
@@ -148,6 +151,9 @@
             </property>
             <responds-to command="reset">
                 <cocoa method="handleResetScriptCommand:"/>
+            </responds-to>
+            <responds-to command="switch to">
+                <cocoa method="handleSwitchToScriptCommand:"/>
             </responds-to>
         </class>
     </suite>

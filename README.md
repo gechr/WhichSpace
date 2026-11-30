@@ -205,8 +205,11 @@ AppleScript exposes the same state through `space` and `display` objects. Settin
 ##### Switching
 
 ```bash
-# Switch to a specific Space by number
+# Switch by number (follows the numbering preference)
 osascript -e 'tell application "WhichSpace" to switch to space number 3'
+
+# Switch by position on a display (counts fullscreen Spaces)
+osascript -e 'tell application "WhichSpace" to switch to space 2 of display 2'
 
 # Switch by label on the current display
 osascript -e 'tell application "WhichSpace" to switch to space named "Studio"'

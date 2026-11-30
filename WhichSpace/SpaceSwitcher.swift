@@ -244,6 +244,10 @@ enum SpaceSwitcher {
         switchToTarget(.id(targetSpaceID), fromStatusItemClick: fromStatusItemClick)
     }
 
+    @MainActor static func switchToSpace(position: Int, onDisplay displayID: String) -> Bool {
+        switchToTarget(.local(position, onDisplay: displayID))
+    }
+
     @MainActor private static func switchToTarget(
         _ target: SwitchTarget,
         fromStatusItemClick: Bool = false
@@ -267,6 +271,8 @@ enum SpaceSwitcher {
             return false
         }
         switch route {
+        case .alreadyVisible:
+            return true
         case let .activeDisplay(spaceID):
             return switchToSpace(id: spaceID, on: receiving, classic: classic, connection: conn)
         case let .targetedGesture(displayID, spaceID, location):
@@ -615,15 +621,15 @@ enum SpaceSwitcher {
     /// runner's active Space.
     enum SwitchTarget {
         case id(Int)
-        case local(Int)
+        case local(Int, onDisplay: String? = nil)
         case global(Int)
 
         func space(in displays: [ManagedDisplay], receivingDisplayID: String) -> ManagedSpace? {
             switch self {
             case let .id(id):
                 return displays.lazy.compactMap { $0.spaces.first { $0.id == id } }.first
-            case let .local(position):
-                guard let display = displays.first(where: { $0.identifier == receivingDisplayID }),
+            case let .local(position, displayID):
+                guard let display = displays.first(where: { $0.identifier == (displayID ?? receivingDisplayID) }),
                       position > 0, position <= display.spaces.count
                 else {
                     return nil
@@ -639,6 +645,7 @@ enum SpaceSwitcher {
     }
 
     enum DesktopSwitchRoute: Equatable {
+        case alreadyVisible
         case focusedDisplay(spaceID: Int)
         case fullscreen(spaceID: Int)
         case activeDisplay(spaceID: Int)
@@ -664,10 +671,15 @@ enum SpaceSwitcher {
         else {
             return nil
         }
-        if space.isFullscreen, case .local = target {
-            return .fullscreen(spaceID: space.id)
-        }
         let currentSpaceID = display.currentSpaceID(predictedIndex: predictedIndex(display.identifier))
+        if case let .local(_, explicitDisplay) = target {
+            if explicitDisplay != nil, currentSpaceID == space.id {
+                return .alreadyVisible
+            }
+            if space.isFullscreen {
+                return .fullscreen(spaceID: space.id)
+            }
+        }
         let focused = display.identifier == "Main" || display.identifier == (focusedDisplayID ?? activeDisplayID)
         if display.identifier == activeDisplayID,
            focused || currentSpaceID != space.id || space.isFullscreen

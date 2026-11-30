@@ -281,6 +281,37 @@ struct SpaceSwitcherTests {
         #expect(back == .targetedGesture(displayID: "West", spaceID: 14, location: CGPoint(x: -450, y: 100)))
     }
 
+    @Test("display-scoped switches use the specified display's fullscreen-inclusive positions")
+    func displayScopedSwitchRoute() throws {
+        let displays = try [
+            managedDisplay(identifier: "A", spaces: [(11, false), (12, false)], currentSpaceID: 11),
+            managedDisplay(identifier: "B", spaces: [(21, false), (22, true), (23, false)], currentSpaceID: 21),
+        ]
+        let bounds = CGRect(x: 800, y: 0, width: 400, height: 300)
+        func route(_ position: Int, display: String = "B", predictedIndex: Int? = nil) -> SpaceSwitcher
+            .DesktopSwitchRoute?
+        {
+            SpaceSwitcher.desktopSwitchRoute(
+                to: .local(position, onDisplay: display),
+                activeDisplayID: "A",
+                displays: displays,
+                predictedIndex: { $0 == display ? predictedIndex : nil },
+                gestureBounds: { $0 == display ? bounds : nil }
+            )
+        }
+        #expect(route(1) == .alreadyVisible)
+        #expect(route(2, display: "A") == .activeDisplay(spaceID: 12))
+        #expect(route(2) == .fullscreen(spaceID: 22))
+        #expect(route(2, predictedIndex: 1) == .alreadyVisible)
+        #expect(route(3) == .targetedGesture(displayID: "B", spaceID: 23, location: CGPoint(x: 1000, y: 150)))
+        let classic = SpaceSwitcher.desktopSwitchRoute(
+            to: .local(3, onDisplay: "B"), activeDisplayID: "A", displays: displays
+        )
+        #expect(classic == .otherDisplay(hotKey: 121))
+        #expect(route(4) == nil)
+        #expect(route(1, display: "disconnected") == nil)
+    }
+
     @Test("an unfocused pointer display routes from its predicted Desktop")
     func pointerDisplayPrediction() throws {
         let displays = try [

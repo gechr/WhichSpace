@@ -275,6 +275,19 @@ final class ScriptableSpace: NSObject {
         return nil
     }
 
+    /// Usage: `tell application "WhichSpace" to switch to space 2 of display 2`
+    @objc func handleSwitchToScriptCommand(_ command: NSScriptCommand) -> Any? {
+        guard AXIsProcessTrusted() else {
+            command.scriptErrorNumber = errOSACantAssign
+            command.scriptErrorString = Localization.errorScriptingAccessibilityRequired
+            return nil
+        }
+        if !SpaceSwitcher.switchToSpace(position: position, onDisplay: displayID) {
+            command.scriptErrorNumber = Int(errAEEventFailed)
+        }
+        return nil
+    }
+
     /// KVC setters can't throw; failures are reported through the
     /// in-flight command instead.
     private func report(_ write: () throws -> Void) {
