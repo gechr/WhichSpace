@@ -7,9 +7,11 @@ import AppKit
 @MainActor
 enum MenuBuilder {
     /// Builds the right-click status menu: version header, a "Label" header
-    /// over the label field, Settings, Check for Updates, and Quit. The
-    /// caller owns the field and fills it before each presentation.
-    static func buildMenu(target: AnyObject, labelField: SpaceLabelMenuField) -> NSMenu {
+    /// over the label field, Close Space, Settings, Check for Updates, and
+    /// Quit. The caller owns the field and the Close Space item, points both
+    /// at a Space before each presentation, and hides Close Space and the
+    /// separator after it when the Space cannot close.
+    static func buildMenu(target: AnyObject, labelField: SpaceLabelMenuField, closeSpaceItem: NSMenuItem) -> NSMenu {
         let menu = NSMenu()
 
         configureVersionHeader(in: menu)
@@ -21,6 +23,10 @@ enum MenuBuilder {
         let labelItem = NSMenuItem()
         labelItem.view = labelField
         menu.addItem(labelItem)
+        menu.addItem(.separator())
+        closeSpaceItem.image = NSImage(systemSymbolName: "rectangle.badge.xmark", accessibilityDescription: nil)
+        showImage(of: closeSpaceItem)
+        menu.addItem(closeSpaceItem)
         menu.addItem(.separator())
         configureSettingsMenuItem(in: menu, target: target)
         menu.addItem(.separator())

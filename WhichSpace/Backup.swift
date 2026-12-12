@@ -81,6 +81,7 @@ struct BackupSettings: Codable {
     /// Absent when nothing has set it, so a restore keeps the first-click enable
     // swiftlint:disable:next discouraged_optional_boolean
     var clickToSwitchSpaces: Bool?
+    var confirmCloseSpace: Bool
     /// Decode-only compatibility with backups exported before opacity was adjustable.
     // swiftlint:disable:next discouraged_optional_boolean
     private var dimInactiveSpaces: Bool?
@@ -104,10 +105,13 @@ struct BackupSettings: Codable {
     var invertHorizontalScroll: Bool
     var invertVerticalScroll: Bool
     var launchAtLogin: Bool
+    var leftClickAction: String?
     var localSpaceNumbers: Bool
+    var middleClickAction: String?
     var moveApplicationAlertSuppress: Bool
     var paddingScale: Double?
     var preserveSystemSpaceNumbers: Bool
+    var rightClickAction: String?
     var screenOrderNumbering: Bool
     var scrollHapticFeedback: Bool
     var scrollHapticIntensity: Int
@@ -132,12 +136,14 @@ struct BackupSettings: Codable {
     private enum CodingKeys: String, CodingKey {
         case automaticallyChecksForUpdates, automaticallyDownloadsUpdates
         case classicSpaceSwitching
-        case clickToSwitchSpaces, dimInactiveSpaces, displayOrder, emojiPickerSkinTone, fullscreenIconStyle
+        case clickToSwitchSpaces, confirmCloseSpace, dimInactiveSpaces, displayOrder, emojiPickerSkinTone
+        case fullscreenIconStyle
         case hideEmptySpaces
         case hideFullscreenApps, hideSingleSpace, horizontalScrollEnabled
         case hotkeysMoveSkipEmptySpaces, hotkeysSendSkipEmptySpaces, hotkeysSkipEmptySpaces
         case includeNightlyUpdates
-        case invertHorizontalScroll, invertVerticalScroll, launchAtLogin, localSpaceNumbers
+        case invertHorizontalScroll, invertVerticalScroll, launchAtLogin, leftClickAction, localSpaceNumbers
+        case middleClickAction, rightClickAction
         case countFullscreenApps, inactiveSpaceOpacity, keepOneIconVisible, minimumSpacesPerDisplay
         // Raw value matches the legacy stored defaults key
         case moveApplicationAlertSuppress = "moveToApplicationsFolderAlertSuppress"
@@ -161,6 +167,7 @@ struct BackupSettings: Codable {
         )
         classicSpaceSwitching = try container.decodeIfPresent(Bool.self, forKey: .classicSpaceSwitching) ?? false
         clickToSwitchSpaces = try container.decodeIfPresent(Bool.self, forKey: .clickToSwitchSpaces)
+        confirmCloseSpace = try container.decodeIfPresent(Bool.self, forKey: .confirmCloseSpace) ?? true
         dimInactiveSpaces = nil
         let legacyDimInactiveSpaces = try container.decodeIfPresent(Bool.self, forKey: .dimInactiveSpaces)
         inactiveSpaceOpacity = try container.decodeIfPresent(Double.self, forKey: .inactiveSpaceOpacity)
@@ -187,6 +194,9 @@ struct BackupSettings: Codable {
         invertVerticalScroll = try container.decodeIfPresent(Bool.self, forKey: .invertVerticalScroll) ?? false
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         localSpaceNumbers = try container.decodeIfPresent(Bool.self, forKey: .localSpaceNumbers) ?? false
+        leftClickAction = try container.decodeIfPresent(String.self, forKey: .leftClickAction)
+        middleClickAction = try container.decodeIfPresent(String.self, forKey: .middleClickAction)
+        rightClickAction = try container.decodeIfPresent(String.self, forKey: .rightClickAction)
         moveApplicationAlertSuppress = try container.decodeIfPresent(
             Bool.self, forKey: .moveApplicationAlertSuppress
         ) ?? false
@@ -223,6 +233,7 @@ struct BackupSettings: Codable {
         classicSpaceSwitching: Bool,
         // swiftlint:disable:next discouraged_optional_boolean
         clickToSwitchSpaces: Bool?,
+        confirmCloseSpace: Bool,
         inactiveSpaceOpacity: Double,
         displayOrder: String?,
         emojiPickerSkinTone: Int,
@@ -240,10 +251,13 @@ struct BackupSettings: Codable {
         invertHorizontalScroll: Bool,
         invertVerticalScroll: Bool,
         launchAtLogin: Bool,
+        leftClickAction: String?,
         localSpaceNumbers: Bool,
+        middleClickAction: String?,
         moveApplicationAlertSuppress: Bool,
         paddingScale: Double?,
         preserveSystemSpaceNumbers: Bool,
+        rightClickAction: String?,
         screenOrderNumbering: Bool,
         scrollHapticFeedback: Bool,
         scrollHapticIntensity: Int,
@@ -264,6 +278,7 @@ struct BackupSettings: Codable {
         self.automaticallyDownloadsUpdates = automaticallyDownloadsUpdates
         self.classicSpaceSwitching = classicSpaceSwitching
         self.clickToSwitchSpaces = clickToSwitchSpaces
+        self.confirmCloseSpace = confirmCloseSpace
         dimInactiveSpaces = nil
         self.inactiveSpaceOpacity = inactiveSpaceOpacity
         self.displayOrder = displayOrder
@@ -283,6 +298,9 @@ struct BackupSettings: Codable {
         self.invertVerticalScroll = invertVerticalScroll
         self.launchAtLogin = launchAtLogin
         self.localSpaceNumbers = localSpaceNumbers
+        self.leftClickAction = leftClickAction
+        self.middleClickAction = middleClickAction
+        self.rightClickAction = rightClickAction
         self.moveApplicationAlertSuppress = moveApplicationAlertSuppress
         self.paddingScale = paddingScale
         self.preserveSystemSpaceNumbers = preserveSystemSpaceNumbers
@@ -713,6 +731,7 @@ enum BackupManager {
             automaticallyDownloadsUpdates: updaterSettings?.automaticallyDownloadsUpdates,
             classicSpaceSwitching: store.classicSpaceSwitching,
             clickToSwitchSpaces: store.clickToSwitchSpacesChoice,
+            confirmCloseSpace: store.confirmCloseSpace,
             inactiveSpaceOpacity: store.inactiveSpaceOpacity,
             displayOrder: store.displayOrder.rawValue,
             emojiPickerSkinTone: store.emojiPickerSkinTone.rawValue,
@@ -730,10 +749,13 @@ enum BackupManager {
             invertHorizontalScroll: store.invertHorizontalScroll,
             invertVerticalScroll: store.invertVerticalScroll,
             launchAtLogin: launchAtLogin.isEnabled,
+            leftClickAction: store.leftClickAction.rawValue,
             localSpaceNumbers: store.localSpaceNumbers,
+            middleClickAction: store.middleClickAction.rawValue,
             moveApplicationAlertSuppress: store.moveApplicationAlertSuppress,
             paddingScale: store.paddingScale,
             preserveSystemSpaceNumbers: store.preserveSystemSpaceNumbers,
+            rightClickAction: store.rightClickAction.rawValue,
             screenOrderNumbering: store.screenOrderNumbering,
             scrollHapticFeedback: store.scrollHapticFeedback,
             scrollHapticIntensity: store.scrollHapticIntensity,
@@ -876,6 +898,7 @@ enum BackupManager {
         }
         store.classicSpaceSwitching = backup.settings.classicSpaceSwitching
         store.clickToSwitchSpacesChoice = backup.settings.clickToSwitchSpaces
+        store.confirmCloseSpace = backup.settings.confirmCloseSpace
         store.inactiveSpaceOpacity = backup.settings.inactiveSpaceOpacity
         store.displayOrder = backup.settings.displayOrder
             .flatMap { DisplayOrder(rawValue: $0) } ?? .system
@@ -898,6 +921,12 @@ enum BackupManager {
         var launchAtLogin = launchAtLogin
         launchAtLogin.isEnabled = backup.settings.launchAtLogin
         store.localSpaceNumbers = backup.settings.localSpaceNumbers
+        store.leftClickAction = backup.settings.leftClickAction
+            .flatMap { ClickAction(rawValue: $0) } ?? .switchSpace
+        store.middleClickAction = backup.settings.middleClickAction
+            .flatMap { ClickAction(rawValue: $0) } ?? .missionControl
+        store.rightClickAction = backup.settings.rightClickAction
+            .flatMap { ClickAction(rawValue: $0) } ?? .showMenu
         store.moveApplicationAlertSuppress = backup.settings.moveApplicationAlertSuppress
         store.paddingScale = (backup.settings.paddingScale ?? Layout.defaultPaddingScale)
             .clamped(to: Layout.paddingScaleRange)

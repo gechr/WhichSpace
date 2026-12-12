@@ -177,6 +177,55 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
     }
 }
 
+// MARK: - ClickAction
+
+/// What a click on the status item does, chosen per mouse button.
+/// String-backed so future actions can be added without a key migration.
+enum ClickAction: String, CaseIterable, Defaults.Serializable {
+    /// Switches to the Space under the pointer
+    case switchSpace
+    /// Closes the Space under the pointer
+    case closeSpace
+    /// Opens Mission Control
+    case missionControl
+    /// Opens the status menu
+    case showMenu
+    /// Ignores the click
+    case nothing
+
+    /// The localized name shown in the settings dropdown.
+    var localizedName: String {
+        switch self {
+        case .switchSpace:
+            Localization.labelSwitchToSpace
+        case .closeSpace:
+            Localization.actionCloseSpace
+        case .missionControl:
+            Localization.labelShowMissionControl
+        case .showMenu:
+            Localization.labelShowMenu
+        case .nothing:
+            Localization.labelNone
+        }
+    }
+
+    /// What the action does, shown under the click's settings row.
+    var localizedDescription: String {
+        switch self {
+        case .switchSpace:
+            Localization.tipClickSwitchSpace
+        case .closeSpace:
+            Localization.tipClickCloseSpace
+        case .missionControl:
+            Localization.tipClickMissionControl
+        case .showMenu:
+            String(format: Localization.tipClickShowMenu, AppInfo.appName)
+        case .nothing:
+            Localization.tipClickNothing
+        }
+    }
+}
+
 // MARK: - SpaceFont
 
 struct SpaceFont: Equatable, Defaults.Serializable {

@@ -40,6 +40,7 @@ enum KeySpecs {
     /// choice at all
     // swiftlint:disable:next discouraged_optional_boolean
     static let clickToSwitchSpaces = TypedKeySpec<Bool?>(name: "clickToSwitchSpaces", defaultValue: nil)
+    static let confirmCloseSpace = TypedKeySpec(name: "confirmCloseSpace", defaultValue: true)
     static let inactiveSpaceOpacity = TypedKeySpec(
         name: "inactiveSpaceOpacity",
         defaultValue: Layout.defaultInactiveSpaceOpacity
@@ -113,7 +114,10 @@ enum KeySpecs {
     static let countFullscreenApps = TypedKeySpec(name: "countFullscreenApps", defaultValue: false)
     static let keepOneIconVisible = TypedKeySpec(name: "keepOneIconVisible", defaultValue: true)
     static let minimumSpacesPerDisplay = TypedKeySpec(name: "minimumSpacesPerDisplay", defaultValue: 1)
+    static let leftClickAction = TypedKeySpec(name: "leftClickAction", defaultValue: ClickAction.switchSpace)
     static let localSpaceNumbers = TypedKeySpec(name: "localSpaceNumbers", defaultValue: false)
+    static let middleClickAction = TypedKeySpec(name: "middleClickAction", defaultValue: ClickAction.missionControl)
+    static let rightClickAction = TypedKeySpec(name: "rightClickAction", defaultValue: ClickAction.showMenu)
     static let moveApplicationAlertSuppress = TypedKeySpec(
         // Legacy stored name kept for compatibility
         name: "moveToApplicationsFolderAlertSuppress",
@@ -169,6 +173,7 @@ enum KeySpecs {
     static let allSpecs: [any AnyKeySpec] = [
         classicSpaceSwitching,
         clickToSwitchSpaces,
+        confirmCloseSpace,
         inactiveSpaceOpacity,
         displayOrder,
         displaySpaceBadges,
@@ -197,10 +202,13 @@ enum KeySpecs {
         includeNightlyUpdates,
         invertHorizontalScroll,
         invertVerticalScroll,
+        leftClickAction,
         localSpaceNumbers,
+        middleClickAction,
         moveApplicationAlertSuppress,
         paddingScale,
         preserveSystemSpaceNumbers,
+        rightClickAction,
         screenOrderNumbering,
         scrollHapticFeedback,
         scrollHapticIntensity,
@@ -238,6 +246,7 @@ enum KeySpecs {
     static let nonIconKeyNames: Set<String> = [
         classicSpaceSwitching.name,
         clickToSwitchSpaces.name,
+        confirmCloseSpace.name,
         displaySpaceSounds.name,
         horizontalScrollEnabled.name,
         hotkeysMoveSkipEmptySpaces.name,
@@ -246,7 +255,10 @@ enum KeySpecs {
         includeNightlyUpdates.name,
         invertHorizontalScroll.name,
         invertVerticalScroll.name,
+        leftClickAction.name,
+        middleClickAction.name,
         moveApplicationAlertSuppress.name,
+        rightClickAction.name,
         scrollHapticFeedback.name,
         scrollHapticIntensity.name,
         scrollSensitivity.name,
@@ -441,6 +453,11 @@ final class DefaultsStore {
     var clickToSwitchSpacesChoice: Bool? {
         get { self[KeySpecs.clickToSwitchSpaces] }
         set { self[KeySpecs.clickToSwitchSpaces] = newValue }
+    }
+
+    var confirmCloseSpace: Bool {
+        get { self[KeySpecs.confirmCloseSpace] }
+        set { self[KeySpecs.confirmCloseSpace] = newValue }
     }
 
     var inactiveSpaceOpacity: Double {
@@ -756,6 +773,29 @@ final class DefaultsStore {
     var spacePickerStyle: SpacePickerStyle {
         get { self[KeySpecs.spacePickerStyle] }
         set { self[KeySpecs.spacePickerStyle] = newValue }
+    }
+
+    var leftClickAction: ClickAction {
+        get { self[KeySpecs.leftClickAction] }
+        set { self[KeySpecs.leftClickAction] = newValue }
+    }
+
+    /// The left-click action as Settings shows it. Switching also needs
+    /// click-to-switch, so with that turned off a left click switches nothing
+    /// and reads as None. Never chosen still reads as switching, since the
+    /// first left click offers to turn it on.
+    var effectiveLeftClickAction: ClickAction {
+        leftClickAction == .switchSpace && clickToSwitchSpacesChoice == false ? .nothing : leftClickAction
+    }
+
+    var middleClickAction: ClickAction {
+        get { self[KeySpecs.middleClickAction] }
+        set { self[KeySpecs.middleClickAction] = newValue }
+    }
+
+    var rightClickAction: ClickAction {
+        get { self[KeySpecs.rightClickAction] }
+        set { self[KeySpecs.rightClickAction] = newValue }
     }
 
     var spaceSkinTones: [Int: SkinTone] {

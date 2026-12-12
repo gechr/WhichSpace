@@ -102,17 +102,23 @@ enum SettingsAnchor: String, CaseIterable {
 
     case accessibility
     case behavior
-    case click
-    case scroll
     case classicSwitching = "classic-switching"
+    case click
+    /// Retired toggle; kept because raw values are published, redirecting
+    /// to the Left-click picker that replaced it.
     case clickToSwitch = "click-to-switch"
-    case verticalScroll = "vertical-scroll"
-    case invertVerticalScroll = "invert-vertical-scroll"
+    case confirmCloseSpace = "confirm-close-space"
     case horizontalScroll = "horizontal-scroll"
     case invertHorizontalScroll = "invert-horizontal-scroll"
-    case scrollWrapAround = "scroll-wrap-around"
-    case scrollSensitivity = "scroll-sensitivity"
+    case invertVerticalScroll = "invert-vertical-scroll"
+    case leftClick = "left-click"
+    case middleClick = "middle-click"
+    case rightClick = "right-click"
+    case scroll
     case scrollHaptics = "scroll-haptics"
+    case scrollSensitivity = "scroll-sensitivity"
+    case scrollWrapAround = "scroll-wrap-around"
+    case verticalScroll = "vertical-scroll"
 
     case hotkeySwitchLeft = "switch-left"
     case hotkeySwitchRight = "switch-right"
@@ -136,6 +142,8 @@ enum SettingsAnchor: String, CaseIterable {
             .symbol
         case .uniqueIconsPerDisplay:
             .displays
+        case .clickToSwitch:
+            .leftClick
         default:
             self
         }
@@ -158,9 +166,9 @@ enum SettingsAnchor: String, CaseIterable {
              .symbolBackground, .foregroundColor, .backgroundColor, .invertColors, .badge,
              .badgePosition, .font, .sound, .customSounds:
             .spaces
-        case .accessibility, .behavior, .click, .scroll, .classicSwitching, .clickToSwitch,
-             .verticalScroll, .invertVerticalScroll, .horizontalScroll, .invertHorizontalScroll,
-             .scrollWrapAround, .scrollSensitivity, .scrollHaptics:
+        case .accessibility, .behavior, .classicSwitching, .click, .clickToSwitch, .confirmCloseSpace,
+             .horizontalScroll, .invertHorizontalScroll, .invertVerticalScroll, .leftClick, .middleClick,
+             .rightClick, .scroll, .scrollHaptics, .scrollSensitivity, .scrollWrapAround, .verticalScroll:
             .mouse
         case .hotkeySwitchLeft, .hotkeySwitchRight, .hotkeySkipEmptySpaces, .hotkeySwitchPrevious,
              .hotkeySendLeft, .hotkeySendRight, .hotkeySendSkipEmptySpaces,

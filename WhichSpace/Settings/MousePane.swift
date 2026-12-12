@@ -28,17 +28,61 @@ struct MousePane: View {
     @ViewBuilder
     private var sections: some View {
         SettingsSection(Localization.labelClick, anchor: .click) {
-            SettingsToggleRow(
-                title: Localization.toggleClickToSwitchSpaces,
-                isOn: model.clickToSwitchSpacesBinding,
-                icon: "hand.tap.fill",
-                tint: permissionTint,
-                subtitle: Localization.tipClickToSwitchSpaces,
-                anchor: .clickToSwitch
+            clickActionRow(
+                Localization.labelLeftClick,
+                selection: model.leftClickActionBinding,
+                icon: "cursorarrow.click",
+                anchor: .leftClick
+            )
+            SettingsRowDivider()
+            clickActionRow(
+                Localization.labelRightClick,
+                selection: model.binding(\.rightClickAction),
+                icon: "contextualmenu.and.cursorarrow",
+                anchor: .rightClick
+            )
+            SettingsRowDivider()
+            clickActionRow(
+                Localization.labelMiddleClick,
+                selection: model.binding(\.middleClickAction),
+                icon: "computermouse",
+                anchor: .middleClick
             )
         }
         scrollSection
         behaviorSection
+    }
+
+    /// A mouse button's action picker. The subtitle describes the chosen
+    /// action, and actions needing accessibility permission echo the banner's
+    /// red while it is missing.
+    private func clickActionRow(
+        _ title: String,
+        selection: Binding<ClickAction>,
+        icon: String,
+        anchor: SettingsAnchor
+    ) -> some View {
+        let action = selection.wrappedValue
+        let needsPermission = action == .switchSpace || action == .closeSpace
+        return SettingsRow(
+            icon: icon,
+            subtitle: action.localizedDescription,
+            anchor: anchor
+        ) {
+            Text(title)
+        } control: {
+            Picker(title, selection: selection) {
+                ForEach(ClickAction.allCases.filter { $0 != .nothing }, id: \.self) { action in
+                    Text(action.localizedName).tag(action)
+                }
+                Divider()
+                Text(ClickAction.nothing.localizedName).tag(ClickAction.nothing)
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        }
+        .foregroundStyle((needsPermission ? permissionTint : nil).map(AnyShapeStyle.init) ?? AnyShapeStyle(.foreground))
     }
 
     private var scrollSection: some View {
@@ -113,6 +157,14 @@ struct MousePane: View {
                 icon: "repeat",
                 subtitle: Localization.tipScrollWrapAround,
                 anchor: .scrollWrapAround
+            )
+            SettingsRowDivider()
+            SettingsToggleRow(
+                title: Localization.toggleConfirmCloseSpace,
+                isOn: model.binding(\.confirmCloseSpace),
+                icon: "exclamationmark.triangle",
+                subtitle: Localization.tipConfirmCloseSpace,
+                anchor: .confirmCloseSpace
             )
             SettingsRowDivider()
             SettingsSliderRow(

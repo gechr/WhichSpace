@@ -103,6 +103,42 @@ struct SettingsModelTests {
         #expect(recheckCount == 1)
     }
 
+    @Test("left-click reads as switching unless click-to-switch is turned off")
+    func leftClickReadsNoneOnlyWhenSwitchingIsOff() {
+        // Never chosen: the first left click offers to turn switching on
+        #expect(store.clickToSwitchSpacesChoice == nil)
+        #expect(model.leftClickActionBinding.wrappedValue == .switchSpace)
+
+        store.clickToSwitchSpaces = true
+        #expect(model.leftClickActionBinding.wrappedValue == .switchSpace)
+
+        store.clickToSwitchSpaces = false
+        #expect(model.leftClickActionBinding.wrappedValue == .nothing)
+    }
+
+    @Test("choosing Switch to Space or None for left-click records the click-to-switch choice")
+    func leftClickRecordsSwitchChoice() {
+        model.leftClickActionBinding.wrappedValue = .switchSpace
+        #expect(store.leftClickAction == .switchSpace)
+        #expect(store.clickToSwitchSpacesChoice == true)
+
+        model.leftClickActionBinding.wrappedValue = .nothing
+        #expect(store.leftClickAction == .nothing)
+        #expect(store.clickToSwitchSpacesChoice == false)
+        #expect(model.leftClickActionBinding.wrappedValue == .nothing)
+    }
+
+    @Test("other left-click actions leave the click-to-switch choice alone")
+    func leftClickOtherActionsKeepSwitchChoice() {
+        let before = model.tick
+        model.leftClickActionBinding.wrappedValue = .closeSpace
+
+        #expect(store.leftClickAction == .closeSpace)
+        #expect(store.clickToSwitchSpacesChoice == nil)
+        #expect(model.leftClickActionBinding.wrappedValue == .closeSpace)
+        #expect(model.tick > before)
+    }
+
     @Test("click binding persists when untrusted")
     func clickBindingUntrusted() {
         let untrusted = makeModel(trusted: false)

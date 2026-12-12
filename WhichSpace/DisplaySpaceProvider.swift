@@ -11,7 +11,24 @@ protocol DisplaySpaceProvider: Sendable {
     @MainActor func screenOrder() -> [String]
     func fullscreenOwnerPIDs(forSpaceIDs spaceIDs: [Int]) -> [Int: pid_t]
     func spacesWithWindows(forSpaceIDs spaceIDs: [Int]) -> Set<Int>
+    /// Which of the Spaces have windows, or `.unknown` when the window list
+    /// could not be read, so a caller can tell an empty Space from an unread one.
+    func windowOccupancy(forSpaceIDs spaceIDs: [Int]) -> WindowOccupancy
     func windowOwnerPIDs(forSpaceIDs spaceIDs: [Int]) -> [Int: [pid_t]]
+}
+
+/// Window occupancy as read from WindowServer.
+enum WindowOccupancy: Equatable {
+    /// The Spaces, among those asked about, that have windows
+    case known(Set<Int>)
+    /// The window list could not be read
+    case unknown
+}
+
+extension DisplaySpaceProvider {
+    func windowOccupancy(forSpaceIDs spaceIDs: [Int]) -> WindowOccupancy {
+        .known(spacesWithWindows(forSpaceIDs: spaceIDs))
+    }
 }
 
 // MARK: - Fullscreen Space Owners
@@ -275,10 +292,17 @@ struct CGSDisplaySpaceProvider: DisplaySpaceProvider {
     }
 
     func spacesWithWindows(forSpaceIDs spaceIDs: [Int]) -> Set<Int> {
+        guard case let .known(spaces) = windowOccupancy(forSpaceIDs: spaceIDs) else {
+            return []
+        }
+        return spaces
+    }
+
+    func windowOccupancy(forSpaceIDs spaceIDs: [Int]) -> WindowOccupancy {
         // Get all windows (not just on-screen) to detect windows on other spaces
         let options: CGWindowListOption = [.optionAll, .excludeDesktopElements]
         guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
-            return []
+            return .unknown
         }
 
         // Collect all qualifying window IDs
@@ -306,18 +330,19 @@ struct CGSDisplaySpaceProvider: DisplaySpaceProvider {
 
         let occupantIDs = spaceOccupantWindowIDs(windowIDs)
         guard !occupantIDs.isEmpty else {
-            return []
+            return .known([])
         }
 
         // Single batch call to get all spaces for all windows
         // Selector 0x7 = all spaces the windows are on
-        guard let result = SLSCopySpacesForWindows(conn, 0x7, occupantIDs as CFArray) else {
-            return []
+        guard let result = SLSCopySpacesForWindows(conn, 0x7, occupantIDs as CFArray),
+              let spaces = result.takeRetainedValue() as? [Int]
+        else {
+            return .unknown
         }
-        let spaces = result.takeRetainedValue() as? [Int] ?? []
 
         let spaceIDSet = Set(spaceIDs)
-        return Set(spaces).intersection(spaceIDSet)
+        return .known(Set(spaces).intersection(spaceIDSet))
     }
 
     /// Maps each fullscreen space ID to the PID of the app whose window lives on it.

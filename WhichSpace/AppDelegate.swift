@@ -30,6 +30,10 @@ extension NSEvent {
         statusItemModifierFlags.contains(.option)
     }
 
+    var isControlClick: Bool {
+        statusItemModifierFlags.contains(.control)
+    }
+
     @MainActor
     func statusItemLocation(in window: NSWindow?) -> CGPoint {
         guard statusItemEventsArriveOutOfProcess, let window else {
@@ -99,12 +103,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private let missionControlNotificationSender: (CFString) -> Void
     private(set) var actionHandler: ActionHandler!
     private var middleClickMonitor: Any?
+    private var globalMiddleClickMonitor: Any?
     private var scrollMonitor: Any?
     private var globalScrollMonitor: Any?
     private var statusBarItem: NSStatusItem!
 
     /// Switches one Space left or right; injectable so scroll tests don't move real Spaces
     private let relativeSpaceSwitchAction: (_ goRight: Bool, _ wrap: Bool) -> Bool
+    /// Closes the Space with the given ID; injectable so middle-click tests
+    /// never drive Mission Control
+    private let closeSpaceAction: @MainActor (Int) -> Void
+    /// Reports whether a Space can close, for the status menu item
+    private let canCloseSpace: @MainActor (Int) -> Bool
     /// Plays scroll haptics; injectable so gesture classification can be tested.
     private let scrollHapticAction: @MainActor (Int) -> Void
     /// Reports Accessibility trust; injectable so click tests don't depend on the host's TCC state
@@ -161,6 +171,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private(set) var statusBarIconUpdateCount = 0
     private(set) var statusMenu: NSMenu!
     private(set) var statusMenuLabelField = SpaceLabelMenuField()
+    /// Closes the Space the status menu was opened over
+    private(set) var statusMenuCloseSpaceItem = NSMenuItem(
+        title: Localization.actionCloseSpace,
+        action: nil,
+        keyEquivalent: ""
+    )
 
     /// Convenience accessor for the store via appState
     private var store: DefaultsStore {
@@ -173,9 +189,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     override init() {
         let env = AppEnvironment.shared
         appState = env.appState
-        confirmAction = {
+        let confirm: ConfirmAction = {
             ConfirmationAlert(message: $0, detail: $1, confirmTitle: $2, isDestructive: $3).runModal()
         }
+        confirmAction = confirm
         clickToSwitchPrompt = { ClickToSwitchAlert().runModal() }
         launchAtLogin = DefaultLaunchAtLoginProvider()
         missionControlNotificationSender = { notification in
@@ -193,6 +210,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         menuBarVisibilityProbe = CGMenuBarVisibilityProbe()
         resetHotkeysAction = { HotkeyCenter.resetBindings() }
         resetUpdaterSettingsAction = nil
+        let spaceCloser = SpaceCloser(
+            appState: env.appState,
+            displaySpaceProvider: CGSDisplaySpaceProvider(),
+            confirmAction: confirm
+        ) {
+            _ = CoreDockSendNotification("com.apple.expose.awake" as CFString)
+        }
+        closeSpaceAction = { spaceCloser.close(spaceID: $0) }
+        canCloseSpace = { spaceCloser.canClose(spaceID: $0) }
         super.init()
         configureActionHandler()
     }
@@ -216,7 +242,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         isProcessTrusted: @escaping () -> Bool = { AXIsProcessTrusted() },
         isCapabilityTrusted: @escaping () -> Bool = { Accessibility.liveStatus.capabilityTrusted },
         menuBarVisibilityProbe: MenuBarVisibilityProbe = CGMenuBarVisibilityProbe(),
+        closeSpaceAction: @escaping @MainActor (Int) -> Void = { _ in },
+        canCloseSpace: @escaping @MainActor (Int) -> Bool = { _ in false },
         chooseSettingsFile: @escaping @MainActor (NSSavePanel) -> URL? = ActionHandler.chooseSettingsFile,
+        accessibilityPermissionPrompt: @escaping @MainActor () -> Bool = ActionHandler.showAccessibilityPermissionAlert,
         // Defaults to a no-op: the hotkey library stores bindings in the host
         // app's standard defaults domain, so a test resetting through the
         // real action would wipe the developer's recorded hotkeys
@@ -233,20 +262,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         self.isProcessTrusted = isProcessTrusted
         self.isCapabilityTrusted = isCapabilityTrusted
         self.menuBarVisibilityProbe = menuBarVisibilityProbe
+        self.closeSpaceAction = closeSpaceAction
+        self.canCloseSpace = canCloseSpace
         self.resetHotkeysAction = resetHotkeysAction
         self.resetUpdaterSettingsAction = resetUpdaterSettingsAction
         super.init()
-        configureActionHandler(chooseSettingsFile: chooseSettingsFile)
+        configureActionHandler(
+            chooseSettingsFile: chooseSettingsFile,
+            accessibilityPermissionPrompt: accessibilityPermissionPrompt
+        )
     }
 
     private func configureActionHandler(
-        chooseSettingsFile: @escaping @MainActor (NSSavePanel) -> URL? = ActionHandler.chooseSettingsFile
+        chooseSettingsFile: @escaping @MainActor (NSSavePanel) -> URL? = ActionHandler.chooseSettingsFile,
+        accessibilityPermissionPrompt: @escaping @MainActor () -> Bool = ActionHandler.showAccessibilityPermissionAlert
     ) {
         actionHandler = ActionHandler(
             appState: appState,
             launchAtLogin: launchAtLogin,
             confirmAction: confirmAction,
             chooseFile: chooseSettingsFile,
+            accessibilityPermissionPrompt: accessibilityPermissionPrompt,
             onStatusBarIconNeedsUpdate: { [weak self] in
                 self?.updateStatusBarIcon()
             },
@@ -827,7 +863,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
 
     /// Test hook to configure the menu bar icon. In production, this is called from applicationDidFinishLaunching.
     func configureMenuBarIcon() {
-        statusMenu = MenuBuilder.buildMenu(target: actionHandler, labelField: statusMenuLabelField)
+        statusMenu = MenuBuilder.buildMenu(
+            target: actionHandler,
+            labelField: statusMenuLabelField,
+            closeSpaceItem: statusMenuCloseSpaceItem
+        )
         statusBarItem?.button?.toolTip = AppInfo.appName
         statusBarItem?.button?.target = self
         statusBarItem?.button?.action = #selector(statusBarButtonClicked(_:))
@@ -837,7 +877,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             NSEvent.removeMonitor(middleClickMonitor)
         }
         middleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .otherMouseUp) { [weak self] event in
-            self?.handleMiddleClickEvent(event, in: self?.statusBarItem?.button) ?? event
+            // A consumed click must stay consumed, so a released delegate
+            // passes the event on rather than a nil result doing so
+            guard let self else {
+                return event
+            }
+            return handleMiddleClickEvent(event, in: statusBarItem?.button)
         }
         if let scrollMonitor {
             NSEvent.removeMonitor(scrollMonitor)
@@ -849,25 +894,97 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             NSEvent.removeMonitor(globalScrollMonitor)
             self.globalScrollMonitor = nil
         }
+        if let globalMiddleClickMonitor {
+            NSEvent.removeMonitor(globalMiddleClickMonitor)
+            self.globalMiddleClickMonitor = nil
+        }
         if statusItemEventsArriveOutOfProcess {
             globalScrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
                 _ = self?.handleScrollEvent(event, in: self?.statusBarItem?.button)
+            }
+            globalMiddleClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .otherMouseUp) { [weak self] event in
+                _ = self?.handleMiddleClickEvent(event, in: self?.statusBarItem?.button)
             }
         }
         updateStatusBarIcon()
     }
 
-    /// Handles middle-click on the status bar item and triggers Mission Control.
+    /// Handles middle-click on the status bar item.
     /// Returns nil when the event is consumed; otherwise returns the original event.
     func handleMiddleClickEvent(_ event: NSEvent, in button: NSView?) -> NSEvent? {
-        guard event.buttonNumber == 2,
-              let button,
-              button.isMousePoint(button.convert(event.locationInWindow, from: nil), in: button.bounds)
-        else {
+        // Middle-clicks over the status item arrive via the global monitor on
+        // macOS 27, where locationInWindow is not in the button's window
+        guard event.buttonNumber == 2, let button, Self.clickTargetsStatusItem(
+            eventWindow: event.window,
+            statusItemWindow: button.window
+        ) else {
             return event
         }
-        missionControlNotificationSender("com.apple.expose.awake" as CFString)
+        let location = button.convert(event.statusItemLocation(in: button.window), from: nil)
+        guard button.isMousePoint(location, in: button.bounds) else {
+            return event
+        }
+        // A second action would stack on the alert awaiting an answer
+        guard NSApp.modalWindow == nil else {
+            return nil
+        }
+        performClickAction(store.middleClickAction, atX: Double(location.x))
         return nil
+    }
+
+    /// Whether a middle-click can be over the status item. A local click in
+    /// another of the app's windows carries that window's coordinates, which
+    /// would land on an unrelated icon. Global clicks carry no window.
+    static func clickTargetsStatusItem(eventWindow: NSWindow?, statusItemWindow: NSWindow?) -> Bool {
+        eventWindow.map { $0 === statusItemWindow } ?? true
+    }
+
+    /// Runs a click action against the icon at `x`, in the status item's
+    /// coordinates. Left clicks that switch Spaces go through
+    /// `handleLeftClick` instead, which owns the click-to-switch prompt.
+    func performClickAction(_ action: ClickAction, atX x: Double) {
+        switch action {
+        case .switchSpace:
+            guard hasSpaceControlPermission() else {
+                return
+            }
+            switchToSpace(atX: x)
+        case .closeSpace:
+            guard hasSpaceControlPermission() else {
+                return
+            }
+            // Only a Space's own icon names a Space to close. Falling back to
+            // the cached current Space could close one CGS has just left
+            guard let spaceID = closableSpaceID(atX: x) else {
+                NSSound.beep()
+                return
+            }
+            closeSpaceAction(spaceID)
+        case .missionControl:
+            missionControlNotificationSender("com.apple.expose.awake" as CFString)
+        case .showMenu:
+            showStatusMenu(atX: x)
+        case .nothing:
+            break
+        }
+    }
+
+    /// Whether an action that drives Spaces may run. Asks for permission when
+    /// it is missing, and recovers when it was revoked while running.
+    private func hasSpaceControlPermission() -> Bool {
+        guard isProcessTrusted() else {
+            Self.logger.info("click needs accessibility permission")
+            actionHandler.requestAccessibility()
+            return false
+        }
+        guard isCapabilityTrusted() else {
+            Self.logger.info("click blocked: permission revoked while running")
+            // The frozen trust flag still reads trusted, so the request
+            // flow's tccutil reset must stay unreachable from this state
+            Accessibility.recoverFromRevocation()
+            return false
+        }
+        return true
     }
 
     /// Handles scroll over the status bar item and switches at most one Space per
@@ -978,13 +1095,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             Self.logger.info("click ignored: no current event")
             return
         }
-        if event.isRightClick {
-            prepareStatusMenuLabelField(spaceID: slotSpaceID(under: event, button: button))
-            showStatusMenu(statusMenu)
+        // Status item click events report the button center as their
+        // locationInWindow on macOS 27, so the on-screen mouse position is
+        // the only reliable source for per-slot hit testing.
+        let clickX = Double(button.convert(event.statusItemLocation(in: button.window), from: nil).x)
+        if event.isControlClick {
+            // Control-click always opens the menu, so it stays reachable
+            // whatever the right-click action is
+            showStatusMenu(atX: clickX)
+        } else if event.type == .rightMouseUp {
+            performClickAction(store.rightClickAction, atX: clickX)
         } else if event.isOptionClick {
             actionHandler.openSettingsWindow()
+        } else if store.leftClickAction == .switchSpace {
+            handleLeftClick(atX: clickX)
         } else {
-            handleLeftClick(event, button: button)
+            performClickAction(store.leftClickAction, atX: clickX)
         }
     }
 
@@ -1025,7 +1151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         return enabledByPrompt ? .enabled : .granted
     }
 
-    private func handleLeftClick(_ event: NSEvent, button: NSStatusBarButton) {
+    private func handleLeftClick(atX x: Double) {
         switch resolveClickPermission() {
         case .disabled, .enabled:
             return
@@ -1040,9 +1166,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             Accessibility.recoverFromRevocation()
             return
         }
+        switchToSpace(atX: x)
+    }
 
-        // Single-icon, shrunk and fallback layouts open the picker so a click
-        // can reach Spaces that are not visible in the menu bar.
+    /// Switches to the Space whose icon sits at `x`. Single-icon, shrunk and
+    /// fallback layouts open the picker so a click can reach Spaces that are
+    /// not visible in the menu bar.
+    private func switchToSpace(atX clickX: Double) {
         let layout = appState.statusBarLayout()
         guard appState.clicksSelectIndividualSpaces, !layout.slots.isEmpty else {
             let allSpaces = store.showAllSpaces
@@ -1052,14 +1182,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             return
         }
 
-        // Status item click events report the button center as their
-        // locationInWindow on macOS 27, so the on-screen mouse position is
-        // the only reliable source for per-slot hit testing.
-        let locationInWindow = event.statusItemLocation(in: button.window)
-        let location = button.convert(locationInWindow, from: nil)
-        let clickX = Double(location.x)
-
-        // Use StatusBarLayout hit testing
         guard let slot = layout.slot(at: clickX) else {
             let width = layout.totalWidth
             Self.logger.info("click ignored: no slot at x \(clickX) of width \(width)")
@@ -1365,9 +1487,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// the stored value untouched.
     func prepareStatusMenuLabelField(spaceID: Int? = nil) {
         let store = store
-        let representedID = spaceID ?? appState.menuBarDisplays.fallbackDisplay?.activeSpaceID ?? appState
-            .currentSpaceID
-        guard let target = appState.spaceTarget(forSpaceID: representedID) else {
+        guard let target = appState.spaceTarget(forSpaceID: statusMenuSpaceID(spaceID)) else {
             statusMenuLabelField.configure(currentLabel: nil, isEnabled: false, onChange: { _ in }, onRevert: {})
             return
         }
@@ -1387,14 +1507,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         )
     }
 
-    /// The Space whose icon is under the pointer, when each Space has its
-    /// own slot; nil in single-icon and shrunk layouts.
-    private func slotSpaceID(under event: NSEvent, button: NSStatusBarButton) -> Int? {
+    /// Points the Close Space item at the Space whose icon the menu opened
+    /// over. The item is hidden without one, when that Space cannot close,
+    /// or when accessibility permission is missing, along with the separator
+    /// below it so the menu never shows two in a row.
+    func prepareStatusMenuCloseSpaceItem(spaceID: Int?) {
+        let closable = spaceID.map { isProcessTrusted() && isCapabilityTrusted() && canCloseSpace($0) } ?? false
+        let item = statusMenuCloseSpaceItem
+        item.representedObject = spaceID
+        item.target = self
+        item.action = closable ? #selector(closeStatusMenuSpace(_:)) : nil
+        item.isHidden = !closable
+        if let menu = item.menu, let separator = menu.items.dropFirst(menu.index(of: item) + 1).first,
+           separator.isSeparatorItem
+        {
+            separator.isHidden = !closable
+        }
+    }
+
+    @objc private func closeStatusMenuSpace(_ sender: NSMenuItem) {
+        guard let spaceID = sender.representedObject as? Int, hasSpaceControlPermission() else {
+            return
+        }
+        closeSpaceAction(spaceID)
+    }
+
+    /// The Space a status menu opened over `spaceID` acts on: that Space, or
+    /// the current one when the click landed on no slot.
+    private func statusMenuSpaceID(_ spaceID: Int?) -> Int {
+        spaceID ?? appState.menuBarDisplays.fallbackDisplay?.activeSpaceID ?? appState.currentSpaceID
+    }
+
+    /// Opens the status menu with its Space rows aimed at the icon at `x`.
+    private func showStatusMenu(atX x: Double) {
+        prepareStatusMenuLabelField(spaceID: slotSpaceID(atX: x))
+        prepareStatusMenuCloseSpaceItem(spaceID: closableSpaceID(atX: x))
+        // Nil until the status item is set up
+        guard let statusMenu else {
+            return
+        }
+        showStatusMenu(statusMenu)
+    }
+
+    /// The Space a close aimed at `x` acts on: the Space whose own icon sits
+    /// there. Nil in single-icon, shrunk and fallback layouts, where no icon
+    /// names an inactive Space.
+    private func closableSpaceID(atX x: Double) -> Int? {
+        guard appState.clicksSelectIndividualSpaces else {
+            return nil
+        }
+        return appState.statusBarLayout().slot(at: x)?.spaceID
+    }
+
+    /// The Space whose icon sits at `x`, when each Space has its own slot;
+    /// nil in single-icon and shrunk layouts.
+    private func slotSpaceID(atX x: Double) -> Int? {
         guard store.showAllSpaces, appState.shrinkLevel.showsInactiveSpaces else {
             return nil
         }
-        let location = button.convert(event.statusItemLocation(in: button.window), from: nil)
-        return appState.statusBarLayout().slot(at: Double(location.x))?.spaceID
+        return appState.statusBarLayout().slot(at: x)?.spaceID
     }
 
     /// Let AppKit anchor the menu below the status item and keep every row

@@ -484,6 +484,211 @@ final class AppDelegateActionsTests: XCTestCase {
         XCTAssertEqual(notificationCount, 0)
     }
 
+    /// What a click routed through `AppDelegate` asked for.
+    private final class ClickRecorder {
+        var notifications = 0
+        var closed: [Int] = []
+        var prompts = 0
+    }
+
+    /// A delegate whose Space-driving side effects are recorded rather than
+    /// performed, with permission granted or missing.
+    private func makeClickSut(
+        trusted: Bool = true,
+        canClose: Bool = true,
+        recorder: ClickRecorder
+    ) -> AppDelegate {
+        AppDelegate(
+            appState: appState,
+            confirmAction: confirmStub.callAsFunction,
+            launchAtLogin: launchAtLoginStub,
+            missionControlNotificationSender: { _ in recorder.notifications += 1 },
+            isProcessTrusted: { trusted },
+            isCapabilityTrusted: { trusted },
+            closeSpaceAction: { recorder.closed.append($0) },
+            canCloseSpace: { _ in canClose },
+            accessibilityPermissionPrompt: {
+                recorder.prompts += 1
+                return false
+            }
+        )
+    }
+
+    /// Middle-clicks the centre of the slot for `spaceID`, or the icon's
+    /// centre when it has no slot of its own.
+    private func middleClickSlot(spaceID: Int, on sut: AppDelegate) throws -> NSEvent? {
+        let layout = appState.statusBarLayout()
+        let slot = layout.slots.first { $0.spaceID == spaceID }
+        let targetX = slot.map { $0.startX + $0.width / 2 } ?? Layout.statusItemWidth / 2
+        let event = try makeOtherMouseUpEvent(location: CGPoint(x: 400, y: 12))
+        let button = NSView(frame: NSRect(
+            x: event.locationInWindow.x - targetX,
+            y: event.locationInWindow.y - 5,
+            width: max(layout.totalWidth, Layout.statusItemWidth),
+            height: 10
+        ))
+        return sut.handleMiddleClickEvent(event, in: button)
+    }
+
+    func testHandleMiddleClickEvent_closeSpaceClosesTheSpaceUnderThePointer() throws {
+        store.middleClickAction = .closeSpace
+        store.showAllSpaces = true
+        XCTAssertTrue(appState.clicksSelectIndividualSpaces)
+        let recorder = ClickRecorder()
+
+        let result = try middleClickSlot(spaceID: 103, on: makeClickSut(recorder: recorder))
+
+        XCTAssertNil(result)
+        XCTAssertEqual(recorder.closed, [103])
+        XCTAssertEqual(recorder.notifications, 0)
+    }
+
+    func testHandleMiddleClickEvent_missionControlIsTheDefault() throws {
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+
+        let result = try middleClickSlot(spaceID: 103, on: makeClickSut(recorder: recorder))
+
+        XCTAssertEqual(store.middleClickAction, .missionControl)
+        XCTAssertNil(result)
+        XCTAssertEqual(recorder.closed, [])
+        XCTAssertEqual(recorder.notifications, 1)
+    }
+
+    func testHandleMiddleClickEvent_closeSpaceWithoutPermissionAsksForIt() throws {
+        store.middleClickAction = .closeSpace
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+
+        _ = try middleClickSlot(spaceID: 103, on: makeClickSut(trusted: false, recorder: recorder))
+
+        XCTAssertEqual(recorder.prompts, 1)
+        XCTAssertEqual(recorder.closed, [])
+        XCTAssertEqual(recorder.notifications, 0)
+    }
+
+    func testHandleMiddleClickEvent_closeSpaceOnASingleIconClosesNothing() throws {
+        store.middleClickAction = .closeSpace
+        store.showAllSpaces = false
+        XCTAssertFalse(appState.clicksSelectIndividualSpaces)
+        let recorder = ClickRecorder()
+
+        let result = try middleClickSlot(spaceID: 101, on: makeClickSut(recorder: recorder))
+
+        // A single icon names no inactive Space, so the click closes nothing
+        XCTAssertNil(result)
+        XCTAssertEqual(recorder.closed, [])
+        XCTAssertEqual(recorder.notifications, 0)
+    }
+
+    func testClickTargetsStatusItem_onlyFromTheStatusItemWindowOrNoWindow() {
+        let statusWindow = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: true)
+        let settingsWindow = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: true)
+
+        XCTAssertTrue(AppDelegate.clickTargetsStatusItem(eventWindow: statusWindow, statusItemWindow: statusWindow))
+        // Global monitor events carry no window
+        XCTAssertTrue(AppDelegate.clickTargetsStatusItem(eventWindow: nil, statusItemWindow: statusWindow))
+        XCTAssertFalse(AppDelegate.clickTargetsStatusItem(eventWindow: settingsWindow, statusItemWindow: statusWindow))
+        XCTAssertFalse(AppDelegate.clickTargetsStatusItem(eventWindow: settingsWindow, statusItemWindow: nil))
+    }
+
+    func testHandleMiddleClickEvent_noneConsumesTheClickAndDoesNothing() throws {
+        store.middleClickAction = .nothing
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+
+        let result = try middleClickSlot(spaceID: 103, on: makeClickSut(recorder: recorder))
+
+        XCTAssertNil(result)
+        XCTAssertEqual(recorder.closed, [])
+        XCTAssertEqual(recorder.notifications, 0)
+        XCTAssertEqual(recorder.prompts, 0)
+    }
+
+    func testHandleMiddleClickEvent_showMenuAimsCloseSpaceAtTheClickedSpace() throws {
+        store.middleClickAction = .showMenu
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+        let localSut = makeClickSut(recorder: recorder)
+
+        _ = try middleClickSlot(spaceID: 103, on: localSut)
+
+        XCTAssertEqual(localSut.statusMenuCloseSpaceItem.representedObject as? Int, 103)
+        XCTAssertFalse(localSut.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertNotNil(localSut.statusMenuCloseSpaceItem.action)
+        XCTAssertEqual(recorder.notifications, 0)
+    }
+
+    func testPrepareStatusMenuCloseSpaceItem_disabledWhenTheSpaceCannotClose() {
+        let recorder = ClickRecorder()
+        let refusing = makeClickSut(canClose: false, recorder: recorder)
+        refusing.prepareStatusMenuCloseSpaceItem(spaceID: 103)
+        XCTAssertTrue(refusing.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertNil(refusing.statusMenuCloseSpaceItem.action)
+
+        let untrusted = makeClickSut(trusted: false, recorder: recorder)
+        untrusted.prepareStatusMenuCloseSpaceItem(spaceID: 103)
+        XCTAssertTrue(untrusted.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertNil(untrusted.statusMenuCloseSpaceItem.action)
+    }
+
+    func testPrepareStatusMenuCloseSpaceItem_disabledWhenPermissionWasRevoked() {
+        let revoked = AppDelegate(
+            appState: appState,
+            confirmAction: confirmStub.callAsFunction,
+            launchAtLogin: launchAtLoginStub,
+            isProcessTrusted: { true },
+            isCapabilityTrusted: { false },
+            canCloseSpace: { _ in true }
+        )
+
+        revoked.prepareStatusMenuCloseSpaceItem(spaceID: 103)
+
+        XCTAssertTrue(revoked.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertNil(revoked.statusMenuCloseSpaceItem.action)
+    }
+
+    func testPrepareStatusMenuCloseSpaceItem_hidesItsSeparatorWithIt() {
+        final class Answer {
+            var canClose = false
+        }
+        let answer = Answer()
+        let localSut = AppDelegate(
+            appState: appState,
+            confirmAction: confirmStub.callAsFunction,
+            launchAtLogin: launchAtLoginStub,
+            isProcessTrusted: { true },
+            isCapabilityTrusted: { true },
+            canCloseSpace: { _ in answer.canClose }
+        )
+        let menu = MenuBuilder.buildMenu(
+            target: NSObject(),
+            labelField: SpaceLabelMenuField(),
+            closeSpaceItem: localSut.statusMenuCloseSpaceItem
+        )
+        let index = menu.index(of: localSut.statusMenuCloseSpaceItem)
+        let separator = try? XCTUnwrap(menu.item(at: index + 1))
+        XCTAssertEqual(separator?.isSeparatorItem, true)
+
+        localSut.prepareStatusMenuCloseSpaceItem(spaceID: 103)
+        XCTAssertTrue(localSut.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertEqual(separator?.isHidden, true)
+
+        answer.canClose = true
+        localSut.prepareStatusMenuCloseSpaceItem(spaceID: 103)
+        XCTAssertFalse(localSut.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertEqual(separator?.isHidden, false)
+    }
+
+    func testPrepareStatusMenuCloseSpaceItem_disabledWithoutAClickedSpace() {
+        let localSut = makeClickSut(recorder: ClickRecorder())
+
+        localSut.prepareStatusMenuCloseSpaceItem(spaceID: nil)
+
+        XCTAssertTrue(localSut.statusMenuCloseSpaceItem.isHidden)
+        XCTAssertNil(localSut.statusMenuCloseSpaceItem.action)
+    }
+
     // MARK: - Scroll Event Tests
 
     private func makeScrollEvent(

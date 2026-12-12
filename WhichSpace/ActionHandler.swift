@@ -239,6 +239,12 @@ final class ActionHandler: NSObject {
 
     // MARK: - Space Picker
 
+    /// Asks for accessibility permission for a click action other than a
+    /// left click, leaving the click-to-switch choice as it is.
+    func requestAccessibility() {
+        _ = accessibilityPermissionPrompt()
+    }
+
     /// Switches to the Space chosen from the left-click picker menu.
     @objc func switchToPickedSpace(_ sender: NSMenuItem) {
         guard let entry = sender.representedObject as? SpacePickerEntry else {

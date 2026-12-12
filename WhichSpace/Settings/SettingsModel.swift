@@ -149,6 +149,31 @@ final class SettingsModel {
         )
     }
 
+    /// A binding for the left-click action. Switching keeps its own
+    /// on/off/unset choice, so choosing None also turns click-to-switch off
+    /// and choosing Switch to Space turns it on. Switching with that choice
+    /// off reads as None, matching what a left click does.
+    var leftClickActionBinding: Binding<ClickAction> {
+        Binding(
+            get: { [self] in
+                _ = tick
+                return store.effectiveLeftClickAction
+            },
+            set: { [self] in
+                store.leftClickAction = $0
+                switch $0 {
+                case .switchSpace:
+                    SettingsConstraints.setClickToSwitchSpaces(true, store: store)
+                case .nothing:
+                    SettingsConstraints.setClickToSwitchSpaces(false, store: store)
+                case .closeSpace, .missionControl, .showMenu:
+                    break
+                }
+                tick += 1
+            }
+        )
+    }
+
     /// Rechecks the macOS 27 instant-switching prerequisite as soon as the
     /// user leaves Classic Switching. The injected action is a no-op on
     /// earlier macOS releases.

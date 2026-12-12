@@ -151,12 +151,12 @@ struct SettingsSearchEntry: Identifiable, Equatable {
 /// matching entry, so the two cannot drift apart silently.
 enum SettingsSearchIndex {
     /// Anchors a search never offers, because landing on them shows nothing:
-    /// `uniqueIconsPerDisplay` is a retired raw value redirecting elsewhere,
-    /// `displays` names the Spaces pane's display picker, which appears only
-    /// with several displays attached, and the section anchors name whole
-    /// cards whose rows are each listed already.
+    /// `uniqueIconsPerDisplay` and `clickToSwitch` are retired raw values
+    /// redirecting elsewhere, `displays` names the Spaces pane's display
+    /// picker, which appears only with several displays attached, and the
+    /// section anchors name whole cards whose rows are each listed already.
     static let unlisted: Set<SettingsAnchor> = [
-        .uniqueIconsPerDisplay, .displays, .behavior, .click, .scroll,
+        .uniqueIconsPerDisplay, .clickToSwitch, .displays, .behavior, .click, .scroll,
     ]
 
     /// How many results the field offers at once. Past this the list stops
@@ -523,10 +523,24 @@ enum SettingsSearchIndex {
             keywords: [.permission]
         ),
         SettingsSearchEntry(
-            anchor: .clickToSwitch,
+            anchor: .leftClick,
             section: Localization.labelClick,
-            title: Localization.toggleClickToSwitchSpaces,
-            subtitle: Localization.tipClickToSwitchSpaces,
+            title: Localization.labelLeftClick,
+            subtitle: nil,
+            keywords: [.pointer, .space]
+        ),
+        SettingsSearchEntry(
+            anchor: .rightClick,
+            section: Localization.labelClick,
+            title: Localization.labelRightClick,
+            subtitle: nil,
+            keywords: [.pointer, .space]
+        ),
+        SettingsSearchEntry(
+            anchor: .middleClick,
+            section: Localization.labelClick,
+            title: Localization.labelMiddleClick,
+            subtitle: nil,
             keywords: [.pointer, .space]
         ),
         SettingsSearchEntry(
@@ -572,6 +586,13 @@ enum SettingsSearchIndex {
             title: Localization.toggleScrollWrapAround,
             subtitle: Localization.tipScrollWrapAround,
             keywords: [.pointer, .space]
+        ),
+        SettingsSearchEntry(
+            anchor: .confirmCloseSpace,
+            section: Localization.labelBehavior,
+            title: Localization.toggleConfirmCloseSpace,
+            subtitle: Localization.tipConfirmCloseSpace,
+            keywords: [.space, .window]
         ),
         SettingsSearchEntry(
             anchor: .scrollSensitivity,

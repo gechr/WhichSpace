@@ -156,11 +156,12 @@ struct SpaceLabelMenuFieldTests {
         #expect(editor.selectedRange == NSRange(location: 0, length: 4))
     }
 
-    @Test("status menu places a Label header and the field between the version header and Settings")
+    @Test("status menu places the Label header, the field and Close Space between the version header and Settings")
     func menuPlacesFieldUnderHeader() {
         let field = SpaceLabelMenuField()
+        let closeSpaceItem = NSMenuItem(title: Localization.actionCloseSpace, action: nil, keyEquivalent: "")
 
-        let menu = MenuBuilder.buildMenu(target: NSObject(), labelField: field)
+        let menu = MenuBuilder.buildMenu(target: NSObject(), labelField: field, closeSpaceItem: closeSpaceItem)
 
         #expect(!menu.items[0].isEnabled)
         #expect(menu.items[1].isSeparatorItem)
@@ -168,7 +169,9 @@ struct SpaceLabelMenuFieldTests {
         #expect(!menu.items[2].isEnabled)
         #expect(menu.items[3].view === field)
         #expect(menu.items[4].isSeparatorItem)
-        #expect(menu.items[5].title == Localization.menuSettingsWindow)
+        #expect(menu.items[5] === closeSpaceItem)
+        #expect(menu.items[6].isSeparatorItem)
+        #expect(menu.items[7].title == Localization.menuSettingsWindow)
         #expect(field.field.placeholderString == Localization.menuLabel)
     }
 

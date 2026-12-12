@@ -992,6 +992,27 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         XCTAssertEqual(store.spacePickerStyle, .both)
     }
 
+    func testClickActionsRoundTrip() throws {
+        store.leftClickAction = .closeSpace
+        store.rightClickAction = .missionControl
+        store.middleClickAction = .nothing
+        store.confirmCloseSpace = false
+
+        let json = try BackupManager.encode(store: store)
+        store.resetAll()
+        XCTAssertEqual(store.leftClickAction, .switchSpace)
+        XCTAssertEqual(store.rightClickAction, .showMenu)
+        XCTAssertEqual(store.middleClickAction, .missionControl)
+        XCTAssertTrue(store.confirmCloseSpace)
+
+        let backup = try BackupManager.decode(jsonString: json)
+        BackupManager.apply(backup, to: store)
+        XCTAssertEqual(store.leftClickAction, .closeSpace)
+        XCTAssertEqual(store.rightClickAction, .missionControl)
+        XCTAssertEqual(store.middleClickAction, .nothing)
+        XCTAssertFalse(store.confirmCloseSpace)
+    }
+
     func testSpacePickerStyleUnknownValueFallsBack() throws {
         store.spacePickerStyle = .both
         let json = try BackupManager.encode(store: store)
