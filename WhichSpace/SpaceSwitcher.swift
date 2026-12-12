@@ -62,9 +62,12 @@ enum SpaceSwitcher {
     /// Base swipe velocity, scaled by step count so multi-Space jumps stay instant.
     private static let swipeVelocity = 2000.0
 
-    /// Smallest non-zero progress still commits the switch but leaves the
-    /// animation nothing to animate, making it instant.
-    private static let swipeProgress = Double(Float.leastNonzeroMagnitude)
+    /// The smallest non-zero 16.16 fixed-point progress keeps the direction
+    /// and leaves the animation nothing visible to draw. Velocity commits the
+    /// switch. A near-zero float lands on a Space whose windows may never
+    /// paint, and full travel makes the switch visibly animate, flashing the
+    /// previous Space on macOS 27 before it lands.
+    private static let swipeProgress = 0.000016
 
     private actor SharedState {
         private var hasPromptedForAccessibility = false
@@ -1147,7 +1150,7 @@ enum SpaceSwitcher {
             return nil
         }
 
-        let progress = goRight ? 1.0 : -1.0
+        let progress = goRight ? swipeProgress : -swipeProgress
         let signedVelocity = goRight ? velocity : -velocity
 
         event.setIntegerValueField(Field.eventType, value: EventType.dockControl)
