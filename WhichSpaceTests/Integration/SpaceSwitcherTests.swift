@@ -4,6 +4,83 @@ import Testing
 
 @MainActor
 struct SpaceSwitcherTests {
+    // MARK: - Prediction Settling
+
+    private static func display(_ id: String, active: Int) -> DisplaySpaceInfo {
+        DisplaySpaceInfo(
+            displayID: id,
+            entries: [10, 11, 12].map {
+                SpaceEntry(id: $0, label: "", regularIndex: nil, uuid: nil, tileOwners: [], excludingOwners: [])
+            },
+            activeSpaceID: active
+        )
+    }
+
+    @Test("an intermediate hop of a rapid burst keeps the prediction")
+    func intermediateHopKeepsPrediction() {
+        let now = Date()
+        let prediction = SpaceSwitcher.Prediction(index: 2, spaceID: 12, madeAt: now)
+
+        let settled = SpaceSwitcher.settledPredictions(
+            ["Main": prediction],
+            appliedDisplays: [Self.display("Main", active: 11)],
+            now: now.addingTimeInterval(0.05)
+        )
+
+        #expect(settled == ["Main": prediction])
+    }
+
+    @Test("a prediction clears once its display reaches the predicted Space")
+    func arrivalClearsPrediction() {
+        let now = Date()
+        let settled = SpaceSwitcher.settledPredictions(
+            ["Main": SpaceSwitcher.Prediction(index: 2, spaceID: 12, madeAt: now)],
+            appliedDisplays: [Self.display("Main", active: 12)],
+            now: now.addingTimeInterval(0.05)
+        )
+
+        #expect(settled.isEmpty)
+    }
+
+    @Test("an arrival on one display leaves another display's prediction")
+    func arrivalIsPerDisplay() {
+        let now = Date()
+        let other = SpaceSwitcher.Prediction(index: 1, spaceID: 11, madeAt: now)
+        let settled = SpaceSwitcher.settledPredictions(
+            ["DisplayA": SpaceSwitcher.Prediction(index: 2, spaceID: 12, madeAt: now), "DisplayB": other],
+            appliedDisplays: [Self.display("DisplayA", active: 12), Self.display("DisplayB", active: 10)],
+            now: now.addingTimeInterval(0.05)
+        )
+
+        #expect(settled == ["DisplayB": other])
+    }
+
+    @Test("a prediction is trusted only while its index still names the predicted Space")
+    func predictionMustStillNameItsSpace() {
+        let now = Date()
+        let prediction = SpaceSwitcher.Prediction(index: 2, spaceID: 12, madeAt: now)
+
+        #expect(SpaceSwitcher.validPrediction(prediction, in: [10, 11, 12], now: now) == 2)
+        // A Space removed since the switch leaves the index past the end
+        #expect(SpaceSwitcher.validPrediction(prediction, in: [10, 11], now: now) == nil)
+        // A same-count reorder leaves the index naming another Space
+        #expect(SpaceSwitcher.validPrediction(prediction, in: [12, 10, 11], now: now) == nil)
+        #expect(SpaceSwitcher.validPrediction(prediction, in: [10, 11, 12], now: now.addingTimeInterval(1.5)) == nil)
+        #expect(SpaceSwitcher.validPrediction(nil, in: [10, 11, 12], now: now) == nil)
+    }
+
+    @Test("an expired prediction clears even before its display arrives")
+    func expiredPredictionClears() {
+        let now = Date()
+        let settled = SpaceSwitcher.settledPredictions(
+            ["Main": SpaceSwitcher.Prediction(index: 2, spaceID: 12, madeAt: now)],
+            appliedDisplays: [Self.display("Main", active: 11)],
+            now: now.addingTimeInterval(1.5)
+        )
+
+        #expect(settled.isEmpty)
+    }
+
     @Test("fullscreen shortcuts target a remote display and focus an already-visible app")
     func fullscreenDisplayRouting() {
         let frame = CGRect(x: -700, y: 100, width: 600, height: 400)
@@ -275,7 +352,7 @@ struct SpaceSwitcherTests {
             activeDisplayID: "East",
             focusedDisplayID: "North",
             displays: displays,
-            predictedIndex: { $0 == "West" ? 1 : nil },
+            predictedIndex: { $0.identifier == "West" ? 1 : nil },
             gestureBounds: { _ in west }
         )
         #expect(back == .targetedGesture(displayID: "West", spaceID: 14, location: CGPoint(x: -450, y: 100)))
@@ -295,7 +372,7 @@ struct SpaceSwitcherTests {
                 to: .local(position, onDisplay: display),
                 activeDisplayID: "A",
                 displays: displays,
-                predictedIndex: { $0 == display ? predictedIndex : nil },
+                predictedIndex: { $0.identifier == display ? predictedIndex : nil },
                 gestureBounds: { $0 == display ? bounds : nil }
             )
         }
@@ -318,7 +395,7 @@ struct SpaceSwitcherTests {
             managedDisplay(identifier: "A", spaces: [(11, false)], currentSpaceID: 11),
             managedDisplay(identifier: "B", spaces: [(21, false), (22, false)], currentSpaceID: 21),
         ]
-        let prediction = { (display: String) in display == "B" ? 1 : nil }
+        let prediction = { (display: SpaceSwitcher.ManagedDisplay) in display.identifier == "B" ? 1 : nil }
         func route(to id: Int) -> SpaceSwitcher.DesktopSwitchRoute? {
             SpaceSwitcher.desktopSwitchRoute(
                 to: .id(id),

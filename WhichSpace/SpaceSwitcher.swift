@@ -83,7 +83,15 @@ enum SpaceSwitcher {
     /// Predicted space index per display for switches whose CGS state hasn't
     /// caught up yet. During rapid successive switches CGS still reports the
     /// pre-switch space, which would make step counts wrong.
-    @MainActor private static var predictions: [String: (index: Int, madeAt: Date)] = [:]
+    @MainActor private static var predictions: [String: Prediction] = [:]
+
+    /// A predicted landing position, kept until its display reaches the
+    /// predicted Space or the prediction expires.
+    struct Prediction: Equatable {
+        let index: Int
+        let spaceID: Int
+        let madeAt: Date
+    }
 
     /// How long a prediction stays trusted. Rapid successive switches land
     /// within milliseconds, so an older prediction that CGS still contradicts
@@ -92,28 +100,54 @@ enum SpaceSwitcher {
     private static let predictionLifetime: TimeInterval = 1
 
     /// The trusted predicted index for a display, or nil once expired.
-    @MainActor private static func prediction(for display: String) -> Int? {
-        guard let prediction = predictions[display],
-              Date().timeIntervalSince(prediction.madeAt) < predictionLifetime
+    @MainActor private static func prediction(for display: ManagedDisplay) -> Int? {
+        validPrediction(predictions[display.identifier], in: display.spaces.map(\.id), now: Date())
+    }
+
+    /// The predicted index, provided the prediction is live and the index
+    /// still names the predicted Space. A Space added, removed or reordered
+    /// since the prediction moves the index, and trusting it would count a
+    /// switch from the wrong Space or step outside the display's Spaces.
+    static func validPrediction(_ prediction: Prediction?, in spaceIDs: [Int], now: Date) -> Int? {
+        guard let prediction,
+              now.timeIntervalSince(prediction.madeAt) < predictionLifetime,
+              spaceIDs.indices.contains(prediction.index),
+              spaceIDs[prediction.index] == prediction.spaceID
         else {
             return nil
         }
         return prediction.index
     }
 
-    @MainActor private static func recordPrediction(_ index: Int, for display: String) {
-        predictions[display] = (index, Date())
+    @MainActor private static func recordPrediction(_ index: Int, spaceID: Int, for display: String) {
+        predictions[display] = Prediction(index: index, spaceID: spaceID, madeAt: Date())
     }
 
-    /// Clears switch predictions once a real space snapshot lands. The
+    /// Settles switch predictions against a real space snapshot. The
     /// applied display states also judge any recorded gesture switches, so
     /// bounce detection sees exactly the snapshot that triggered the call
     /// rather than a fresh CGS read that may already show a newer transition.
     @MainActor static func resetPredictions(appliedDisplays: [DisplaySpaceInfo]) {
         fullscreenActivation.cancel()
         detectGestureBounces(in: appliedDisplays)
-        predictions.removeAll()
+        predictions = settledPredictions(predictions, appliedDisplays: appliedDisplays, now: Date())
         restoreParkedWindowIfReady()
+    }
+
+    /// The predictions a snapshot leaves standing. A rapid burst of switches
+    /// lands snapshots for each intermediate Space, and clearing on those
+    /// would count the next switch from a Space the burst has already left,
+    /// sending an extra gesture. So a prediction clears only once its display
+    /// shows the predicted Space, and otherwise lasts out its lifetime.
+    static func settledPredictions(
+        _ predictions: [String: Prediction],
+        appliedDisplays: [DisplaySpaceInfo],
+        now: Date
+    ) -> [String: Prediction] {
+        predictions.filter { display, prediction in
+            let arrived = appliedDisplays.first { $0.displayID == display }?.activeSpaceID == prediction.spaceID
+            return !arrived && now.timeIntervalSince(prediction.madeAt) < predictionLifetime
+        }
     }
 
     // MARK: - Bounce Fallback
@@ -311,7 +345,7 @@ enum SpaceSwitcher {
             return false
         }
 
-        let currentIndex = display.predictedIndex(prediction(for: display.identifier)) ?? cgsCurrentIndex
+        let currentIndex = display.predictedIndex(prediction(for: display)) ?? cgsCurrentIndex
 
         guard currentIndex != targetIndex else {
             if display.identifier != "Main", let focused = CGSCopyActiveMenuBarDisplayIdentifier(conn) {
@@ -348,7 +382,7 @@ enum SpaceSwitcher {
             }
         }
 
-        recordPrediction(targetIndex, for: display.identifier)
+        recordPrediction(targetIndex, spaceID: display.spaces[targetIndex].id, for: display.identifier)
         return true
     }
 
@@ -430,7 +464,7 @@ enum SpaceSwitcher {
             }
         }
 
-        recordPrediction(targetIndex, for: display.identifier)
+        recordPrediction(targetIndex, spaceID: display.spaces[targetIndex].id, for: display.identifier)
         return true
     }
 
@@ -453,7 +487,7 @@ enum SpaceSwitcher {
             NSLog("SpaceSwitcher: could not find current space (%d)", display.currentSpaceID)
             return nil
         }
-        let current = prediction(for: display.identifier) ?? observed
+        let current = prediction(for: display) ?? observed
         guard let target = relativeTargetIndex(
             from: current, goRight: goRight, wrap: wrap, spaceIDs: display.spaces.map(\.id), skipping: skipping
         ) else {
@@ -663,7 +697,7 @@ enum SpaceSwitcher {
         focusedDisplayID: String? = nil,
         displays: [ManagedDisplay],
         cgsDisplays: [ManagedDisplay] = [],
-        predictedIndex: (String) -> Int? = { _ in nil },
+        predictedIndex: (ManagedDisplay) -> Int? = { _ in nil },
         gestureBounds: (String) -> CGRect? = { _ in nil }
     ) -> DesktopSwitchRoute? {
         guard let space = target.space(in: displays, receivingDisplayID: activeDisplayID),
@@ -671,7 +705,7 @@ enum SpaceSwitcher {
         else {
             return nil
         }
-        let currentSpaceID = display.currentSpaceID(predictedIndex: predictedIndex(display.identifier))
+        let currentSpaceID = display.currentSpaceID(predictedIndex: predictedIndex(display))
         if case let .local(_, explicitDisplay) = target {
             if explicitDisplay != nil, currentSpaceID == space.id {
                 return .alreadyVisible
@@ -1240,7 +1274,7 @@ enum SpaceSwitcher {
         let provider = CGSDisplaySpaceProvider()
         func step(on display: ManagedDisplay) -> Bool {
             let classic = requiresClassicPath(fromStatusItemClick: fromStatusItemClick)
-            let current = display.currentSpaceID(predictedIndex: prediction(for: display.identifier))
+            let current = display.currentSpaceID(predictedIndex: prediction(for: display))
             guard case let .step(location) = fullscreenSwitchRoute(
                 displayID: display.identifier,
                 alreadyCurrent: current == spaceID,
