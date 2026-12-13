@@ -11,6 +11,9 @@ struct GeneralPane: View {
     /// Sparkle persists these settings itself (SU* defaults), so the toggles
     /// bind straight to the updater rather than `DefaultsStore`
     let updater: SPUUpdater?
+    /// Whether a newer version is known, which turns the check button into
+    /// an install prompt
+    let updateStatus: UpdateStatus
     let onCheckForUpdates: () -> Void
     let onUpdateChannelChanged: () -> Void
     let onImportSettings: () -> Void
@@ -88,11 +91,22 @@ struct GeneralPane: View {
                     if checkInProgress {
                         ProgressView().controlSize(.small)
                     }
-                    Button(Localization.actionCheckForUpdates) {
-                        onCheckForUpdates()
+                    if updateStatus.isUpdateAvailable {
+                        // The same check, which fetches the latest update and
+                        // shows its install prompt. The label holds while the
+                        // check runs, so it never flashes back to the plain one
+                        Button(Localization.actionUpdateAvailable) {
+                            onCheckForUpdates()
+                        }
+                        .foregroundStyle(.green)
+                        .disabled(checkInProgress)
+                    } else {
+                        Button(Localization.actionCheckForUpdates) {
+                            onCheckForUpdates()
+                        }
+                        .disabled(checkInProgress)
+                        .help(String(format: Localization.tipCheckForUpdates, AppInfo.appName))
                     }
-                    .disabled(checkInProgress)
-                    .help(String(format: Localization.tipCheckForUpdates, AppInfo.appName))
                 }
             }
             SettingsSection {

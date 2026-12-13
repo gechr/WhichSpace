@@ -269,6 +269,7 @@ struct DefaultsIsolationGuardTests {
     @Test("KeySpecs.allKeyNames matches Defaults.Keys")
     func keySpecsMatchDefaultsKeys() {
         let expectedKeyNames: Set = [
+            "availableUpdateVersion",
             "classicSpaceSwitching",
             "clickToSwitchSpaces",
             "confirmCloseSpace",

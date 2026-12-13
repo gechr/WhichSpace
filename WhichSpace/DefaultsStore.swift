@@ -34,6 +34,10 @@ extension TypedKeySpec: AnyKeySpec {
 /// 2. Add the corresponding property in `DefaultsStore`
 /// 3. Tests will automatically pick up the new key
 enum KeySpecs {
+    /// The build version of the newest update a check has found, or empty
+    /// when none is pending. Kept across launches so a dismissed update stays
+    /// visible until it is installed or skipped.
+    static let availableUpdateVersion = TypedKeySpec(name: "availableUpdateVersion", defaultValue: "")
     static let classicSpaceSwitching = TypedKeySpec(name: "classicSpaceSwitching", defaultValue: false)
     /// Unset until the user chooses in Settings or answers the first left
     /// click's prompt, so a click can tell a choice of off apart from no
@@ -171,6 +175,7 @@ enum KeySpecs {
     /// observation all derive from it, so a new key only needs an entry
     /// here and a `DefaultsStore` accessor.
     static let allSpecs: [any AnyKeySpec] = [
+        availableUpdateVersion,
         classicSpaceSwitching,
         clickToSwitchSpaces,
         confirmCloseSpace,
@@ -244,6 +249,7 @@ enum KeySpecs {
     /// observed for external defaults writes, so a newly added key is
     /// icon-affecting by default - the safe direction for cache invalidation.
     static let nonIconKeyNames: Set<String> = [
+        availableUpdateVersion.name,
         classicSpaceSwitching.name,
         clickToSwitchSpaces.name,
         confirmCloseSpace.name,
@@ -437,6 +443,11 @@ final class DefaultsStore {
     }
 
     // MARK: - Property Accessors
+
+    var availableUpdateVersion: String {
+        get { self[KeySpecs.availableUpdateVersion] }
+        set { self[KeySpecs.availableUpdateVersion] = newValue }
+    }
 
     var classicSpaceSwitching: Bool {
         get { self[KeySpecs.classicSpaceSwitching] }

@@ -543,10 +543,12 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         let settings = try XCTUnwrap(root["settings"] as? [String: Any])
 
         // Per-space and per-display dictionaries travel via spacePreferences and
-        // displaySpacePreferences rather than the settings object
-        let expected = KeySpecs.allKeyNames.filter {
+        // displaySpacePreferences rather than the settings object. A pending
+        // update is runtime state, so restoring a backup never revives one
+        let scalarKeys = KeySpecs.allKeyNames.filter {
             !$0.hasPrefix("space") && !$0.hasPrefix("displaySpace")
         }
+        let expected = scalarKeys.subtracting([KeySpecs.availableUpdateVersion.name])
         let missing = expected.subtracting(settings.keys)
         XCTAssertTrue(
             missing.isEmpty,

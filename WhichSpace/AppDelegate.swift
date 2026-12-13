@@ -165,6 +165,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private var channelProbePending = false
     /// Between Sparkle's show-update and finish-session callbacks
     private var isShowingUpdate = false
+    /// Whether a newer version is known to exist, for the Settings button
+    private(set) lazy var updateStatus = UpdateStatus(store: store)
     private var hotkeyCenter: HotkeyCenter?
 
     private(set) var observationTask: Task<Void, Never>?
@@ -343,6 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                 GeneralPane(
                     model: model,
                     updater: updaterController?.updater,
+                    updateStatus: updateStatus,
                     onCheckForUpdates: { [weak self] in self?.actionHandler.checkForUpdates() },
                     onUpdateChannelChanged: { [weak self] in self?.probeUpdateChannel() },
                     onImportSettings: { [weak self] in self?.actionHandler.importSettings() },
@@ -797,10 +800,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         updater.checkForUpdateInformation()
     }
 
-    nonisolated func updater(_: SPUUpdater, didFindValidUpdate _: SUAppcastItem) {
+    nonisolated func updater(_: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+        let version = item.versionString
         MainActor.assumeIsolated {
+            updateStatus.recordFound(version: version)
             if isProbingChannel {
                 channelProbeFoundUpdate = true
+            }
+        }
+    }
+
+    nonisolated func updaterDidNotFindUpdate(_: SPUUpdater) {
+        MainActor.assumeIsolated {
+            updateStatus.recordNone()
+        }
+    }
+
+    /// Skipping a version forgets it. Dismissing keeps it pending, so the
+    /// Settings button still offers it.
+    nonisolated func updater(
+        _: SPUUpdater,
+        userDidMake choice: SPUUserUpdateChoice,
+        forUpdate _: SUAppcastItem,
+        state _: SPUUserUpdateState
+    ) {
+        MainActor.assumeIsolated {
+            if choice == .skip {
+                updateStatus.recordNone()
             }
         }
     }
@@ -1701,5 +1727,64 @@ final class NightlyAwareVersionComparator: SUVersionComparison, Sendable {
             return .orderedSame
         }
         return counterA < counterB ? .orderedAscending : .orderedDescending
+    }
+}
+
+// MARK: - Update Status
+
+/// Whether a newer version than the running one is known to exist. Any
+/// check that finds an update records it, and it stays known until a check
+/// finds none, the user skips it, or the running build catches up, so
+/// dismissing the update prompt keeps it visible across launches.
+@MainActor
+@Observable
+final class UpdateStatus {
+    private let store: DefaultsStore
+    private let runningVersion: String
+    private(set) var isUpdateAvailable = false
+
+    init(
+        store: DefaultsStore,
+        runningVersion: String = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+    ) {
+        self.store = store
+        self.runningVersion = runningVersion
+        refresh()
+    }
+
+    /// Records the build version of an update a check found.
+    func recordFound(version: String) {
+        store.availableUpdateVersion = version
+        refresh()
+    }
+
+    /// Forgets any pending update, after a check found none or the user
+    /// skipped it.
+    func recordNone() {
+        store.availableUpdateVersion = ""
+        refresh()
+    }
+
+    private func refresh() {
+        let pending = store.availableUpdateVersion
+        isUpdateAvailable = Self.isOutOfDate(
+            running: runningVersion,
+            pending: pending,
+            stableOutranksAnyNightly: !store.includeNightlyUpdates
+        )
+        // Installing the pending version, or a newer one, settles it
+        if !pending.isEmpty, !isUpdateAvailable {
+            store.availableUpdateVersion = ""
+        }
+    }
+
+    /// Whether the pending version is newer than the running one, compared
+    /// the way Sparkle compares them.
+    nonisolated static func isOutOfDate(running: String, pending: String, stableOutranksAnyNightly: Bool) -> Bool {
+        guard !pending.isEmpty, !running.isEmpty else {
+            return false
+        }
+        let comparator = NightlyAwareVersionComparator(stableOutranksAnyNightly: stableOutranksAnyNightly)
+        return comparator.compareVersion(running, toVersion: pending) == .orderedAscending
     }
 }

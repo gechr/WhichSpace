@@ -370,6 +370,7 @@ enum Localization {
     static let actionResetCurrentSpace = String(localized: "action_reset_current_space")
     static let actionRevealInactiveSpaces = String(localized: "action_reveal_inactive_spaces")
     static let actionSetAsDefault = String(localized: "action_set_as_default")
+    static let actionUpdateAvailable = String(localized: "action_update_available")
     static let alertAccessibilityDetail = String(localized: "alert_accessibility_detail")
     static let alertAccessibilityRequired = String(localized: "alert_accessibility_required")
     static let alertCustomSoundsDetail = String(localized: "alert_custom_sounds_detail")
