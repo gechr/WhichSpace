@@ -6,13 +6,14 @@
     <description>Most recent changes with links to updates.</description>
     <language>en</language>
     <item>
-        <title>Version 1.5.1-nightly.708</title>
+        <title>Version 1.5.1-nightly.709</title>
         <sparkle:channel>nightly</sparkle:channel>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
-          <section data-sparkle-version="1.5.1-nightly.708">
-            <h3>Nightly (v1.5.1-nightly.708)</h3>
+          <section data-sparkle-version="1.5.1-nightly.709">
+            <h3>Nightly (v1.5.1-nightly.709)</h3>
             <ul>
+              <li>spaces: Use minimal signed swipe progress on macOS 27</li>
               <li>settings: Highlight a pending update</li>
               <li>spaces: Use minimal signed swipe progress before macOS 27</li>
               <li>spaces: Close Spaces and choose each click's action</li>
@@ -1159,13 +1160,13 @@
           </section>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
-        <pubDate>Sun, 13 Dec 2026 00:36:00 +0000</pubDate>
+        <pubDate>Sun, 13 Dec 2026 01:37:04 +0000</pubDate>
         <enclosure
           url="https://github.com/gechr/WhichSpace/releases/download/nightly/WhichSpace.zip"
-          sparkle:version="1.5.1-nightly.708"
-          sparkle:shortVersionString="1.5.1-nightly.708"
-          sparkle:edSignature="AtYG0eFqITC4Oq5d4gWxTrgD3X62GS8gI1aqZbtIFZKRoXfi38f6sNQBPR+z3idAx4l+LUXa2oL8vtJ0CP4ICg=="
-          length="4504954"
+          sparkle:version="1.5.1-nightly.709"
+          sparkle:shortVersionString="1.5.1-nightly.709"
+          sparkle:edSignature="1rdf8A8kx1kXIqJD2Cf+EtmHMQ7lxj2fZeQO79zxLEcw4ohuZmAVp4YSSpAZuoMog6v883HdrV7WYhqTXpmDCQ=="
+          length="4504820"
           type="application/octet-stream" />
         <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       </item>
