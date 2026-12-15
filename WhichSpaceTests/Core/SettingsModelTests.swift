@@ -93,20 +93,20 @@ struct SettingsModelTests {
         if #available(macOS 27.3, *) {
             #expect(SpaceControlPermission.current == .protectionOverride)
             let banner = Localization.bannerAccessibilityDetail
-            #expect(banner.contains(AppInfo.appName))
+            #expect(!banner.contains("%@"))
             #expect(!banner.contains("\n"))
             #expect(!banner.contains("ⓘ"))
             let detail = Localization.alertAccessibilityDetail
-            #expect(detail.contains(AppInfo.appName))
+            #expect(detail.hasPrefix(banner))
             #expect(!detail.contains("%@"))
-            #expect(Localization.errorScriptingAccessibilityRequired == detail)
+            #expect(!detail.contains("ⓘ"))
+            #expect(detail.contains(Localization.errorScriptingAccessibilityRequired))
             let settings = Bundle(path: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex")
-            for key in ["ACCESSIBILITY", "ACCESSIBILITY_ADD_BYPASS", "ACCESSIBILITY_DESTINATIONS_GLOBAL_SWITCH"] {
-                if let title = settings?.localizedString(forKey: key, value: nil, table: "Localizable"),
-                   title != key, !title.isEmpty
-                {
-                    #expect(detail.contains(title))
-                }
+            if let title = settings?.localizedString(forKey: "ACCESSIBILITY", value: nil, table: "Localizable"),
+               title != "ACCESSIBILITY", !title.isEmpty
+            {
+                #expect(banner.contains(title))
+                #expect(detail.contains(title))
             }
         } else {
             #expect(SpaceControlPermission.current == .accessibility)

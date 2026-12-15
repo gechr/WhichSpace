@@ -675,17 +675,40 @@ struct AccessibilityBannerSection: View {
                         Text(Localization.bannerAccessibilityDetail)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
+                        if let guide = AppInfo.permissionGuideURL {
+                            HStack(alignment: .firstTextBaseline) {
+                                Link(destination: guide) { guideLabel }
+                                    .fontWeight(.semibold)
+                                Spacer()
+                                openSettingsButton
+                            }
+                            .padding(.top, 6)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } control: {
-                Button(Localization.actionOpenSystemSettings) {
-                    if model.accessibilityRevoked {
-                        Accessibility.recoverFromRevocation()
-                    } else {
-                        model.requestAccessibility()
-                    }
+                // With a guide link, the button shares the link's line so
+                // the detail text spans the full width
+                if AppInfo.permissionGuideURL == nil {
+                    openSettingsButton
                 }
-                .help(Localization.errorScriptingAccessibilityRequired)
+            }
+        }
+    }
+
+    /// The arrow marks the link as opening a web page
+    private var guideLabel: Text {
+        Text("\(Localization.bannerSpaceControlGuide) \(Image(systemName: "arrow.up.right"))")
+    }
+
+    private var openSettingsButton: some View {
+        Button(Localization.actionOpenSystemSettings) {
+            if model.accessibilityRevoked {
+                Accessibility.recoverFromRevocation()
+            } else {
+                model.requestAccessibility()
             }
         }
     }

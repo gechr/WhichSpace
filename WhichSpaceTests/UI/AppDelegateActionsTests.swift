@@ -403,6 +403,27 @@ final class AppDelegateActionsTests: XCTestCase {
 
     // MARK: - Accessibility Request
 
+    func testPermissionGuideMatchesBundledAlertAndRepository() throws {
+        let alert = ActionHandler.makeAccessibilityPermissionAlert()
+        if #available(macOS 27.3, *) {
+            let guide = try XCTUnwrap(AppInfo.permissionGuideURL)
+            XCTAssertEqual(guide.absoluteString, AppInfo.repository + "/blob/main/Documentation/permissions.md")
+            let root = URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+            let guideFile = root.appending(path: "Documentation/permissions.md")
+            XCTAssertTrue(FileManager.default.fileExists(atPath: guideFile.path))
+            let link = try XCTUnwrap(alert.accessoryView)
+            XCTAssertGreaterThan(link.frame.height, 0)
+            XCTAssertEqual(alert.buttons.first?.title, Localization.actionOpenSystemSettings)
+        } else {
+            XCTAssertNil(AppInfo.permissionGuideURL)
+            XCTAssertNil(alert.accessoryView)
+            XCTAssertEqual(alert.buttons.first?.title, Localization.buttonContinue)
+        }
+    }
+
     private func makeActionHandler(prompt: StubPrompt) -> ActionHandler {
         // Bound to a local first: a trailing closure here would bind to
         // `confirmAction`, the initializer's first closure parameter.

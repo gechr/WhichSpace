@@ -19132,259 +19132,521 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسمح لـ %@ بالتبديل بين المساحات."
+            "value" : "يتطلب التبديل بين المساحات \"%@\""
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешете на %@ да превключва между Пространства."
+            "value" : "Превключването на Пространства изисква \"%@\""
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permeteu que %@ canviï d’Espai."
+            "value" : "Canviar d'Espai requereix \"%@\""
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povolte aplikaci %@ přepínat Spaces."
+            "value" : "Přepínání Spaces vyžaduje oprávnění \"%@\""
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giv %@ lov til at skifte mellem Spaces."
+            "value" : "Skift mellem Spaces kræver \"%@\""
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube %@, Spaces zu wechseln."
+            "value" : "Das Wechseln von Spaces erfordert \"%@\""
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επιτρέψτε στο %@ να εναλλάσσει Χώρους."
+            "value" : "Η εναλλαγή Χώρων απαιτεί \"%@\""
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow %@ to switch Spaces."
+            "value" : "Switching Spaces requires \"%@\""
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow %@ to switch Spaces."
+            "value" : "Switching Spaces requires \"%@\""
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que %@ cambie de Espacio."
+            "value" : "Cambiar de Espacio requiere \"%@\""
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "به %@ اجازه دهید بین فضاها جابه‌جا شود."
+            "value" : "جابه‌جایی بین فضاها به \"%@\" نیاز دارد"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salli apin %@ vaihtaa Spaceja."
+            "value" : "Spacejen vaihtaminen vaatii luvan \"%@\""
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez %@ à changer d’Espace."
+            "value" : "Le changement d'Espace nécessite \"%@\""
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לאפשר ליישום %@ לעבור בין מרחבים."
+            "value" : "מעבר בין מרחבים דורש \"%@\""
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ को स्पेसेस बदलने की अनुमति दें।"
+            "value" : "स्पेसेस बदलने के लिए \"%@\" आवश्यक है"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Engedélyezze a(z) %@ számára a Space-ek közötti váltást."
+            "value" : "A Space-ek közötti váltáshoz \"%@\" szükséges"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izinkan %@ beralih antar-Space."
+            "value" : "Beralih Space memerlukan \"%@\""
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti a %@ di cambiare Spazio."
+            "value" : "Il passaggio tra Spazi richiede \"%@\""
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ にスペースの切り替えを許可してください。"
+            "value" : "スペースの切り替えには、「%@」が必要です"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 앱이 스페이스를 전환하도록 허용하세요."
+            "value" : "스페이스 전환에는 \"%@\" 권한이 필요합니다"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозволете ѝ на апликацијата %@ да менува Простори."
+            "value" : "Менувањето на Простори бара \"%@\""
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benarkan %@ menukar Ruang."
+            "value" : "Menukar Ruang memerlukan \"%@\""
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillat at %@ bytter mellom Spaces."
+            "value" : "Bytte mellom Spaces krever \"%@\""
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sta toe dat %@ van Space wisselt."
+            "value" : "Voor het wisselen van Spaces is \"%@\" vereist"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillat at %@ byter mellom Spaces."
+            "value" : "Byte mellom Spaces krev \"%@\""
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ نوں سپیسز بدلن دی اجازت دیو۔"
+            "value" : "سپیسز بدلن لئی \"%@\" دی لوڑ ہے"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwól aplikacji %@ przełączać Spaces."
+            "value" : "Przełączanie Spaces wymaga uprawnienia \"%@\""
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ته د سپېسونو د بدلولو اجازه ورکړئ."
+            "value" : "د سپېسونو بدلول \"%@\" ته اړتیا لري"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita que %@ mude de Espaço."
+            "value" : "Mudar de Espaço requer \"%@\""
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita que %@ troque de Espaço."
+            "value" : "Trocar de Espaço requer \"%@\""
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permiteți aplicației %@ să comute între Spații."
+            "value" : "Comutarea între Spații necesită \"%@\""
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите %@ переключаться между Пространствами."
+            "value" : "Для переключения Пространств требуется \"%@\""
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povoľte apke %@ prepínať Priestory."
+            "value" : "Prepínanie Priestorov vyžaduje povolenie \"%@\""
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dozvolite aplikaciji %@ da menja Prostore."
+            "value" : "Prebacivanje Prostora zahteva dozvolu \"%@\""
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillåt att %@ växlar mellan Spaces."
+            "value" : "Att byta Spaces kräver \"%@\""
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อนุญาตให้ %@ สลับ Spaces"
+            "value" : "การสลับ Spaces ต้องใช้ \"%@\""
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ uygulamasının Alanlar arasında geçiş yapmasına izin verin."
+            "value" : "Alan değiştirmek \"%@\" izni gerektirir"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозвольте програмі %@ перемикатися між Просторами."
+            "value" : "Перемикання Просторів потребує дозволу \"%@\""
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ کو اسپیسز تبدیل کرنے کی اجازت دیں۔"
+            "value" : "اسپیسز تبدیل کرنے کے لیے \"%@\" درکار ہے"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép %@ chuyển đổi Không gian."
+            "value" : "Chuyển đổi Không gian yêu cầu \"%@\""
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许 %@ 切换空间。"
+            "value" : "切换空间需要\"%@\""
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允許 %@ 切換空間。"
+            "value" : "切換空間需要「%@」"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允許 %@ 切換空間。"
+            "value" : "切換空間需要「%@」"
+          }
+        }
+      }
+    },
+    "banner_space_control_guide" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول هذا الإذن"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За това разрешение"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre aquest permís"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tomto oprávnění"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om denne tilladelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über diese Berechtigung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σχετικά με αυτή την άδεια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this permission"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this permission"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de este permiso"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دربارهٔ این مجوز"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tietoja tästä luvasta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de cette autorisation"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מידע על הרשאה זו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अनुमति के बारे में"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudnivalók az engedélyről"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentang izin ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni su questa autorizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアクセス権について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 권한에 관하여"
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За оваа дозвола"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perihal kebenaran ini"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om denne tillatelsen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over deze toestemming"
+          }
+        },
+        "nn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om dette løyvet"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایس اجازت بارے"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informacje o tym uprawnieniu"
+          }
+        },
+        "ps" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "د دې اجازې په اړه"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca desta permissão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre esta permissão"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despre această permisiune"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Об этом разрешении"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tomto povolení"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ovoj dozvoli"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om den här behörigheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เกี่ยวกับสิทธิ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu izin hakkında"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Про цей дозвіл"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس اجازت کے بارے میں"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Về quyền này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于此权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於此權限"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於此權限"
           }
         }
       }
@@ -19406,7 +19668,7 @@
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per canviar d’Espai, %@ envia gestos o dreceres de teclat a tot el sistema.\nConfiguració del Sistema → Privacitat i seguretat%@"
+            "value" : "Per canviar d'Espai, %@ envia gestos o dreceres de teclat a tot el sistema.\nConfiguració del Sistema → Privacitat i seguretat%@"
           }
         },
         "cs" : {
@@ -19466,7 +19728,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour changer d’Espace, %@ envoie des gestes ou des raccourcis clavier à l’échelle du système.\nRéglages Système → Confidentialité et sécurité%@"
+            "value" : "Pour changer d'Espace, %@ envoie des gestes ou des raccourcis clavier à l'échelle du système.\nRéglages Système → Confidentialité et sécurité%@"
           }
         },
         "he" : {
@@ -19496,7 +19758,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per passare da uno Spazio all’altro, %@ invia gesti o abbreviazioni da tastiera a livello di sistema.\nImpostazioni di Sistema → Privacy e sicurezza%@"
+            "value" : "Per passare da uno Spazio all'altro, %@ invia gesti o abbreviazioni da tastiera a livello di sistema.\nImpostazioni di Sistema → Privacy e sicurezza%@"
           }
         },
         "ja" : {

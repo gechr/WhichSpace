@@ -1,5 +1,6 @@
 import AppKit
 import Defaults
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// Target for status-menu @objc actions, plus the AppKit panel and alert
@@ -265,18 +266,27 @@ final class ActionHandler: NSObject {
     /// Shows the accessibility permission alert and starts the request when
     /// the user continues. Returns whether they continued.
     static func showAccessibilityPermissionAlert() -> Bool {
-        let alert = NSAlert()
-        alert.messageText = Localization.alertAccessibilityRequired
-        alert.informativeText = Localization.alertAccessibilityDetail
-        alert.alertStyle = .informational
-        let openSettings = SpaceControlPermission.current == .protectionOverride
-        alert.addButton(withTitle: openSettings ? Localization.actionOpenSystemSettings : Localization.buttonContinue)
-        alert.addButton(withTitle: Localization.buttonCancel)
-
+        let alert = makeAccessibilityPermissionAlert()
         guard alert.runActivatedModal() == .alertFirstButtonReturn else {
             return false
         }
         Accessibility.requestPermission {}
         return true
+    }
+
+    static func makeAccessibilityPermissionAlert() -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = Localization.alertAccessibilityRequired
+        alert.informativeText = Localization.alertAccessibilityDetail
+        alert.alertStyle = .informational
+        if let guide = AppInfo.permissionGuideURL {
+            let link = NSHostingView(rootView: Link(Localization.bannerSpaceControlGuide, destination: guide))
+            link.setFrameSize(link.fittingSize)
+            alert.accessoryView = link
+        }
+        let openSettings = SpaceControlPermission.current == .protectionOverride
+        alert.addButton(withTitle: openSettings ? Localization.actionOpenSystemSettings : Localization.buttonContinue)
+        alert.addButton(withTitle: Localization.buttonCancel)
+        return alert
     }
 }

@@ -54,6 +54,8 @@ brew install --cask whichspace
 
 <img src="Screenshots/ClickToSwitch.gif">
 
+On macOS 27.3 and later, [learn why switching Spaces requires system-wide control and what the permission warnings mean](Documentation/permissions.md).
+
 > [!NOTE]
 > Inactive Spaces are dimmed by default.
 >

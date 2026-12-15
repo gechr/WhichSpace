@@ -91,6 +91,13 @@ enum AppInfo {
         URL(string: repository)
     }
 
+    static var permissionGuideURL: URL? {
+        guard SpaceControlPermission.current == .protectionOverride else {
+            return nil
+        }
+        return URL(string: "\(repository)/blob/main/Documentation/permissions.md")
+    }
+
     /// Release page for the running build, or the release list when the stamp
     /// does not name a tag.
     static var releaseURL: URL? {
@@ -371,8 +378,13 @@ enum Localization {
     static let actionRevealInactiveSpaces = String(localized: "action_reveal_inactive_spaces")
     static let actionSetAsDefault = String(localized: "action_set_as_default")
     static let actionUpdateAvailable = String(localized: "action_update_available")
-    static let alertAccessibilityDetail = spaceControlInstructions ??
-        String(format: String(localized: "alert_accessibility_detail"), AppInfo.appName)
+    static let alertAccessibilityDetail: String = {
+        if let spaceControlInstructions {
+            return bannerAccessibilityDetail + "\n\n" + spaceControlInstructions
+        }
+        return String(format: String(localized: "alert_accessibility_detail"), AppInfo.appName)
+    }()
+
     static let alertAccessibilityRequired = String(localized: "alert_accessibility_required")
     static let alertCustomSoundsDetail = String(localized: "alert_custom_sounds_detail")
     static let alertCustomSoundsTitle = String(localized: "alert_custom_sounds_title")
@@ -386,13 +398,14 @@ enum Localization {
     static let alertSpaceSwipeGestureDetail = String(localized: "alert_space_swipe_gesture_detail")
     static let alertSpaceSwipeGestureTitle = String(localized: "alert_space_swipe_gesture_title")
     static let bannerAccessibilityDetail: String = {
-        if SpaceControlPermission.current == .protectionOverride {
-            return String(format: String(localized: "banner_space_control_detail"), AppInfo.appName)
+        if SpaceControlPermission.current == .protectionOverride, let pane = privacyTitle("ACCESSIBILITY") {
+            return String(format: String(localized: "banner_space_control_detail"), pane)
         }
         return String(localized: "banner_accessibility_detail")
     }()
 
     static let bannerDefaultStyleDetail = String(localized: "banner_default_style_detail")
+    static let bannerSpaceControlGuide = String(localized: "banner_space_control_guide")
     static let buttonCancel = String(localized: "button_cancel")
     static let buttonContinue = String(localized: "button_continue")
     static let buttonCopy = String(localized: "button_copy")
@@ -444,7 +457,7 @@ enum Localization {
     static let errorBackupFileReadFailed = String(localized: "error_backup_file_read_failed")
     static let errorBackupFileWriteFailed = String(localized: "error_backup_file_write_failed")
     static let errorBackupInvalidData = String(localized: "error_backup_invalid_data")
-    /// The pane and controls change names between point releases.
+    /// The pane changes names between point releases.
     private static func privacyTitle(_ key: String) -> String? {
         let settings = Bundle(path: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex")
         guard let text = settings?.localizedString(forKey: key, value: nil, table: "Localizable"),
@@ -466,18 +479,11 @@ enum Localization {
         guard SpaceControlPermission.current == .protectionOverride else {
             return nil
         }
-        var instructions = String(
+        return String(
             format: String(localized: "banner_space_control_instructions"),
             AppInfo.appName,
             permissionPathSuffix
         )
-        if let add = privacyTitle("ACCESSIBILITY_ADD_BYPASS") {
-            instructions += "\n+ → \(AppInfo.appName) → \(add)"
-        }
-        if let scope = privacyTitle("ACCESSIBILITY_DESTINATIONS_GLOBAL_SWITCH") {
-            instructions += "\nⓘ → \(scope)"
-        }
-        return instructions
     }()
 
     static let errorScriptingAccessibilityRequired = spaceControlInstructions ??
