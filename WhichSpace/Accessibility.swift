@@ -2,24 +2,57 @@ import AppKit
 import Observation
 import os.log
 
-/// Accessibility permission handling.
+/// A swipe or symbolic hotkey goes to the session, not a particular app.
+/// Starting with macOS 27.3, plain AX trust can mean just one selected app.
+enum SpaceControlPermission {
+    case accessibility
+    case protectionOverride
+
+    static var current: Self {
+        if #available(macOS 27.3, *) {
+            return .protectionOverride
+        }
+        return .accessibility
+    }
+
+    func isGranted(
+        accessibility: () -> Bool = AXIsProcessTrusted,
+        allApplications: () -> Bool = { WSCanControlApplication(nil) }
+    ) -> Bool {
+        switch self {
+        case .accessibility:
+            accessibility()
+        case .protectionOverride:
+            allApplications()
+        }
+    }
+
+    @MainActor
+    func request(resetAndPrompt: () async -> Void, openSettings: () -> Void) async {
+        switch self {
+        case .accessibility:
+            await resetAndPrompt()
+        case .protectionOverride:
+            openSettings()
+        }
+    }
+}
+
+/// Permission handling for actions that drive Spaces.
 ///
-/// - `tccutil reset` before prompting clears stale TCC entries keyed to a
+/// - Before 27.3, `tccutil reset` clears stale TCC entries keyed to a
 ///   previous code signature, followed by a settle delay because tccd
 ///   processes the reset asynchronously and silently ignores a prompt
-///   request that races it.
-/// - The system prompt (`AXIsProcessTrustedWithOptions`) is the primary
-///   affordance: it is the only mechanism that automatically registers the
-///   app in the Accessibility list with the toggle off.
-/// - The prompt can be silently suppressed by tccd, so if no grant lands
-///   shortly, deep-link the Accessibility pane directly as a fallback - the
-///   user is never left with no path forward.
+///   request that races it. Never reset on 27.3 or later as that can
+///   destroy valid per-application grants.
+/// - Open System Settings directly on 27.3. Earlier systems use the same
+///   link as a fallback when the system prompt is suppressed.
 /// - Grant detection listens for the undocumented
 ///   `com.apple.accessibility.api` distributed notification with a settle
 ///   delay because the readable AX state lags the notification, plus a
 ///   polling backstop because the notification's firing behaviour is not
 ///   reliably characterised.
-/// - The trust flag freezes at its launch value when permission changes in
+/// - The legacy trust flag can freeze when permission changes in
 ///   System Settings while the app runs, so revocation detection probes the
 ///   live capability instead: creating an event tap is validated by
 ///   WindowServer on every call. The probe result only ever drives display
@@ -64,42 +97,48 @@ enum Accessibility {
     /// Live capability state for UI that must notice a mid-session revoke
     static let liveStatus = AccessibilityLiveStatus()
 
-    static var isTrusted: Bool {
-        AXIsProcessTrusted()
+    nonisolated static var canSwitchSpaces: Bool {
+        SpaceControlPermission.current.isGranted()
     }
 
-    /// Whether permission was revoked in System Settings while the app runs:
-    /// the launch-frozen trust flag still reads trusted but the live
-    /// capability is gone
-    static var isRevoked: Bool {
-        isTrusted && !liveStatus.capabilityTrusted
+    nonisolated static func canControlApplication(_ pid: pid_t) -> Bool {
+        let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+        return WSCanControlApplication(bundleID as CFString?)
     }
 
     /// Requests accessibility permission and invokes `onGranted` once the user grants it.
     /// Safe to call repeatedly; a new request replaces any in-flight grant watch.
     static func requestPermission(onGranted: @escaping @MainActor () -> Void) {
+        grantWatchTask?.cancel()
         Task {
-            if await resetAndPrompt() {
-                logger.info("permission already granted after prompt")
+            let permission = SpaceControlPermission.current
+            if !canSwitchSpaces {
+                await permission.request(resetAndPrompt: resetAndPrompt, openSettings: openSettingsPane)
+            }
+            if canSwitchSpaces {
+                refreshCapability()
                 onGranted()
                 return
             }
             watchForGrant(onGranted: onGranted)
+            guard permission == .accessibility else {
+                return
+            }
             try? await Task.sleep(for: suppressedPromptFallbackDelay)
-            if !AXIsProcessTrusted() {
-                logger.info("no grant after prompt; opening Accessibility pane")
+            if !canSwitchSpaces {
+                logger.info("no grant after prompt - opening permission settings")
                 openSettingsPane()
             }
         }
     }
 
     /// Resets stale TCC state, waits for tccd to settle, then requests the
-    /// system prompt. Returns the resulting trusted state.
-    static func resetAndPrompt() async -> Bool {
+    /// system prompt. Grant detection observes the result separately.
+    private static func resetAndPrompt() async {
         await resetPermission()
         try? await Task.sleep(for: resetSettleDelay)
         let options = [trustedCheckOptionPrompt: true] as CFDictionary
-        return AXIsProcessTrustedWithOptions(options)
+        _ = AXIsProcessTrustedWithOptions(options)
     }
 
     static func openSettingsPane() {
@@ -111,7 +150,7 @@ enum Accessibility {
 
     /// Resets the app's Accessibility TCC entry to clear grants keyed to a
     /// previous code signature. Waits for `tccutil` without blocking.
-    nonisolated static func resetPermission() async {
+    private nonisolated static func resetPermission() async {
         let tccutil = "/usr/bin/tccutil"
         guard FileManager.default.fileExists(atPath: tccutil),
               let bundleID = Bundle.main.bundleIdentifier
@@ -187,7 +226,9 @@ enum Accessibility {
     /// so the request flow's reset could wipe a real grant on a probe false
     /// negative.
     static func recoverFromRevocation() {
-        _ = capabilityProbe()
+        if SpaceControlPermission.current == .accessibility {
+            _ = capabilityProbe()
+        }
         openSettingsPane()
     }
 
@@ -202,15 +243,11 @@ enum Accessibility {
 
     /// Re-probes the live capability and records transitions in `liveStatus`.
     ///
-    /// Only the trusted state is probed: creating an event tap without a list
-    /// entry raises the system prompt, so probing an untrusted process would
-    /// pop a dialog nobody asked for at launch. Untrusted still records the
-    /// capability as absent - that is the truth, and the observable flipping
-    /// is what re-renders a visible banner. The trust flag's own reading is
-    /// not reliably observable in-process, so panes must not depend on it
-    /// changing.
+    /// Ask about all applications on 27.3. On older releases validate a
+    /// positive trust reading with an active event tap. Creating the tap
+    /// without permission could show an unsolicited prompt at launch.
     static func refreshCapability() {
-        let trusted = isTrusted ? capabilityProbe() : false
+        let trusted = canSwitchSpaces && (SpaceControlPermission.current == .protectionOverride || capabilityProbe())
         if liveStatus.capabilityTrusted != trusted {
             logger.info("live capability changed: \(trusted ? "granted" : "revoked", privacy: .public)")
         }
@@ -286,7 +323,7 @@ enum Accessibility {
             if Task.isCancelled {
                 return false
             }
-            if AXIsProcessTrusted() {
+            if canSwitchSpaces {
                 return true
             }
         }
@@ -299,7 +336,7 @@ enum Accessibility {
             if Task.isCancelled {
                 return false
             }
-            if AXIsProcessTrusted() {
+            if canSwitchSpaces {
                 return true
             }
         }
@@ -350,7 +387,7 @@ enum Accessibility {
 @MainActor
 @Observable
 final class AccessibilityLiveStatus {
-    /// Whether the app could create an event tap at the last probe. Starts
-    /// true so nothing changes behaviour before the watch first probes.
+    /// Most recent all-apps check or legacy event tap probe. Starts true
+    /// so nothing changes behaviour before the watch first probes.
     fileprivate(set) var capabilityTrusted = true
 }

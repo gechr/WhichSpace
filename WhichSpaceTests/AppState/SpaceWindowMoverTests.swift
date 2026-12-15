@@ -115,6 +115,7 @@ struct SpaceWindowMoverTests {
         windows: [FrontWindow] = [],
         raiser: FakeRaiser = FakeRaiser(),
         isProcessTrusted: Bool = true,
+        allowedOwner: pid_t? = 99,
         followed: FollowRecorder = FollowRecorder(),
         activateApp: @escaping @MainActor (pid_t) -> Void = { _ in },
         permitted: [WindowMoveBackend] = WindowMoveBackend.allCases
@@ -124,6 +125,7 @@ struct SpaceWindowMoverTests {
             locator: FakeLocator(windows: windows.isEmpty ? window.map { [$0] } ?? [] : windows),
             raiser: raiser,
             isProcessTrusted: { isProcessTrusted },
+            canControlApplication: { $0 == allowedOwner },
             followAction: { target, ownerPID in followed.record(target: target, ownerPID: ownerPID) },
             activateApp: activateApp,
             permitted: permitted,
@@ -405,12 +407,30 @@ struct SpaceWindowMoverTests {
     func move_sendUntrusted_skipsRaise() async throws {
         let fake = FakeWindowMover()
         let raiser = FakeRaiser()
-        let mover = makeMover(fake, raiser: raiser, isProcessTrusted: false)
+        let mover = makeMover(fake, raiser: raiser, isProcessTrusted: false, allowedOwner: nil)
 
         try await mover.move(toSpaceNumber: 2, follow: false, appState: makeAppState())
 
         #expect(raiser.raised.isEmpty, "Sending must stay permission-free, so the raise is best-effort")
         #expect(fake.spaces == [101])
+    }
+
+    @Test("access to the owner allows a raise without global switching permission")
+    func move_selectedOwner_raisesWindow() async throws {
+        let raiser = FakeRaiser()
+        let mover = makeMover(
+            FakeWindowMover(), raiser: raiser, isProcessTrusted: false, allowedOwner: 99
+        )
+        try await mover.move(toSpaceNumber: 2, follow: false, appState: makeAppState())
+        #expect(raiser.raised.count == 1)
+    }
+
+    @Test("a denied owner skips both raises when following a window")
+    func move_deniedOwner_skipsRaises() async throws {
+        let raiser = FakeRaiser()
+        let mover = makeMover(FakeWindowMover(spaces: [101]), raiser: raiser, allowedOwner: nil)
+        try await mover.move(toSpaceNumber: 2, follow: true, appState: makeAppState(activeSpaceID: 101))
+        #expect(raiser.raised.isEmpty)
     }
 
     @Test("a failed raise does not fail the move")
@@ -497,6 +517,7 @@ struct SpaceWindowMoverTests {
             locator: FakeLocator(window: FrontWindow(id: 42, ownerPID: 99)),
             raiser: raiser,
             isProcessTrusted: { true },
+            canControlApplication: { _ in true },
             followAction: { _, _ in events.record("follow") },
             activateApp: { _ in },
             permitted: WindowMoveBackend.allCases,

@@ -371,7 +371,8 @@ enum Localization {
     static let actionRevealInactiveSpaces = String(localized: "action_reveal_inactive_spaces")
     static let actionSetAsDefault = String(localized: "action_set_as_default")
     static let actionUpdateAvailable = String(localized: "action_update_available")
-    static let alertAccessibilityDetail = String(localized: "alert_accessibility_detail")
+    static let alertAccessibilityDetail = spaceControlInstructions ??
+        String(format: String(localized: "alert_accessibility_detail"), AppInfo.appName)
     static let alertAccessibilityRequired = String(localized: "alert_accessibility_required")
     static let alertCustomSoundsDetail = String(localized: "alert_custom_sounds_detail")
     static let alertCustomSoundsTitle = String(localized: "alert_custom_sounds_title")
@@ -384,7 +385,13 @@ enum Localization {
     static let alertImportFailed = String(localized: "alert_import_failed")
     static let alertSpaceSwipeGestureDetail = String(localized: "alert_space_swipe_gesture_detail")
     static let alertSpaceSwipeGestureTitle = String(localized: "alert_space_swipe_gesture_title")
-    static let bannerAccessibilityDetail = String(localized: "banner_accessibility_detail")
+    static let bannerAccessibilityDetail: String = {
+        if SpaceControlPermission.current == .protectionOverride {
+            return String(format: String(localized: "banner_space_control_detail"), AppInfo.appName)
+        }
+        return String(localized: "banner_accessibility_detail")
+    }()
+
     static let bannerDefaultStyleDetail = String(localized: "banner_default_style_detail")
     static let buttonCancel = String(localized: "button_cancel")
     static let buttonContinue = String(localized: "button_continue")
@@ -437,19 +444,44 @@ enum Localization {
     static let errorBackupFileReadFailed = String(localized: "error_backup_file_read_failed")
     static let errorBackupFileWriteFailed = String(localized: "error_backup_file_write_failed")
     static let errorBackupInvalidData = String(localized: "error_backup_invalid_data")
-    static let errorScriptingAccessibilityRequired: String = {
-        let pane: String?
-        if #available(macOS 27, *) {
-            // The pane's name also changes between point releases. Use the title shown by System Settings.
-            let settings = Bundle(path: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex")
-            let title = settings?.localizedString(forKey: "ACCESSIBILITY", value: nil, table: "Localizable")
-            pane = title == "ACCESSIBILITY" ? nil : title
-        } else {
-            pane = String(localized: "label_accessibility_pane")
+    /// The pane and controls change names between point releases.
+    private static func privacyTitle(_ key: String) -> String? {
+        let settings = Bundle(path: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex")
+        guard let text = settings?.localizedString(forKey: key, value: nil, table: "Localizable"),
+              text != key, !text.isEmpty
+        else {
+            return nil
         }
-        let pathSuffix = pane.map { " → \($0)" } ?? ""
-        return String(format: String(localized: "error_scripting_accessibility_required"), pathSuffix)
+        return text
+    }
+
+    private static let permissionPathSuffix: String = {
+        if #available(macOS 27, *) {
+            return privacyTitle("ACCESSIBILITY").map { " → \($0)" } ?? ""
+        }
+        return " → " + String(localized: "label_accessibility_pane")
     }()
+
+    private static let spaceControlInstructions: String? = {
+        guard SpaceControlPermission.current == .protectionOverride else {
+            return nil
+        }
+        var instructions = String(
+            format: String(localized: "banner_space_control_instructions"),
+            AppInfo.appName,
+            permissionPathSuffix
+        )
+        if let add = privacyTitle("ACCESSIBILITY_ADD_BYPASS") {
+            instructions += "\n+ → \(AppInfo.appName) → \(add)"
+        }
+        if let scope = privacyTitle("ACCESSIBILITY_DESTINATIONS_GLOBAL_SWITCH") {
+            instructions += "\nⓘ → \(scope)"
+        }
+        return instructions
+    }()
+
+    static let errorScriptingAccessibilityRequired = spaceControlInstructions ??
+        String(format: String(localized: "error_scripting_accessibility_required"), permissionPathSuffix)
 
     static let errorScriptingBadgeSingleCharacter = String(localized: "error_scripting_badge_single_character")
     static let errorScriptingColorResetRequired = String(localized: "error_scripting_color_reset_required")
@@ -589,7 +621,7 @@ enum Localization {
     static let searchKeywordsHotkey = String(localized: "search_keywords_hotkey")
     static let searchKeywordsIcon = String(localized: "search_keywords_icon")
     static let searchKeywordsLabel = String(localized: "search_keywords_label")
-    static let searchKeywordsPermission = String(localized: "search_keywords_permission")
+    static let searchKeywordsPermission = String(localized: "search_keywords_permission") + permissionPathSuffix
     static let searchKeywordsPointer = String(localized: "search_keywords_pointer")
     static let searchKeywordsReset = String(localized: "search_keywords_reset")
     static let searchKeywordsSize = String(localized: "search_keywords_size")

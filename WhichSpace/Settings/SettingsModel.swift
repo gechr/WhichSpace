@@ -27,7 +27,7 @@ final class SettingsModel {
     init(
         store: DefaultsStore,
         launchAtLogin: LaunchAtLoginProvider,
-        isProcessTrusted: @escaping () -> Bool = { Accessibility.isTrusted },
+        isProcessTrusted: @escaping () -> Bool = { Accessibility.canSwitchSpaces },
         isCapabilityTrusted: @escaping () -> Bool = { Accessibility.liveStatus.capabilityTrusted },
         onClassicSwitchingDisabled: @escaping () -> Void = {}
     ) {

@@ -67,6 +67,53 @@ struct SettingsModelTests {
         #expect(!makeModel(trusted: false).accessibilityGranted)
     }
 
+    @Test("selected apps alone cannot authorize session-wide Space switching")
+    func selectedAppsOnly() {
+        let current = SpaceControlPermission.protectionOverride
+        #expect(!current.isGranted(accessibility: { true }, allApplications: { false }))
+        #expect(!current.isGranted(accessibility: { false }, allApplications: { false }))
+        #expect(current.isGranted(accessibility: { true }, allApplications: { true }))
+        #expect(SpaceControlPermission.accessibility.isGranted(accessibility: { true }, allApplications: { false }))
+    }
+
+    @Test("the protection override request opens Settings without resetting per-app access")
+    func permissionRequest() async {
+        var actions: [String] = []
+        for permission in [SpaceControlPermission.protectionOverride, .accessibility] {
+            await permission.request(
+                resetAndPrompt: { actions.append("prompt") },
+                openSettings: { actions.append("settings") }
+            )
+        }
+        #expect(actions == ["settings", "prompt"])
+    }
+
+    @Test("the current permission instructions use the system pane title when available")
+    func switchingInstructions() {
+        if #available(macOS 27.3, *) {
+            #expect(SpaceControlPermission.current == .protectionOverride)
+            let banner = Localization.bannerAccessibilityDetail
+            #expect(banner.contains(AppInfo.appName))
+            #expect(!banner.contains("\n"))
+            #expect(!banner.contains("ⓘ"))
+            let detail = Localization.alertAccessibilityDetail
+            #expect(detail.contains(AppInfo.appName))
+            #expect(!detail.contains("%@"))
+            #expect(Localization.errorScriptingAccessibilityRequired == detail)
+            let settings = Bundle(path: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex")
+            for key in ["ACCESSIBILITY", "ACCESSIBILITY_ADD_BYPASS", "ACCESSIBILITY_DESTINATIONS_GLOBAL_SWITCH"] {
+                if let title = settings?.localizedString(forKey: key, value: nil, table: "Localizable"),
+                   title != key, !title.isEmpty
+                {
+                    #expect(detail.contains(title))
+                }
+            }
+        } else {
+            #expect(SpaceControlPermission.current == .accessibility)
+            #expect(Localization.bannerAccessibilityDetail == String(localized: "banner_accessibility_detail"))
+        }
+    }
+
     @Test("a lost live capability reads as revoked, not granted")
     func accessibilityRevoked() {
         let revoked = makeModel(trusted: true, capability: false)

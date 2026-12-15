@@ -19127,6 +19127,530 @@
         }
       }
     },
+    "banner_space_control_detail" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح لـ %@ بالتبديل بين المساحات."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешете на %@ да превключва между Пространства."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permeteu que %@ canviï d’Espai."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte aplikaci %@ přepínat Spaces."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv %@ lov til at skifte mellem Spaces."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube %@, Spaces zu wechseln."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιτρέψτε στο %@ να εναλλάσσει Χώρους."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow %@ to switch Spaces."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow %@ to switch Spaces."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que %@ cambie de Espacio."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به %@ اجازه دهید بین فضاها جابه‌جا شود."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salli apin %@ vaihtaa Spaceja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez %@ à changer d’Espace."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לאפשר ליישום %@ לעבור בין מרחבים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को स्पेसेस बदलने की अनुमति दें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedélyezze a(z) %@ számára a Space-ek közötti váltást."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan %@ beralih antar-Space."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti a %@ di cambiare Spazio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にスペースの切り替えを許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 스페이스를 전환하도록 허용하세요."
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволете ѝ на апликацијата %@ да менува Простори."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benarkan %@ menukar Ruang."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat at %@ bytter mellom Spaces."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toe dat %@ van Space wisselt."
+          }
+        },
+        "nn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat at %@ byter mellom Spaces."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ نوں سپیسز بدلن دی اجازت دیو۔"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól aplikacji %@ przełączać Spaces."
+          }
+        },
+        "ps" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ته د سپېسونو د بدلولو اجازه ورکړئ."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que %@ mude de Espaço."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que %@ troque de Espaço."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiteți aplicației %@ să comute între Spații."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите %@ переключаться между Пространствами."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľte apke %@ prepínať Priestory."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozvolite aplikaciji %@ da menja Prostore."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt att %@ växlar mellan Spaces."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตให้ %@ สลับ Spaces"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ uygulamasının Alanlar arasında geçiş yapmasına izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте програмі %@ перемикатися між Просторами."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ کو اسپیسز تبدیل کرنے کی اجازت دیں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép %@ chuyển đổi Không gian."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许 %@ 切换空间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 %@ 切換空間。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 %@ 切換空間。"
+          }
+        }
+      }
+    },
+    "banner_space_control_instructions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للتبديل بين المساحات، يرسل %@ إيماءات أو اختصارات لوحة المفاتيح على مستوى النظام.\nإعدادات النظام → الخصوصية والأمان%@"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За да превключва между Пространства, %@ изпраща жестове или клавишни комбинации на системно ниво.\nСистемни настройки → Поверителност и сигурност%@"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per canviar d’Espai, %@ envia gestos o dreceres de teclat a tot el sistema.\nConfiguració del Sistema → Privacitat i seguretat%@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K přepínání Spaces odesílá %@ gesta nebo klávesové zkratky na úrovni systému.\nNastavení systému → Soukromí a zabezpečení%@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For at skifte mellem Spaces sender %@ bevægelser eller tastaturgenveje på systemniveau.\nSystemindstillinger → Anonymitet & sikkerhed%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Wechseln von Spaces sendet %@ systemweite Gesten oder Tastaturkurzbefehle.\nSystemeinstellungen → Datenschutz & Sicherheit%@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Για εναλλαγή μεταξύ Χώρων, το %@ στέλνει χειρονομίες ή συντομεύσεις πληκτρολογίου σε επίπεδο συστήματος.\nΡυθμίσεις συστήματος → Απόρρητο και ασφάλεια%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To switch Spaces, %@ sends system-wide gestures or keyboard shortcuts.\nSystem Settings → Privacy & Security%@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To switch Spaces, %@ sends system-wide gestures or keyboard shortcuts.\nSystem Settings → Privacy & Security%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de Espacio, %@ envía gestos o atajos de teclado a todo el sistema.\nAjustes del Sistema → Privacidad y seguridad%@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای جابه‌جایی بین فضاها، %@ حرکت‌های لمسی یا میان‌برهای صفحه‌کلید را در سطح سیستم ارسال می‌کند.\nتنظیمات سیستم → حریم خصوصی و امنیت%@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spacejen vaihtamiseksi %@ lähettää järjestelmänlaajuisia eleitä tai näppäinoikoteitä.\nJärjestelmäasetukset → Tietosuoja ja suojaus%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour changer d’Espace, %@ envoie des gestes ou des raccourcis clavier à l’échelle du système.\nRéglages Système → Confidentialité et sécurité%@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדי לעבור בין מרחבים, היישום %@ שולח מחוות או קיצורי מקלדת ברמת המערכת.\nהגדרות המערכת → פרטיות ואבטחה%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेसेस बदलने के लिए %@ पूरे सिस्टम पर लागू होने वाले जेस्चर या कीबोर्ड शॉर्टकट भेजता है।\nसिस्टम सेटिंग्स → गोपनीयता और सुरक्षा%@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Space-ek közötti váltáshoz a(z) %@ rendszerszintű kézmozdulatokat vagy billentyűparancsokat küld.\nRendszerbeállítások → Adatvédelem és biztonság%@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk beralih antar-Space, %@ mengirim gerakan atau pintasan papan ketik di tingkat sistem.\nPengaturan Sistem → Privasi & Keamanan%@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per passare da uno Spazio all’altro, %@ invia gesti o abbreviazioni da tastiera a livello di sistema.\nImpostazioni di Sistema → Privacy e sicurezza%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペースを切り替えるために、%@ はシステム全体にジェスチャまたはキーボードショートカットを送信します。\nシステム設定 → プライバシーとセキュリティ%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스페이스를 전환하기 위해 %@ 앱은 시스템 전체에 제스처 또는 키보드 단축키를 보냅니다.\n시스템 설정 → 개인정보 보호 및 보안%@"
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За менување Простори, %@ испраќа гестови или кратенки од тастатурата на ниво на системот.\nСистемски поставки → Приватност и безбедност%@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk menukar Ruang, %@ menghantar gerak isyarat atau pintasan papan kekunci pada peringkat sistem.\nTetapan Sistem → Privasi & Keselamatan%@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å bytte mellom Spaces sender %@ bevegelser eller tastatursnarveier på systemnivå.\nSysteminnstillinger → Personvern og sikkerhet%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om van Space te wisselen stuurt %@ gebaren of toetscombinaties naar het hele systeem.\nSysteeminstellingen → Privacy en beveiliging%@"
+          }
+        },
+        "nn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å byte mellom Spaces sender %@ rørsler eller tastatursnarvegar på systemnivå.\nSysteminnstillingar → Personvern og tryggleik%@"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سپیسز بدلن لئی %@ پورے سسٹم نوں اشارے یا کی بورڈ شارٹ کٹ بھیجدا اے۔\nسسٹم سیٹنگز → پرائیویسی تے سیکیورٹی%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby przełączać Spaces, %@ wysyła gesty lub skróty klawiszowe na poziomie systemu.\nUstawienia systemowe → Prywatność i ochrona%@"
+          }
+        },
+        "ps" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "د سپېسونو د بدلولو لپاره %@ د سیسټم په کچه اشارې یا د کیبورډ لنډلارې لېږي.\nد سیسټم تنظیمات → محرمیت او امنیت%@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para mudar de Espaço, %@ envia gestos ou atalhos de teclado ao nível do sistema.\nDefinições do Sistema → Privacidade e segurança%@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para trocar de Espaço, %@ envia gestos ou atalhos de teclado para todo o sistema.\nAjustes do Sistema → Privacidade e Segurança%@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentru a comuta între Spații, %@ trimite gesturi sau scurtături din tastatură la nivelul sistemului.\nConfigurări de sistem → Confidențialitate și securitate%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для переключения между Пространствами %@ отправляет жесты или сочетания клавиш на уровне системы.\nСистемные настройки → Конфиденциальность и безопасность%@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na prepínanie Priestorov odosiela %@ gestá alebo klávesové skratky na úrovni systému.\nSystémové nastavenia → Súkromie a bezpečnosť%@"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za prebacivanje između Prostora %@ šalje pokrete ili prečice na tastaturi na nivou sistema.\nPodešavanja sistema → Privatnost i bezbednost%@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För att växla mellan Spaces skickar %@ gester eller kortkommandon på systemnivå.\nSysteminställningar → Integritet och säkerhet%@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในการสลับ Spaces แอป %@ จะส่งคำสั่งนิ้วหรือปุ่มลัดแป้นพิมพ์ในระดับระบบ\nการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย%@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alanlar arasında geçiş yapmak için %@ sistem genelinde hareketler veya klavye kestirmeleri gönderir.\nSistem Ayarları → Gizlilik ve Güvenlik%@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для перемикання між Просторами %@ надсилає жести або клавіатурні скорочення на рівні системи.\nСистемні параметри → Приватність і безпека%@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسپیسز تبدیل کرنے کے لیے %@ پورے سسٹم پر لاگو ہونے والے اشارے یا کی بورڈ شارٹ کٹ بھیجتا ہے۔\nسسٹم سیٹنگز → پرائیویسی اور سیکیورٹی%@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để chuyển Không gian, %@ gửi cử chỉ hoặc phím tắt ở cấp hệ thống.\nCài đặt hệ thống → Quyền riêng tư & Bảo mật%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为了切换空间，%@ 会发送系统级手势或键盘快捷键。\n系统设置 → 隐私与安全性%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為了切換空間，%@ 會送出系統層級的手勢或鍵盤快速鍵。\n系統設定 → 隱私權與安全性%@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為了切換空間，%@ 會傳送系統層級的手勢或鍵盤快捷鍵。\n系統設定 → 私隱與保安%@"
+          }
+        }
+      }
+    },
     "button_cancel" : {
       "localizations" : {
         "ar" : {

@@ -171,7 +171,7 @@ struct SystemFrontWindowLocator: FrontWindowLocating {
     /// application (-25204), which point at different failures when a move
     /// picks the wrong window.
     private static func focusedWindowID(ofApplication pid: pid_t) -> CGWindowID? {
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canControlApplication(pid) else {
             return nil
         }
         let application = AXUIElementCreateApplication(pid)
@@ -371,6 +371,7 @@ struct SpaceWindowMover {
     private let confirmationTimeout: Duration
     private let followAction: @MainActor (FollowTarget, pid_t) -> Void
     private let isProcessTrusted: () -> Bool
+    private let canControlApplication: (pid_t) -> Bool
     private let locator: any FrontWindowLocating
     private let mover: any WindowMoving
     private let permitted: [WindowMoveBackend]
@@ -380,7 +381,8 @@ struct SpaceWindowMover {
         mover: any WindowMoving = SkyLightWindowMover(),
         locator: any FrontWindowLocating = SystemFrontWindowLocator(),
         raiser: any WindowRaising = AXWindowRaiser(),
-        isProcessTrusted: @escaping () -> Bool = { AXIsProcessTrusted() },
+        isProcessTrusted: @escaping () -> Bool = { Accessibility.canSwitchSpaces },
+        canControlApplication: @escaping (pid_t) -> Bool = Accessibility.canControlApplication,
         followAction: @escaping @MainActor (FollowTarget, pid_t) -> Void = { target, ownerPID in
             switch target {
             case let .space(id):
@@ -410,6 +412,7 @@ struct SpaceWindowMover {
         self.locator = locator
         self.raiser = raiser
         self.isProcessTrusted = isProcessTrusted
+        self.canControlApplication = canControlApplication
         self.followAction = followAction
         self.activateApp = activateApp
         self.permitted = permitted
@@ -632,7 +635,7 @@ struct SpaceWindowMover {
     /// its own, so without Accessibility the raise is skipped silently, and a
     /// failed raise never fails the move.
     private func raiseIfTrusted(_ window: FrontWindow) {
-        guard isProcessTrusted() else {
+        guard canControlApplication(window.ownerPID) else {
             return
         }
         raiser.raise(window)
@@ -655,7 +658,7 @@ struct SpaceWindowMover {
         guard await arrived(atSpaceID: target.spaceID, appState: appState) else {
             return
         }
-        raiser.raise(window)
+        raiseIfTrusted(window)
         activateApp(window.ownerPID)
     }
 

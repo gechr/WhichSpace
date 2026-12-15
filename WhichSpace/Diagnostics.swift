@@ -36,6 +36,7 @@ struct DiagnosticsEnvironment {
     var systemVersion: String
     var architecture: String
     var accessibilityTrusted: Bool
+    var canSwitchSpaces: Bool
     /// Undocumented keys, so a missing one reads as unknown rather than off.
     var stageManagerEnabled: DiagnosticsFlag
     var reduceMotionEnabled: Bool
@@ -110,6 +111,7 @@ struct DiagnosticsEnvironment {
             systemVersion: systemVersionString,
             architecture: currentArchitecture,
             accessibilityTrusted: AXIsProcessTrusted(),
+            canSwitchSpaces: Accessibility.canSwitchSpaces,
             stageManagerEnabled: flag(suite: "com.apple.WindowManager", key: "GloballyEnabled"),
             reduceMotionEnabled: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
             // The setting in effect since login, which is what Spaces follow.
@@ -277,6 +279,7 @@ enum Diagnostics {
             ],
             [
                 ("Accessibility granted", string(environment.accessibilityTrusted)),
+                ("Space switching permission", string(environment.canSwitchSpaces)),
                 ("Stage Manager", environment.stageManagerEnabled.rawValue),
                 ("Reduce Motion", string(environment.reduceMotionEnabled)),
                 (

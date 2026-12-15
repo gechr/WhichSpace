@@ -255,7 +255,7 @@ final class SwitchToNamedSpaceCommand: NSScriptCommand {
                 let entry = try ScriptingHelpers.space(
                     named: label, appState: environment.appState, store: environment.store
                 )
-                guard AXIsProcessTrusted() else {
+                guard Accessibility.canSwitchSpaces else {
                     throw SwitchError.accessibilityNotTrusted
                 }
                 guard entry.id != environment.appState.currentSpaceID else {
@@ -570,7 +570,7 @@ enum ScriptingHelpers {
         appState: AppState,
         store: DefaultsStore = AppEnvironment.shared.store
     ) throws(SwitchError) {
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canSwitchSpaces else {
             throw .accessibilityNotTrusted
         }
         guard store.localSpaceNumbers else {
@@ -614,7 +614,7 @@ enum ScriptingHelpers {
     /// between the two. Addressed by space ID rather than number, so the
     /// toggle is unaffected by the numbering preference.
     static func switchToPreviousSpace(appState: AppState) throws(SwitchError) {
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canSwitchSpaces else {
             throw .accessibilityNotTrusted
         }
         guard let entry = appState.previousSpaceEntry else {
@@ -630,7 +630,7 @@ enum ScriptingHelpers {
     /// Switches one Space left or right on the current display, clamped at the
     /// edges. Mirrors a single scroll or swipe step.
     static func switchRelative(goRight: Bool) throws(SwitchError) {
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canSwitchSpaces else {
             throw .accessibilityNotTrusted
         }
         SpaceSwitcher.switchRelative(goRight: goRight)

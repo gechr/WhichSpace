@@ -407,7 +407,7 @@ final class HotkeyCenter {
     /// the binding dead. Later presses stay silent until the grant lands
     /// rather than stacking system dialogs.
     private func ensureAccessibility() -> Bool {
-        if AXIsProcessTrusted() {
+        if Accessibility.canSwitchSpaces {
             guard Accessibility.liveStatus.capabilityTrusted else {
                 // Revoked mid-session: the frozen trust flag still reads
                 // trusted, so the request flow's tccutil reset must stay

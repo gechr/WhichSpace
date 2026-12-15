@@ -315,7 +315,7 @@ private enum MissionControlSpacesBar {
 
     /// The per-display groups of whichever process draws Mission Control.
     private static func displayGroups() -> [AXUIElement] {
-        for bundleID in owners {
+        for bundleID in owners where WSCanControlApplication(bundleID as CFString) {
             for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {
                 var groups: [AXUIElement] = []
                 collect(

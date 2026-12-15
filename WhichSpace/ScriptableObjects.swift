@@ -277,7 +277,7 @@ final class ScriptableSpace: NSObject {
 
     /// Usage: `tell application "WhichSpace" to switch to space 2 of display 2`
     @objc func handleSwitchToScriptCommand(_ command: NSScriptCommand) -> Any? {
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canSwitchSpaces else {
             command.scriptErrorNumber = errOSACantAssign
             command.scriptErrorString = Localization.errorScriptingAccessibilityRequired
             return nil

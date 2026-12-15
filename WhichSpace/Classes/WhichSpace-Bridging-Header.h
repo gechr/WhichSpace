@@ -3,8 +3,30 @@
 
 #import <Foundation/Foundation.h>
 #import <ApplicationServices/ApplicationServices.h>
+#include <dlfcn.h>
 
 #import "WindowSpaceMove.h"
+
+// A null target asks about all applications. Resolve the same public
+// constants at runtime when building against an SDK older than 27.3.
+static inline bool WSCanControlApplication(CFStringRef bundleID) {
+    if (__builtin_available(macOS 27.3, *)) {
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270300
+        CFStringRef option = kAXTrustedCheckOptionTargetBundleIdentifier;
+        CFStringRef allApps = kAXTrustedCheckTargetAllApplications;
+#else
+        CFStringRef const *optionPtr = dlsym(RTLD_DEFAULT, "kAXTrustedCheckOptionTargetBundleIdentifier");
+        CFStringRef const *allAppsPtr = dlsym(RTLD_DEFAULT, "kAXTrustedCheckTargetAllApplications");
+        if (!optionPtr || !allAppsPtr) return false;
+        CFStringRef option = *optionPtr;
+        CFStringRef allApps = *allAppsPtr;
+#endif
+        return AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{
+            (__bridge NSString *)option: (__bridge NSString *)(bundleID ?: allApps)
+        });
+    }
+    return AXIsProcessTrusted();
+}
 
 // Private CoreDock API for triggering Mission Control
 int CoreDockSendNotification(CFStringRef notification);

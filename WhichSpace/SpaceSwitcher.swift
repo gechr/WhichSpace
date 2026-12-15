@@ -69,20 +69,6 @@ enum SpaceSwitcher {
     /// previous Space on macOS 27 before it lands.
     private static let swipeProgress = 0.000016
 
-    private actor SharedState {
-        private var hasPromptedForAccessibility = false
-
-        func claimAccessibilityPrompt() -> Bool {
-            guard !hasPromptedForAccessibility else {
-                return false
-            }
-            hasPromptedForAccessibility = true
-            return true
-        }
-    }
-
-    private static let sharedState = SharedState()
-
     /// Predicted space index per display for switches whose CGS state hasn't
     /// caught up yet. During rapid successive switches CGS still reports the
     /// pre-switch space, which would make step counts wrong.
@@ -1251,21 +1237,6 @@ enum SpaceSwitcher {
             return value > 0 ? 1 : -1
         }
         return fixed
-    }
-
-    // MARK: - Accessibility
-
-    static func ensureAccessibilityPermission() async -> Bool {
-        if AXIsProcessTrusted() {
-            return true
-        }
-
-        // Request permission once so the user sees the System Settings prompt
-        if await sharedState.claimAccessibilityPrompt() {
-            _ = await Accessibility.resetAndPrompt()
-        }
-
-        return false
     }
 
     // MARK: - Fullscreen Space Switching

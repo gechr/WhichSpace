@@ -658,8 +658,7 @@ private struct SliderValueField: NSViewRepresentable {
 /// without it, so every pane offering a switching surface leads with it.
 /// Never granted, the button requests permission and registers a grant watch
 /// so the banner clears live. Revoked mid-session, it deep-links System
-/// Settings instead: the request flow starts with a `tccutil reset`, which
-/// must stay unreachable from the probe-driven state.
+/// Settings directly to avoid resetting a legacy grant.
 struct AccessibilityBannerSection: View {
     let model: SettingsModel
 
@@ -675,6 +674,7 @@ struct AccessibilityBannerSection: View {
                             .fontWeight(.semibold)
                         Text(Localization.bannerAccessibilityDetail)
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             } control: {
@@ -685,6 +685,7 @@ struct AccessibilityBannerSection: View {
                         model.requestAccessibility()
                     }
                 }
+                .help(Localization.errorScriptingAccessibilityRequired)
             }
         }
     }

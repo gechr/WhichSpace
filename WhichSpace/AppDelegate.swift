@@ -201,13 +201,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             _ = CoreDockSendNotification(notification)
         }
         relativeSpaceSwitchAction = { goRight, wrap in
-            guard AXIsProcessTrusted() else {
+            guard Accessibility.canSwitchSpaces else {
                 return false
             }
             return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap)
         }
         scrollHapticAction = HapticActuator.actuate
-        isProcessTrusted = { AXIsProcessTrusted() }
+        isProcessTrusted = { Accessibility.canSwitchSpaces }
         isCapabilityTrusted = { Accessibility.liveStatus.capabilityTrusted }
         menuBarVisibilityProbe = CGMenuBarVisibilityProbe()
         resetHotkeysAction = { HotkeyCenter.resetBindings() }
@@ -235,13 +235,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             _ = CoreDockSendNotification(notification)
         },
         relativeSpaceSwitchAction: @escaping (_ goRight: Bool, _ wrap: Bool) -> Bool = { goRight, wrap in
-            guard AXIsProcessTrusted() else {
+            guard Accessibility.canSwitchSpaces else {
                 return false
             }
             return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap)
         },
         scrollHapticAction: @escaping @MainActor (Int) -> Void = HapticActuator.actuate,
-        isProcessTrusted: @escaping () -> Bool = { AXIsProcessTrusted() },
+        isProcessTrusted: @escaping () -> Bool = { Accessibility.canSwitchSpaces },
         isCapabilityTrusted: @escaping () -> Bool = { Accessibility.liveStatus.capabilityTrusted },
         menuBarVisibilityProbe: MenuBarVisibilityProbe = CGMenuBarVisibilityProbe(),
         closeSpaceAction: @escaping @MainActor (Int) -> Void = { _ in },

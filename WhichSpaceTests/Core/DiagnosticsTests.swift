@@ -36,6 +36,7 @@ struct DiagnosticsTests {
             systemVersion: "26.6.2 (25G220)",
             architecture: "arm64",
             accessibilityTrusted: true,
+            canSwitchSpaces: true,
             stageManagerEnabled: stageManagerEnabled,
             reduceMotionEnabled: false,
             separateSpaces: separateSpaces,
@@ -52,6 +53,15 @@ struct DiagnosticsTests {
             activeSpaceIsFullscreen: activeSpaceIsFullscreen,
             thirdPartyApps: thirdPartyApps
         )
+    }
+
+    @Test("diagnostics distinguish selected apps from Space switching access")
+    func report_limitedPermission() {
+        var environment = makeEnvironment()
+        environment.canSwitchSpaces = false
+        let report = Diagnostics.markdown(environment: environment, store: store, hotkeys: [:])
+        #expect(report.contains(/Accessibility granted +yes/))
+        #expect(report.contains(/Space switching permission +no/))
     }
 
     // MARK: - Privacy

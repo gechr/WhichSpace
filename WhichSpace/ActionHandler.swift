@@ -250,7 +250,7 @@ final class ActionHandler: NSObject {
         guard let entry = sender.representedObject as? SpacePickerEntry else {
             return
         }
-        guard AXIsProcessTrusted() else {
+        guard Accessibility.canSwitchSpaces else {
             _ = accessibilityPermissionPrompt()
             return
         }
@@ -267,9 +267,10 @@ final class ActionHandler: NSObject {
     static func showAccessibilityPermissionAlert() -> Bool {
         let alert = NSAlert()
         alert.messageText = Localization.alertAccessibilityRequired
-        alert.informativeText = String(format: Localization.alertAccessibilityDetail, AppInfo.appName)
+        alert.informativeText = Localization.alertAccessibilityDetail
         alert.alertStyle = .informational
-        alert.addButton(withTitle: Localization.buttonContinue)
+        let openSettings = SpaceControlPermission.current == .protectionOverride
+        alert.addButton(withTitle: openSettings ? Localization.actionOpenSystemSettings : Localization.buttonContinue)
         alert.addButton(withTitle: Localization.buttonCancel)
 
         guard alert.runActivatedModal() == .alertFirstButtonReturn else {
