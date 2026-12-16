@@ -6,9 +6,17 @@
     <description>Most recent changes with links to updates.</description>
     <language>en</language>
     <item>
-        <title>Version 1.5.2</title>
+        <title>Version 1.5.3</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.5.3">
+            <h3>v1.5.3</h3>
+            <ul>
+              <li>localization: Drop unused display order labels</li>
+              <li>permissions: Link a setup guide</li>
+              <li>permissions: Handle scoped access on macOS 27.3</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.5.2">
             <h3>v1.5.2</h3>
             <ul>
@@ -1156,6 +1164,28 @@
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Wed, 16 Dec 2026 02:10:56 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.5.3/WhichSpace.zip"
+          sparkle:version="1.5.3"
+          sparkle:shortVersionString="1.5.3"
+          sparkle:edSignature="AFGf143xQu6MEkNDbuD4o82XHJwoNiAcUyFclpaNiWREGuVe5zp1TMzX7xXvcR5gF1YKwHGSVLJav+7ejkiaCA=="
+          length="4527082"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.5.2</title>
+        <description><![CDATA[
+          <h3>v1.5.2</h3>
+          <ul>
+            <li>settings: Highlight a pending update</li>
+            <li>spaces: Use minimal signed swipe progress</li>
+            <li>spaces: Close Spaces and choose each click's action</li>
+            <li>spaces: Keep switch predictions through rapid bursts</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Sun, 13 Dec 2026 15:50:32 +0000</pubDate>
