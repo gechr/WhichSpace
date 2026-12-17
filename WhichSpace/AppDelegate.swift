@@ -406,6 +406,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
 
     // MARK: - NSApplicationDelegate
 
+    func applicationWillTerminate(_: Notification) {
+        DockWindowDrag.shared?.end()
+        SpaceSwitcher.restoreForwardedHotKeys()
+    }
+
     func applicationDidFinishLaunching(_: Notification) {
         // Skip full app setup when running as a test host
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {

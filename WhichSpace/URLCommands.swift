@@ -10,7 +10,7 @@ import Foundation
 /// - `whichspace://switch/previous` - switch back to the last visited Space
 /// - `whichspace://move/3` - move the front window to a Space by number and
 ///   switch to it; `left` and `right` are also accepted
-/// - `whichspace://send/3` - the same, without switching Space
+/// - `whichspace://send/3` - the same, ending on the original Space
 /// - `whichspace://diagnostics/copy` - copy a summary of the current setup
 ///   to the clipboard
 /// - `whichspace://settings/import?path=/absolute/backup.json` - restore settings
@@ -151,8 +151,8 @@ enum URLCommand: Equatable {
         return .setSpaceAppearance(position: position, display: display, patch: patch)
     }
 
-    /// `move` follows the window to its new Space, `send` does not switch Space,
-    /// mirroring the AppleScript commands of the same names.
+    /// As in AppleScript, `move` follows the window to its new Space and
+    /// `send` leaves you on the original Space.
     private static func parseWindowMove(_ url: URL, follow: Bool) -> Self? {
         guard url.pathComponents.count == 2, (try? queryValues(url, allowed: [])) != nil else {
             return nil

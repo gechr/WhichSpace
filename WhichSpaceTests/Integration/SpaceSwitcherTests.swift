@@ -613,6 +613,35 @@ struct SpaceSwitcherTests {
         #expect(SpaceSwitcher.desktopNumber(forSpaceID: 999, displays: displays) == nil)
     }
 
+    @Test("Dock moves use system Desktop numbers and reject stale or cross-display targets")
+    func windowMoveHotKey() throws {
+        let displays = try [
+            managedDisplay(identifier: "A", spaces: [(9, false), (10, true)], currentSpaceID: 9),
+            managedDisplay(identifier: "B", spaces: [(21, false), (22, true), (23, false)], currentSpaceID: 21),
+        ]
+        func key(_ from: Int, _ to: Int) -> CGSSymbolicHotKey? {
+            SpaceSwitcher.windowMoveHotKey(from: from, to: to, displays: displays, focusedDisplay: "B")
+        }
+        #expect(key(21, 23) == 120)
+        #expect(key(23, 21) == nil)
+        #expect(key(21, 22) == nil)
+        #expect(key(21, 9) == nil)
+    }
+
+    @Test("beyond numbered Desktops only a single focused arrow step is safe")
+    func windowMoveArrow() throws {
+        let displays = try [
+            managedDisplay(identifier: "A", spaces: (1 ... 16).map { ($0, false) }, currentSpaceID: 1),
+            managedDisplay(identifier: "B", spaces: [(21, false), (22, false), (23, false)], currentSpaceID: 21),
+        ]
+        func key(_ to: Int, focused: String) -> CGSSymbolicHotKey? {
+            SpaceSwitcher.windowMoveHotKey(from: 21, to: to, displays: displays, focusedDisplay: focused)
+        }
+        #expect(key(22, focused: "B") == 81)
+        #expect(key(22, focused: "A") == nil)
+        #expect(key(23, focused: "B") == nil)
+    }
+
     @Test("relative target is the adjacent Space when nothing is skipped")
     func relativeTarget_adjacent() {
         #expect(

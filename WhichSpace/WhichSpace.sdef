@@ -57,13 +57,13 @@
                 <cocoa key="target"/>
             </parameter>
         </command>
-        <command name="send front window left" code="WSpcsdlf" description="Send the frontmost window to the Space on the left, without switching Space.">
+        <command name="send front window left" code="WSpcsdlf" description="Send the frontmost window to the Space on the left, leaving you on the original Space.">
             <cocoa class="WhichSpace.SendWindowLeftCommand"/>
         </command>
-        <command name="send front window right" code="WSpcsdrt" description="Send the frontmost window to the Space on the right, without switching Space.">
+        <command name="send front window right" code="WSpcsdrt" description="Send the frontmost window to the Space on the right, leaving you on the original Space.">
             <cocoa class="WhichSpace.SendWindowRightCommand"/>
         </command>
-        <command name="send front window to space number" code="WSpcsdsp" description="Send the frontmost window to a Space by number, without switching Space. Numbering follows the menu bar&apos;s local or global preference.">
+        <command name="send front window to space number" code="WSpcsdsp" description="Send the frontmost window to a Space by number, leaving you on the original Space. Numbering follows the menu bar&apos;s local or global preference.">
             <cocoa class="WhichSpace.SendWindowToSpaceCommand"/>
             <direct-parameter type="integer" description="The Space number to send the window to (1-based)."/>
         </command>

@@ -134,14 +134,19 @@ final class ForwardedHotKeys {
             guard !Task.isCancelled else {
                 return
             }
-            for key in forceEnabled {
-                _ = setSystemEnabled(key, false)
-            }
-            forceEnabled.removeAll()
-            setBindingsEnabled(Array(suspended), true)
-            suspended.removeAll()
-            pending = nil
+            restore()
         }
+    }
+
+    func restore() {
+        pending?.cancel()
+        pending = nil
+        for key in forceEnabled {
+            _ = setSystemEnabled(key, false)
+        }
+        forceEnabled.removeAll()
+        setBindingsEnabled(Array(suspended), true)
+        suspended.removeAll()
     }
 }
 

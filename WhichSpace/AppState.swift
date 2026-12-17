@@ -202,6 +202,10 @@ final class AppState {
     /// leaves either display's history alone.
     private var lastVisitedSpaceID: [String: Int] = [:]
 
+    /// Dock visits the destination even for Send. Keep snapshots live, but
+    /// defer sound and Previous Space history until the move settles.
+    @ObservationIgnored private var windowMove: (display: String, origin: Int, target: Int)?
+
     /// How far the status item is currently degraded to keep it on the menu
     /// bar. Observed through `statusBarIcon`, so setting it re-renders.
     var shrinkLevel: IconShrinkLevel = .full
@@ -678,10 +682,16 @@ final class AppState {
             SpaceSwitcher.resetPredictions(appliedDisplays: newSnapshot.allDisplaysSpaceInfo)
         }
 
-        recordLastVisitedSpace(oldSpaceID: oldSpaceID, oldDisplayID: oldDisplayID)
+        if let windowMove, oldSpaceID != currentSpaceID, oldDisplayID == windowMove.display {
+            let pair = (windowMove.origin, windowMove.target)
+            if pair == (oldSpaceID, currentSpaceID) || pair == (currentSpaceID, oldSpaceID) {
+                return
+            }
+            // An unrelated switch takes precedence over the pending move.
+            self.windowMove = nil
+        }
 
-        // Post notification if space changed on the same display
-        postCurrentDisplaySpaceChangeIfNeeded(oldSpaceID: oldSpaceID, oldDisplayID: oldDisplayID)
+        recordSpaceChange(oldSpaceID: oldSpaceID, oldDisplayID: oldDisplayID)
     }
 
     /// A topology observed once that differs from the baseline in Space or
@@ -927,11 +937,26 @@ final class AppState {
         return positions
     }
 
+    func beginWindowMove(on display: String, from origin: Int, to target: Int) {
+        windowMove = (display, origin, target)
+    }
+
+    func endWindowMove() {
+        guard let windowMove else {
+            return
+        }
+        self.windowMove = nil
+        guard currentSpaceID == windowMove.target else {
+            return
+        }
+        recordSpaceChange(oldSpaceID: windowMove.origin, oldDisplayID: windowMove.display)
+    }
+
     /// Remembers the Space just left, so `previousSpaceNumber` can offer it as
     /// a switch target. A change of display is not a Space visit: the display
     /// being left keeps its current Space, and the display arrived at was left
     /// on the Space it is still showing, so neither history moves.
-    private func recordLastVisitedSpace(oldSpaceID: Int, oldDisplayID: String?) {
+    private func recordSpaceChange(oldSpaceID: Int, oldDisplayID: String?) {
         guard let oldDisplayID,
               oldSpaceID != 0,
               currentSpaceID != oldSpaceID,
@@ -940,6 +965,7 @@ final class AppState {
             return
         }
         lastVisitedSpaceID[oldDisplayID] = oldSpaceID
+        NotificationCenter.default.post(name: .currentDisplaySpaceDidChange, object: self)
     }
 
     /// The 1-based `allSpaceEntries` position of the Space last visited on the
@@ -966,20 +992,6 @@ final class AppState {
             return nil
         }
         return allSpaceEntries.first { $0.id == spaceID }
-    }
-
-    /// Posts currentDisplaySpaceDidChange when the space changes on the same display
-    private func postCurrentDisplaySpaceChangeIfNeeded(oldSpaceID: Int, oldDisplayID: String?) {
-        // Only notify if space changed on the same display (not when switching displays)
-        let spaceChanged = currentSpaceID != oldSpaceID
-        let sameDisplay = currentDisplayID == oldDisplayID
-
-        // Skip on initial launch (oldSpaceID == 0 means no previous space)
-        guard spaceChanged, sameDisplay, oldSpaceID != 0 else {
-            return
-        }
-
-        NotificationCenter.default.post(name: .currentDisplaySpaceDidChange, object: self)
     }
 
     func updateDarkModeStatus() {

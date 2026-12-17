@@ -3,11 +3,83 @@ import os.log
 
 // MARK: - Backends
 
-/// Private mechanisms for moving a window to another Space, newest first.
+/// Direct moves that leave the active Space unchanged.
 enum WindowMoveBackend: CaseIterable {
     case bridged
     case managedSpace
     case compatID
+}
+
+@MainActor
+enum WindowMoveRoute {
+    case direct([WindowMoveBackend])
+    case dock(DockWindowDrag?)
+
+    static var current: Self {
+        // Starting in macOS 27.3, WindowManager rejects bridged moves.
+        if #available(macOS 27.3, *) {
+            return .dock(DockWindowDrag.shared)
+        }
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        guard version.majorVersion == 14 else {
+            return .direct([.bridged])
+        }
+        // The managed call gained validation in 14.5 and compat IDs stopped working in 15.
+        return .direct([.bridged, version.minorVersion < 5 ? .managedSpace : .compatID])
+    }
+}
+
+/// Dock tracks one drag per session. Leaving it open blocks swipe gestures
+/// even after WhichSpace quits.
+@MainActor
+final class DockWindowDrag {
+    static let shared: DockWindowDrag? = {
+        guard #available(macOS 27.3, *),
+              let handle = dlopen(nil, RTLD_LAZY),
+              let symbol = dlsym(handle, "CoreDockSendDragWindowMessage")
+        else {
+            return nil
+        }
+        typealias SendMessage = @convention(c) (Int32, CGWindowID) -> Void
+        let send = unsafeBitCast(symbol, to: SendMessage.self)
+        return DockWindowDrag(
+            mouseDown: { NSEvent.pressedMouseButtons != 0 },
+            setDragging: { windowID, dragging in send(dragging ? 1 : 2, windowID) },
+            switchDesktop: SpaceSwitcher.switchForWindowMove
+        )
+    }()
+
+    private let mouseDown: () -> Bool
+    private let setDragging: (CGWindowID, Bool) -> Void
+    let switchDesktop: @MainActor (Int, Int) -> Bool
+    private var windowID: CGWindowID?
+
+    init(
+        mouseDown: @escaping () -> Bool = { false },
+        setDragging: @escaping (CGWindowID, Bool) -> Void,
+        switchDesktop: @escaping @MainActor (Int, Int) -> Bool
+    ) {
+        self.mouseDown = mouseDown
+        self.setDragging = setDragging
+        self.switchDesktop = switchDesktop
+    }
+
+    func begin(_ id: CGWindowID) -> Bool {
+        guard windowID == nil, !mouseDown() else {
+            return false
+        }
+        windowID = id
+        setDragging(id, true)
+        return true
+    }
+
+    func end() {
+        guard let windowID else {
+            return
+        }
+        setDragging(windowID, false)
+        self.windowID = nil
+    }
 }
 
 /// Abstracts the private move APIs and the membership read used to confirm
@@ -111,10 +183,8 @@ protocol FrontWindowLocating: Sendable {
     func frontWindows(fallbackPID: pid_t?) -> [FrontWindow]
 }
 
-/// Identifies the window to move from the window list rather than through
-/// Accessibility, so moving a window needs no permission of its own. When the
-/// Accessibility permission happens to be granted it is additionally used to
-/// tell which of the preferred application's windows has input focus.
+/// Ranks the preferred application's windows first in WindowServer order.
+/// With Accessibility access, its focused window goes ahead of its siblings.
 struct SystemFrontWindowLocator: FrontWindowLocating {
     private static let logger = Logger(subsystem: "io.gechr.WhichSpace", category: "WindowMove")
 
@@ -339,9 +409,8 @@ final class MoveSerializer {
 
 // MARK: - Space Window Mover
 
-/// Moves the front window to another Space, confirming the result before
-/// reporting success. The bridged backend is asynchronous and the others return
-/// nothing, so membership is the only trustworthy signal.
+/// Moves the front window to another Space. Only the window's Space
+/// membership can confirm that a move succeeded.
 @MainActor
 struct SpaceWindowMover {
     private static let logger = Logger(subsystem: "io.gechr.WhichSpace", category: "WindowMove")
@@ -374,7 +443,7 @@ struct SpaceWindowMover {
     private let canControlApplication: (pid_t) -> Bool
     private let locator: any FrontWindowLocating
     private let mover: any WindowMoving
-    private let permitted: [WindowMoveBackend]
+    private let route: WindowMoveRoute
     private let raiser: any WindowRaising
 
     init(
@@ -395,10 +464,8 @@ struct SpaceWindowMover {
         activateApp: @escaping @MainActor (pid_t) -> Void = { ownerPID in
             NSRunningApplication(processIdentifier: ownerPID)?.activate()
         },
-        // Injected so the ladder is testable: which backends a host permits
-        // depends on its macOS version, so tests could not otherwise reach the
-        // fall-through path
-        permitted: [WindowMoveBackend] = Self.permittedBackends,
+        // Tests exercise every route independently of the host macOS version.
+        route: WindowMoveRoute = .current,
         confirmationTimeout: Duration = .milliseconds(400),
         confirmationInterval: Duration = .milliseconds(10),
         // Generous enough for a multi-Space swipe plus the snapshot debounce
@@ -415,7 +482,7 @@ struct SpaceWindowMover {
         self.canControlApplication = canControlApplication
         self.followAction = followAction
         self.activateApp = activateApp
-        self.permitted = permitted
+        self.route = route
         self.confirmationTimeout = confirmationTimeout
         self.confirmationInterval = confirmationInterval
         self.arrivalTimeout = arrivalTimeout
@@ -597,7 +664,25 @@ struct SpaceWindowMover {
             throw .windowIsFullscreen
         }
 
-        let backends = permitted.filter { mover.isAvailable($0) }
+        let backends: [WindowMoveBackend]
+        switch route {
+        case let .dock(drag):
+            guard let drag else {
+                throw .unsupported
+            }
+            try await moveWithDock(
+                drag,
+                window: window,
+                source: source,
+                target: spaceID,
+                requested: requested,
+                follow: follow,
+                appState: appState
+            )
+            return
+        case let .direct(permitted):
+            backends = permitted.filter { mover.isAvailable($0) }
+        }
         guard !backends.isEmpty else {
             Self.logger.info("move: no backend available")
             throw .unsupported
@@ -628,10 +713,60 @@ struct SpaceWindowMover {
         throw .moveFailed(requested: requested)
     }
 
-    /// Raised before any follow switch, so the window is already frontmost on
-    /// the target Space when the switch arrives. Sending needs no permission of
-    /// its own, so without Accessibility the raise is skipped silently, and a
-    /// failed raise never fails the move.
+    /// Release the drag on arrival and verify membership before deciding
+    /// whether to stay. Send and unsuccessful moves return to the source.
+    private func moveWithDock(
+        _ drag: DockWindowDrag,
+        window: FrontWindow,
+        source: Set<Int>,
+        target: Int,
+        requested: Int,
+        follow: Bool,
+        appState: AppState
+    ) async throws(MoveError) {
+        guard isProcessTrusted() else {
+            throw .accessibilityNotTrusted
+        }
+        guard source.count == 1, let origin = source.first,
+              let display = appState.allDisplaysSpaceInfo.first(where: { $0.activeSpaceID == origin }),
+              display.entries.contains(where: { $0.id == target })
+        else {
+            throw .moveFailed(requested: requested)
+        }
+
+        func visible(_ id: Int) -> Bool {
+            appState.allDisplaysSpaceInfo.contains { $0.displayID == display.displayID && $0.activeSpaceID == id }
+        }
+
+        guard drag.begin(window.id) else {
+            throw .moveFailed(requested: requested)
+        }
+        appState.beginWindowMove(on: display.displayID, from: origin, to: target)
+        defer { appState.endWindowMove() }
+        do {
+            defer { drag.end() }
+            guard drag.switchDesktop(origin, target), await waitForArrival({ visible(target) }) else {
+                throw .moveFailed(requested: requested)
+            }
+        }
+
+        let confirmed = await confirm(window: window, spaceID: target, leaving: source)
+        Self.logger.info("move: backend=dock wid=\(window.id) target=\(target) confirmed=\(confirmed)")
+        if !follow || !confirmed {
+            guard drag.switchDesktop(target, origin), await waitForArrival({ visible(origin) }) else {
+                throw .moveFailed(requested: requested)
+            }
+        }
+        guard confirmed else {
+            throw .moveFailed(requested: requested)
+        }
+        raiseIfTrusted(window)
+        if follow {
+            activateApp(window.ownerPID)
+        }
+    }
+
+    /// Raising the moved window is best effort.
     private func raiseIfTrusted(_ window: FrontWindow) {
         guard canControlApplication(window.ownerPID) else {
             return
@@ -653,22 +788,19 @@ struct SpaceWindowMover {
             return
         }
         followAction(target, window.ownerPID)
-        guard await arrived(atSpaceID: target.spaceID, appState: appState) else {
+        guard await waitForArrival({ appState.currentSpaceID == target.spaceID }) else {
             return
         }
         raiseIfTrusted(window)
         activateApp(window.ownerPID)
     }
 
-    /// Waits for the switch to land on the target Space. The swipe gestures
-    /// complete asynchronously, so arrival is polled the same way membership
-    /// is confirmed. A cross-display follow also converges here: the numbered
-    /// Desktop switch makes the target's display the active one, so the
-    /// current space ID becomes the target's.
-    private func arrived(atSpaceID spaceID: Int, appState: AppState) async -> Bool {
+    /// Switches complete asynchronously. Wait for the snapshot that reflects
+    /// the change before releasing a drag or starting the next move.
+    private func waitForArrival(_ arrived: () -> Bool) async -> Bool {
         var waited = Duration.zero
-        while appState.currentSpaceID != spaceID {
-            guard waited < arrivalTimeout else {
+        while !arrived() {
+            guard !Task.isCancelled, waited < arrivalTimeout else {
                 return false
             }
             try? await Task.sleep(for: arrivalInterval)
@@ -698,23 +830,10 @@ struct SpaceWindowMover {
     /// Whether this host has a backend that can move a window at all, so the
     /// settings pane can say why the hotkeys do nothing instead of leaving
     /// them silent. Resolved once: capability does not change within a session.
-    static let isSupported: Bool = {
-        let mover = SkyLightWindowMover()
-        return permittedBackends.contains { mover.isAvailable($0) }
-    }()
-
-    /// Backends this macOS release is known to honour. The legacy calls remain
-    /// callable where Apple has neutered them, so availability alone would not
-    /// rule them out: `SLSMoveWindowsToManagedSpace` gained validation in 14.5,
-    /// and the compat-ID pair does nothing from 15.0 onwards.
-    static var permittedBackends: [WindowMoveBackend] {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        // The bridged operation is capability-detected on every release
-        var backends: [WindowMoveBackend] = [.bridged]
-        guard version.majorVersion == 14 else {
-            return backends
-        }
-        backends.append(version.minorVersion < 5 ? .managedSpace : .compatID)
-        return backends
+    static let isSupported: Bool = switch WindowMoveRoute.current {
+    case let .dock(drag):
+        drag != nil
+    case let .direct(permitted):
+        permitted.contains { SkyLightWindowMover().isAvailable($0) }
     }
 }

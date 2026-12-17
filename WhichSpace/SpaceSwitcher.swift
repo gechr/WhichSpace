@@ -738,6 +738,49 @@ enum SpaceSwitcher {
 
     // MARK: - Classic Switching
 
+    /// Dock carries dragged windows only on keyboard switches. Look up the
+    /// shortcut again on return in case Mission Control reordered Desktops.
+    @MainActor static func switchForWindowMove(from origin: Int, to target: Int) -> Bool {
+        let displays = systemOrdered(managedDisplays(connection: _CGSDefaultConnection()))
+        guard let hotKey = windowMoveHotKey(
+            from: origin,
+            to: target,
+            displays: displays,
+            focusedDisplay: CGSDisplaySpaceProvider().copyActiveMenuBarDisplayIdentifier()
+        ) else {
+            return false
+        }
+        return postHotKey(hotKey)
+    }
+
+    static func windowMoveHotKey(
+        from origin: Int, to target: Int, displays: [ManagedDisplay], focusedDisplay: String?
+    ) -> CGSSymbolicHotKey? {
+        guard let display = displays.first(where: { $0.currentSpaceID == origin }),
+              let start = display.spaces.firstIndex(where: { $0.id == origin && !$0.isFullscreen }),
+              let end = display.spaces.firstIndex(where: { $0.id == target && !$0.isFullscreen }),
+              start != end
+        else {
+            return nil
+        }
+        // Send needs a shortcut for the return trip too.
+        if let number = desktopNumber(forSpaceID: target, displays: displays), number <= HotKey.maxDesktops,
+           let source = desktopNumber(forSpaceID: origin, displays: displays), source <= HotKey.maxDesktops
+        {
+            return HotKey.firstDesktop + CGSSymbolicHotKey(number - 1)
+        }
+        // Arrow shortcuts act on the focused display. A sequence of arrows
+        // could leave the window on an intermediate Space.
+        guard abs(end - start) == 1, display.identifier == focusedDisplay || display.identifier == "Main" else {
+            return nil
+        }
+        return end > start ? HotKey.moveRight : HotKey.moveLeft
+    }
+
+    @MainActor static func restoreForwardedHotKeys() {
+        forwardedHotKeys.restore()
+    }
+
     /// Whether the user prefers classic hotkey switching over instant gestures.
     /// Classic switching simulates the Mission Control keyboard shortcuts, so
     /// it keeps the slide animation.

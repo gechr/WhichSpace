@@ -118,7 +118,7 @@ struct SpaceWindowMoverTests {
         allowedOwner: pid_t? = 99,
         followed: FollowRecorder = FollowRecorder(),
         activateApp: @escaping @MainActor (pid_t) -> Void = { _ in },
-        permitted: [WindowMoveBackend] = WindowMoveBackend.allCases
+        route: WindowMoveRoute = .direct(WindowMoveBackend.allCases)
     ) -> SpaceWindowMover {
         SpaceWindowMover(
             mover: mover,
@@ -128,7 +128,7 @@ struct SpaceWindowMoverTests {
             canControlApplication: { $0 == allowedOwner },
             followAction: { target, ownerPID in followed.record(target: target, ownerPID: ownerPID) },
             activateApp: activateApp,
-            permitted: permitted,
+            route: route,
             confirmationTimeout: .milliseconds(30),
             confirmationInterval: .milliseconds(1),
             arrivalTimeout: .milliseconds(30),
@@ -520,7 +520,7 @@ struct SpaceWindowMoverTests {
             canControlApplication: { _ in true },
             followAction: { _, _ in events.record("follow") },
             activateApp: { _ in },
-            permitted: WindowMoveBackend.allCases,
+            route: .direct(WindowMoveBackend.allCases),
             confirmationTimeout: .milliseconds(30),
             confirmationInterval: .milliseconds(1),
             arrivalTimeout: .milliseconds(30),
@@ -609,22 +609,144 @@ struct SpaceWindowMoverTests {
         #expect(fake.attempted == [.bridged])
     }
 
-    @Test("the bridged backend is tried first on every supported release")
-    func permittedBackends_leadWithBridged() {
-        #expect(SpaceWindowMover.permittedBackends.first == .bridged)
+    @Test("only macOS 27.3 and later use Dock to move windows")
+    func moveRouteMatchesSystem() {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        switch WindowMoveRoute.current {
+        case .dock:
+            #expect((version.majorVersion, version.minorVersion) >= (27, 3))
+        case let .direct(permitted):
+            #expect((version.majorVersion, version.minorVersion) < (27, 3))
+            if version.majorVersion == 14 {
+                #expect(permitted == [.bridged, version.minorVersion < 5 ? .managedSpace : .compatID])
+            } else {
+                #expect(permitted == [.bridged])
+            }
+        }
     }
 
-    @Test("the legacy backends are only permitted on the release that honours them")
-    func permittedBackends_excludeNeuteredLegacyCalls() {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        let permitted = SpaceWindowMover.permittedBackends
-        guard version.majorVersion == 14 else {
-            // Apple added validation to the plain call in 14.5 and neutered the
-            // compat-ID pair in 15.0, so both are callable and useless here
-            #expect(permitted == [.bridged])
-            return
+    // MARK: - Dock Moves
+
+    @Test(
+        "Dock moves wrap only when enabled and Send releases before returning",
+        arguments: [false, true],
+        [false, true]
+    )
+    func dockWrap(goRight: Bool, follow: Bool) async throws {
+        let origin = goRight ? 103 : 100
+        let target = goRight ? 100 : 103
+        let spaces = [(100, false), (101, true), (102, false), (103, false)]
+        let state = makeAppState(spaces: spaces, activeSpaceID: origin)
+        let sounds = EventLog()
+        let observer = NotificationCenter.default.addObserver(
+            forName: .currentDisplaySpaceDidChange,
+            object: state,
+            queue: .main
+        ) { _ in sounds.record("sound") }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let fake = FakeWindowMover(spaces: [origin])
+        let followed = FollowRecorder()
+        var events: [String] = []
+        let drag = DockWindowDrag { window, dragging in
+            #expect(window == 42)
+            events.append(dragging ? "begin" : "end")
+        } switchDesktop: { from, to in
+            #expect(from == state.currentSpaceID)
+            events.append("switch \(to)")
+            if to == target {
+                fake.spaces = [target]
+            }
+            stub.displays = [CGSStub.makeDisplay(displayID: "Main", spaces: spaces, activeSpaceID: to)]
+            state.forceSpaceUpdate()
+            return true
         }
-        #expect(permitted.contains(version.minorVersion < 5 ? .managedSpace : .compatID))
+        let mover = makeMover(
+            fake, followed: followed, activateApp: { _ in events.append("activate") }, route: .dock(drag)
+        )
+        await #expect(throws: MoveError.self) {
+            try await mover.moveRelative(goRight: goRight, follow: follow, wrap: false, appState: state)
+        }
+        #expect(events.isEmpty)
+        try await mover.moveRelative(goRight: goRight, follow: follow, wrap: true, appState: state)
+        #expect(events == ["begin", "switch \(target)", "end", follow ? "activate" : "switch \(origin)"])
+        #expect(state.currentSpaceID == (follow ? target : origin))
+        #expect(state.previousSpaceEntry?.id == (follow ? origin : nil))
+        #expect(sounds.events == (follow ? ["sound"] : []))
+        #expect(fake.spaces == [target])
+        #expect(fake.attempted.isEmpty)
+        #expect(followed.calls.isEmpty)
+    }
+
+    enum DockFailure: CaseIterable {
+        case post, arrival, membership, returnSwitch
+    }
+
+    @Test("Dock releases the drag on every failure path", arguments: DockFailure.allCases, [false, true])
+    func dockFailure(stage: DockFailure, follow: Bool) async {
+        let fake = FakeWindowMover()
+        let state = makeAppState()
+        var events: [String] = []
+        let drag = DockWindowDrag { _, dragging in
+            events.append(dragging ? "begin" : "end")
+        } switchDesktop: { _, to in
+            events.append("switch \(to)")
+            if stage == .returnSwitch {
+                guard to == 101 else {
+                    return false
+                }
+                if !follow {
+                    fake.spaces = [to]
+                }
+            }
+            if stage == .membership || stage == .returnSwitch {
+                stub.displays = [
+                    CGSStub.makeDisplay(displayID: "Main", spaces: [(100, false), (101, false)], activeSpaceID: to),
+                ]
+                state.forceSpaceUpdate()
+            }
+            return stage != .post
+        }
+        let mover = makeMover(fake, route: .dock(drag))
+        await #expect(throws: MoveError.self) {
+            try await mover.move(toSpaceNumber: 2, follow: follow, appState: state)
+        }
+        let switched = stage == .membership || stage == .returnSwitch
+        #expect(events == ["begin", "switch 101", "end"] + (switched ? ["switch 100"] : []))
+        #expect(state.currentSpaceID == (stage == .returnSwitch ? 101 : 100))
+        #expect(state.previousSpaceEntry?.id == (stage == .returnSwitch ? 100 : nil))
+    }
+
+    @Test("Dock drag cleanup is idempotent and never replaces an active drag")
+    func dockDragLifetime() {
+        var pressed = true
+        var events: [Bool] = []
+        let drag = DockWindowDrag(
+            mouseDown: { pressed },
+            setDragging: { _, active in events.append(active) },
+            switchDesktop: { _, _ in false }
+        )
+        #expect(!drag.begin(7))
+        pressed = false
+        #expect(drag.begin(7))
+        #expect(!drag.begin(9))
+        drag.end()
+        drag.end()
+        #expect(events == [true, false])
+    }
+
+    @Test("a Dock send requires switching permission before starting the drag")
+    func dockSendUntrusted() async {
+        let drag = DockWindowDrag { _, _ in
+            Issue.record("unexpected drag")
+        } switchDesktop: { _, _ in
+            Issue.record("unexpected switch")
+            return false
+        }
+        let mover = makeMover(FakeWindowMover(), isProcessTrusted: false, route: .dock(drag))
+        let state = makeAppState()
+        await #expect(throws: MoveError.self) {
+            try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
+        }
     }
 
     // MARK: - Relative Moves

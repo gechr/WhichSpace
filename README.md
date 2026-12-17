@@ -159,6 +159,8 @@ In **Keyboard → Full-Screen Spaces**, assign a shortcut to an open full-screen
 > The **Window** shortcuts move the front window between Spaces.
 >
 > **Send** leaves you on the current Space, while **Move** follows the window there.
+>
+> On macOS 27.3 and later, both actions use [system-wide access](Documentation/permissions.md) to switch Desktops on the same display. **Send** briefly shows the destination before switching back.
 
 ---
 
@@ -234,10 +236,10 @@ osascript -e 'tell application "WhichSpace" to switch to previous space'
 
 ##### Moving windows
 
-`send` does not switch Space. `move` follows the window.
+`send` leaves you on the original Space. `move` follows the window.
 
 ```bash
-# Send the front window to a Space, without switching Space
+# Send the front window to a Space and finish on the original Space
 osascript -e 'tell application "WhichSpace" to send front window to space number 3'
 
 # Move the front window to a Space and switch to it
@@ -410,7 +412,7 @@ open "whichspace://switch/right"
 # Switch back to the last visited Space
 open "whichspace://switch/previous"
 
-# Send the front window to a Space, without switching Space
+# Send the front window to a Space and finish on the original Space
 open "whichspace://send/3"
 
 # Move the front window to a Space and switch to it
