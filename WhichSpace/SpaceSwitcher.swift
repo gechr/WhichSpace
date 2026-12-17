@@ -889,10 +889,7 @@ enum SpaceSwitcher {
         steps: Int,
         connection: Int32
     ) -> Bool {
-        // On macOS 27 the numbered shortcut's posted key events do not switch
-        // the active display, so every target is reached by stepping instead.
-        if !requiresIOHIDPayload,
-           let number = desktopNumber(forSpaceID: targetSpaceID, connection: connection),
+        if let number = desktopNumber(forSpaceID: targetSpaceID, connection: connection),
            number <= HotKey.maxDesktops
         {
             return postHotKey(HotKey.firstDesktop + CGSSymbolicHotKey(number - 1))
