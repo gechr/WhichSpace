@@ -204,6 +204,8 @@ AppleScript exposes the same state through `space` and `display` objects. Settin
 
 #### Automate WhichSpace with AppleScript
 
+With **Wrap Around** enabled, left and right wrap between the first and last eligible Spaces. This applies to switching Spaces, sending windows and moving windows through AppleScript, Shortcuts and URLs.
+
 ##### Switching
 
 ```bash

@@ -540,9 +540,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                     try ScriptingHelpers.setBadge(badge, forSpace: number, appState: appState, store: store)
                 }
             case .switchLeft:
-                try ScriptingHelpers.switchRelative(goRight: false)
+                try ScriptingHelpers.switchRelative(goRight: false, store: store)
             case .switchRight:
-                try ScriptingHelpers.switchRelative(goRight: true)
+                try ScriptingHelpers.switchRelative(goRight: true, store: store)
             case .switchPrevious:
                 try ScriptingHelpers.switchToPreviousSpace(appState: appState)
             case let .importSettings(url):
@@ -598,7 +598,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                         try await ScriptingHelpers.moveWindowRelative(
                             goRight: goRight,
                             follow: follow,
-                            appState: appState
+                            appState: appState,
+                            store: store
                         )
                     } catch {
                         NSLog("AppDelegate: URL command failed - %@", error.localizedDescription)

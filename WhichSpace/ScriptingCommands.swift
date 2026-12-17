@@ -513,14 +513,13 @@ enum ScriptingHelpers {
     /// Spaces and any whose IDs the provider returns. The provider runs when
     /// the command reaches the front of the queue, so a command queued behind
     /// another move samples occupancy after that move rather than before it.
-    /// Without `wrap` either edge is an error rather than a silent no-op,
-    /// which is what the scripting and URL surfaces want.
+    /// Every entry point follows the Wrap Around preference at the edge.
     static func moveWindowRelative(
         goRight: Bool,
         follow: Bool,
-        wrap: Bool = false,
         skippingSpaceIDs: @escaping @MainActor () -> Set<Int> = { [] },
         appState: AppState = AppEnvironment.shared.appState,
+        store: DefaultsStore = AppEnvironment.shared.store,
         mover: SpaceWindowMover = SpaceWindowMover(),
         serializer: MoveSerializer = .shared
     ) async throws(MoveError) {
@@ -529,7 +528,7 @@ enum ScriptingHelpers {
                 try await mover.moveRelative(
                     goRight: goRight,
                     follow: follow,
-                    wrap: wrap,
+                    wrap: store.scrollWrapAround,
                     skippingSpaceIDs: skippingSpaceIDs(),
                     appState: appState
                 )
@@ -627,13 +626,14 @@ enum ScriptingHelpers {
         }
     }
 
-    /// Switches one Space left or right on the current display, clamped at the
-    /// edges. Mirrors a single scroll or swipe step.
-    static func switchRelative(goRight: Bool) throws(SwitchError) {
+    /// Switches one Space left or right with the same wrapping as scrolling.
+    static func switchRelative(
+        goRight: Bool, store: DefaultsStore = AppEnvironment.shared.store
+    ) throws(SwitchError) {
         guard Accessibility.canSwitchSpaces else {
             throw .accessibilityNotTrusted
         }
-        SpaceSwitcher.switchRelative(goRight: goRight)
+        SpaceSwitcher.switchRelative(goRight: goRight, wrap: store.scrollWrapAround)
     }
 
     static func resolveCurrentLabel(appState: AppState, store: DefaultsStore) -> String {

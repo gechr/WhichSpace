@@ -468,11 +468,9 @@ struct SpaceWindowMover {
         )
     }
 
-    /// Moves the front window one Space left or right, skipping fullscreen
-    /// Spaces and any whose IDs appear in `skippingSpaceIDs`. Without `wrap`
-    /// either edge is an error rather than a silent no-op, so a script can
-    /// tell a refusal from a move; the hotkeys pass the same wrap preference
-    /// the switch hotkeys use.
+    /// Moves the front window left or right, skipping fullscreen Spaces and
+    /// those in `skippingSpaceIDs`. With wrapping off, reaching an edge is
+    /// an error so scripts can detect a refused move.
     func moveRelative(
         goRight: Bool,
         follow: Bool,

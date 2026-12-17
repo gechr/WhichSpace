@@ -629,6 +629,30 @@ struct SpaceWindowMoverTests {
 
     // MARK: - Relative Moves
 
+    @Test("scripted relative moves read Wrap Around", arguments: [false, true])
+    func scriptedWrap(enabled: Bool) async throws {
+        store.scrollWrapAround = enabled
+        let fake = FakeWindowMover()
+        let state = makeAppState()
+        func sendLeft() async throws {
+            try await ScriptingHelpers.moveWindowRelative(
+                goRight: false,
+                follow: false,
+                appState: state,
+                store: store,
+                mover: makeMover(fake),
+                serializer: MoveSerializer()
+            )
+        }
+        if enabled {
+            try await sendLeft()
+            #expect(fake.spaces == [101])
+        } else {
+            await #expect(throws: MoveError.self) { try await sendLeft() }
+            #expect(fake.attempted.isEmpty)
+        }
+    }
+
     @Test("relative move steps to the neighbouring space")
     func moveRelative_stepsOneSpace() async throws {
         let fake = FakeWindowMover()

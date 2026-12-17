@@ -477,12 +477,12 @@ final class HotkeyCenter {
             try? await ScriptingHelpers.moveWindowRelative(
                 goRight: goRight,
                 follow: follow,
-                wrap: store.scrollWrapAround,
                 skippingSpaceIDs: { [store, appState] in
                     let skips = follow ? store.hotkeysMoveSkipEmptySpaces : store.hotkeysSendSkipEmptySpaces
                     return skips ? appState.emptySpaceIDs() : []
                 },
-                appState: appState
+                appState: appState,
+                store: store
             )
         }
     }
