@@ -13,7 +13,6 @@
             <h3>v1.5.4</h3>
             <ul>
               <li>spaces: Speed up classic switching on macOS 27</li>
-              <li>docs: Explain how WhichSpace uses system-wide access</li>
             </ul>
           </section>
           <section data-sparkle-version="1.5.3">
