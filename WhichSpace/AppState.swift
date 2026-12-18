@@ -204,7 +204,7 @@ final class AppState {
 
     /// Dock visits the destination even for Send. Keep snapshots live, but
     /// defer sound and Previous Space history until the move settles.
-    @ObservationIgnored private var windowMove: (display: String, origin: Int, target: Int)?
+    @ObservationIgnored private var windowMove: (display: String, origin: Int, spaces: Set<Int>)?
 
     /// How far the status item is currently degraded to keep it on the menu
     /// bar. Observed through `statusBarIcon`, so setting it re-renders.
@@ -682,9 +682,10 @@ final class AppState {
             SpaceSwitcher.resetPredictions(appliedDisplays: newSnapshot.allDisplaysSpaceInfo)
         }
 
-        if let windowMove, oldSpaceID != currentSpaceID, oldDisplayID == windowMove.display {
-            let pair = (windowMove.origin, windowMove.target)
-            if pair == (oldSpaceID, currentSpaceID) || pair == (currentSpaceID, oldSpaceID) {
+        if let windowMove, oldSpaceID != currentSpaceID,
+           oldDisplayID == windowMove.display, currentDisplayID == windowMove.display
+        {
+            if windowMove.spaces.contains(oldSpaceID), windowMove.spaces.contains(currentSpaceID) {
                 return
             }
             // An unrelated switch takes precedence over the pending move.
@@ -938,7 +939,31 @@ final class AppState {
     }
 
     func beginWindowMove(on display: String, from origin: Int, to target: Int) {
-        windowMove = (display, origin, target)
+        windowMove = (display, origin, [origin, target])
+    }
+
+    /// A multi-step swipe can deliver a snapshot for each Space on the way
+    /// back. Keep those visits out of history and allow a shortcut retry
+    /// from an intermediate Desktop if the swipe stalls.
+    func trackWindowMoveReturn(from target: Int) {
+        guard let move = windowMove,
+              let display = allDisplaysSpaceInfo.first(where: { $0.displayID == move.display }),
+              let start = display.entries.firstIndex(where: { $0.id == target }),
+              let end = display.entries.firstIndex(where: { $0.id == move.origin })
+        else {
+            return
+        }
+        windowMove?.spaces = Set(display.entries[min(start, end) ... max(start, end)].map(\.id))
+    }
+
+    var windowMoveSpaceID: Int? {
+        guard let move = windowMove,
+              let id = allDisplaysSpaceInfo.first(where: { $0.displayID == move.display })?.activeSpaceID,
+              move.spaces.contains(id)
+        else {
+            return nil
+        }
+        return id
     }
 
     func endWindowMove() {
@@ -946,7 +971,7 @@ final class AppState {
             return
         }
         self.windowMove = nil
-        guard currentSpaceID == windowMove.target else {
+        guard windowMove.spaces.contains(currentSpaceID) else {
             return
         }
         recordSpaceChange(oldSpaceID: windowMove.origin, oldDisplayID: windowMove.display)

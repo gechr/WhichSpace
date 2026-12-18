@@ -44,6 +44,7 @@ final class DockWindowDrag {
         let send = unsafeBitCast(symbol, to: SendMessage.self)
         return DockWindowDrag(
             mouseDown: { NSEvent.pressedMouseButtons != 0 },
+            swipeBack: SpaceSwitcher.swipeBackAfterSend,
             setDragging: { windowID, dragging in send(dragging ? 1 : 2, windowID) },
             switchDesktop: SpaceSwitcher.switchForWindowMove
         )
@@ -51,15 +52,18 @@ final class DockWindowDrag {
 
     private let mouseDown: () -> Bool
     private let setDragging: (CGWindowID, Bool) -> Void
+    let swipeBack: @MainActor (Int, Int) -> Bool
     let switchDesktop: @MainActor (Int, Int) -> Bool
     private var windowID: CGWindowID?
 
     init(
         mouseDown: @escaping () -> Bool = { false },
+        swipeBack: @escaping @MainActor (Int, Int) -> Bool = { _, _ in false },
         setDragging: @escaping (CGWindowID, Bool) -> Void,
         switchDesktop: @escaping @MainActor (Int, Int) -> Bool
     ) {
         self.mouseDown = mouseDown
+        self.swipeBack = swipeBack
         self.setDragging = setDragging
         self.switchDesktop = switchDesktop
     }
@@ -729,23 +733,18 @@ struct SpaceWindowMover {
         }
         guard source.count == 1, let origin = source.first,
               let display = appState.allDisplaysSpaceInfo.first(where: { $0.activeSpaceID == origin }),
-              display.entries.contains(where: { $0.id == target })
+              display.entries.contains(where: { $0.id == target }),
+              drag.begin(window.id)
         else {
-            throw .moveFailed(requested: requested)
-        }
-
-        func visible(_ id: Int) -> Bool {
-            appState.allDisplaysSpaceInfo.contains { $0.displayID == display.displayID && $0.activeSpaceID == id }
-        }
-
-        guard drag.begin(window.id) else {
             throw .moveFailed(requested: requested)
         }
         appState.beginWindowMove(on: display.displayID, from: origin, to: target)
         defer { appState.endWindowMove() }
         do {
             defer { drag.end() }
-            guard drag.switchDesktop(origin, target), await waitForArrival({ visible(target) }) else {
+            guard drag.switchDesktop(origin, target),
+                  await waitForArrival({ appState.windowMoveSpaceID == target })
+            else {
                 throw .moveFailed(requested: requested)
             }
         }
@@ -753,7 +752,7 @@ struct SpaceWindowMover {
         let confirmed = await confirm(window: window, spaceID: target, leaving: source)
         Self.logger.info("move: backend=dock wid=\(window.id) target=\(target) confirmed=\(confirmed)")
         if !follow || !confirmed {
-            guard drag.switchDesktop(target, origin), await waitForArrival({ visible(origin) }) else {
+            guard await returnAfterMove(drag, from: target, to: origin, swipe: confirmed, appState: appState) else {
                 throw .moveFailed(requested: requested)
             }
         }
@@ -764,6 +763,36 @@ struct SpaceWindowMover {
         if follow {
             activateApp(window.ownerPID)
         }
+    }
+
+    private func returnAfterMove(
+        _ drag: DockWindowDrag,
+        from target: Int,
+        to origin: Int,
+        swipe: Bool,
+        appState: AppState
+    ) async -> Bool {
+        let postedSwipe = swipe && drag.swipeBack(target, origin)
+        if postedSwipe {
+            appState.trackWindowMoveReturn(from: target)
+            // Dock can ignore a posted gesture. Give it several snapshot
+            // cycles before retrying with the native Desktop shortcut.
+            if await waitForArrival(timeout: .milliseconds(250), { appState.windowMoveSpaceID == origin }) {
+                return true
+            }
+        }
+        guard !Task.isCancelled, let current = appState.windowMoveSpaceID else {
+            return false
+        }
+        if current == origin {
+            return true
+        }
+        // Dock may already be back on the origin when the shortcut is
+        // refused. Give a pending swipe time to deliver its snapshot.
+        guard drag.switchDesktop(current, origin) || postedSwipe else {
+            return false
+        }
+        return await waitForArrival { appState.windowMoveSpaceID == origin }
     }
 
     /// Raising the moved window is best effort.
@@ -797,10 +826,11 @@ struct SpaceWindowMover {
 
     /// Switches complete asynchronously. Wait for the snapshot that reflects
     /// the change before releasing a drag or starting the next move.
-    private func waitForArrival(_ arrived: () -> Bool) async -> Bool {
+    private func waitForArrival(timeout: Duration? = nil, _ arrived: () -> Bool) async -> Bool {
+        let limit = min(timeout ?? arrivalTimeout, arrivalTimeout)
         var waited = Duration.zero
         while !arrived() {
-            guard !Task.isCancelled, waited < arrivalTimeout else {
+            guard !Task.isCancelled, waited < limit else {
                 return false
             }
             try? await Task.sleep(for: arrivalInterval)

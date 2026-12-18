@@ -647,7 +647,14 @@ struct SpaceWindowMoverTests {
         let fake = FakeWindowMover(spaces: [origin])
         let followed = FollowRecorder()
         var events: [String] = []
-        let drag = DockWindowDrag { window, dragging in
+        let drag = DockWindowDrag(swipeBack: { from, to in
+            #expect(from == target)
+            #expect(to == origin)
+            events.append("swipe \(to)")
+            stub.displays = [CGSStub.makeDisplay(displayID: "Main", spaces: spaces, activeSpaceID: to)]
+            state.forceSpaceUpdate()
+            return true
+        }) { window, dragging in
             #expect(window == 42)
             events.append(dragging ? "begin" : "end")
         } switchDesktop: { from, to in
@@ -668,13 +675,107 @@ struct SpaceWindowMoverTests {
         }
         #expect(events.isEmpty)
         try await mover.moveRelative(goRight: goRight, follow: follow, wrap: true, appState: state)
-        #expect(events == ["begin", "switch \(target)", "end", follow ? "activate" : "switch \(origin)"])
+        #expect(events == ["begin", "switch \(target)", "end", follow ? "activate" : "swipe \(origin)"])
         #expect(state.currentSpaceID == (follow ? target : origin))
         #expect(state.previousSpaceEntry?.id == (follow ? origin : nil))
         #expect(sounds.events == (follow ? ["sound"] : []))
         #expect(fake.spaces == [target])
         #expect(fake.attempted.isEmpty)
         #expect(followed.calls.isEmpty)
+    }
+
+    @Test("Send tracks the original display when focus moves to another display")
+    func dockSendAcrossFocusChange() async throws {
+        let state = makeMultiDisplayAppState()
+        let fake = FakeWindowMover()
+        func arrive(_ space: Int) {
+            stub.activeDisplayIdentifier = "Side"
+            stub.displays[0] = CGSStub.makeDisplay(
+                displayID: "Main", spaces: [(100, false), (101, false)], activeSpaceID: space
+            )
+            state.forceSpaceUpdate()
+        }
+        let drag = DockWindowDrag(swipeBack: { from, to in
+            #expect(from == 101)
+            #expect(to == 100)
+            arrive(to)
+            return true
+        }) { _, _ in } switchDesktop: { _, to in
+            #expect(to == 101)
+            fake.spaces = [to]
+            arrive(to)
+            return true
+        }
+        let mover = makeMover(fake, route: .dock(drag))
+        try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
+        #expect(state.currentSpaceID == 201)
+        #expect(state.allDisplaysSpaceInfo.first?.activeSpaceID == 100)
+        #expect(fake.spaces == [101])
+    }
+
+    enum ReturnGesture: CaseIterable {
+        case unavailable, ignored, partial, late, interrupted
+    }
+
+    @Test(
+        "Send retries a missed return with a shortcut unless the user switched away",
+        arguments: ReturnGesture.allCases
+    )
+    func dockSendFallback(gesture: ReturnGesture) async throws {
+        let spaces = [(100, false), (101, false), (102, false), (103, false)]
+        let state = makeAppState(spaces: spaces)
+        func arrive(_ space: Int) {
+            stub.displays = [CGSStub.makeDisplay(displayID: "Main", spaces: spaces, activeSpaceID: space)]
+            state.forceSpaceUpdate()
+        }
+        let fake = FakeWindowMover()
+        var shortcuts: [Int] = []
+        var swipes = 0
+        let drag = DockWindowDrag(swipeBack: { _, _ in
+            swipes += 1
+            switch gesture {
+            case .unavailable:
+                return false
+            case .ignored, .late:
+                return true
+            case .partial, .interrupted:
+                Task { @MainActor in
+                    arrive(gesture == .partial ? 101 : 103)
+                }
+                return true
+            }
+        }) { _, _ in } switchDesktop: { from, to in
+            #expect(from == state.currentSpaceID)
+            shortcuts.append(to)
+            if to == 102 {
+                fake.spaces = [to]
+            } else {
+                #expect(from == (gesture == .partial ? 101 : 102))
+                if gesture == .late {
+                    // Dock reached the origin before the snapshot caught up.
+                    Task { @MainActor in arrive(to) }
+                    return false
+                }
+            }
+            arrive(to)
+            return true
+        }
+        let mover = makeMover(fake, route: .dock(drag))
+        func send() async throws {
+            try await mover.move(toSpaceNumber: 3, follow: false, appState: state)
+        }
+        if gesture == .interrupted {
+            await #expect(throws: MoveError.self) { try await send() }
+            #expect(shortcuts == [102])
+            #expect(state.currentSpaceID == 103)
+        } else {
+            try await send()
+            #expect(shortcuts == [102, 100])
+            #expect(state.currentSpaceID == 100)
+            #expect(state.previousSpaceEntry == nil)
+        }
+        #expect(swipes == 1)
+        #expect(fake.spaces == [102])
     }
 
     enum DockFailure: CaseIterable {
@@ -686,7 +787,10 @@ struct SpaceWindowMoverTests {
         let fake = FakeWindowMover()
         let state = makeAppState()
         var events: [String] = []
-        let drag = DockWindowDrag { _, dragging in
+        let drag = DockWindowDrag(swipeBack: { _, _ in
+            #expect(stage == .returnSwitch && !follow)
+            return false
+        }) { _, dragging in
             events.append(dragging ? "begin" : "end")
         } switchDesktop: { _, to in
             events.append("switch \(to)")

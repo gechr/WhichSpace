@@ -736,7 +736,28 @@ enum SpaceSwitcher {
         return CGPoint(x: bounds.midX, y: bounds.midY)
     }
 
-    // MARK: - Classic Switching
+    // MARK: - Window Moves
+
+    /// Once Dock releases the window, Send can swipe back. Target the
+    /// original display even if the pointer has since moved to another one.
+    @MainActor static func swipeBackAfterSend(from target: Int, to origin: Int) -> Bool {
+        guard !requiresClassicPath() else {
+            return false
+        }
+        let connection = _CGSDefaultConnection()
+        guard let display = managedDisplays(connection: connection).first(where: { $0.currentSpaceID == target }),
+              display.spaces.contains(where: { $0.id == origin && !$0.isFullscreen }),
+              prediction(for: display) == nil
+        else {
+            return false
+        }
+        let location = gestureCenter(in: DisplayGeometry.bounds(forDisplayIdentifier: display.identifier))
+        guard location != nil || display.identifier == "Main" else {
+            return false
+        }
+        fullscreenActivation.cancel()
+        return switchToSpace(id: origin, on: display, classic: false, connection: connection, gestureLocation: location)
+    }
 
     /// Dock carries dragged windows only on keyboard switches. Look up the
     /// shortcut again on return in case Mission Control reordered Desktops.
@@ -747,25 +768,32 @@ enum SpaceSwitcher {
             to: target,
             displays: displays,
             focusedDisplay: CGSDisplaySpaceProvider().copyActiveMenuBarDisplayIdentifier()
-        ) else {
+        ), postHotKey(hotKey) else {
             return false
         }
-        return postHotKey(hotKey)
+        // A second Send can revisit the same Desktop while the return
+        // swipe is still being watched for a bounce.
+        if let display = displays.first(where: { $0.currentSpaceID == origin }) {
+            gestureSwitches[display.identifier] = nil
+        }
+        return true
     }
 
     static func windowMoveHotKey(
         from origin: Int, to target: Int, displays: [ManagedDisplay], focusedDisplay: String?
     ) -> CGSSymbolicHotKey? {
         guard let display = displays.first(where: { $0.currentSpaceID == origin }),
-              let start = display.spaces.firstIndex(where: { $0.id == origin && !$0.isFullscreen }),
+              let start = display.spaces.firstIndex(where: { $0.id == origin }),
               let end = display.spaces.firstIndex(where: { $0.id == target && !$0.isFullscreen }),
               start != end
         else {
             return nil
         }
-        // Send needs a shortcut for the return trip too.
+        // A return swipe can stall on a fullscreen Space. The window has
+        // already been released, so only the destination needs a shortcut.
+        let source = desktopNumber(forSpaceID: origin, displays: displays)
         if let number = desktopNumber(forSpaceID: target, displays: displays), number <= HotKey.maxDesktops,
-           let source = desktopNumber(forSpaceID: origin, displays: displays), source <= HotKey.maxDesktops
+           display.spaces[start].isFullscreen || (source ?? Int.max) <= HotKey.maxDesktops
         {
             return HotKey.firstDesktop + CGSSymbolicHotKey(number - 1)
         }
@@ -780,6 +808,8 @@ enum SpaceSwitcher {
     @MainActor static func restoreForwardedHotKeys() {
         forwardedHotKeys.restore()
     }
+
+    // MARK: - Classic Switching
 
     /// Whether the user prefers classic hotkey switching over instant gestures.
     /// Classic switching simulates the Mission Control keyboard shortcuts, so

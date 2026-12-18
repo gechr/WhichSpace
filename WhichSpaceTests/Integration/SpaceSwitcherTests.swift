@@ -628,6 +628,16 @@ struct SpaceSwitcherTests {
         #expect(key(21, 9) == nil)
     }
 
+    @Test("a return that stops on a fullscreen Space can finish via the original Desktop shortcut")
+    func windowMoveReturnsFromFullscreen() throws {
+        let display = try managedDisplay(
+            identifier: "A",
+            spaces: [(9, false), (10, false), (11, true), (12, false)],
+            currentSpaceID: 11
+        )
+        #expect(SpaceSwitcher.windowMoveHotKey(from: 11, to: 9, displays: [display], focusedDisplay: "A") == 118)
+    }
+
     @Test("beyond numbered Desktops only a single focused arrow step is safe")
     func windowMoveArrow() throws {
         let displays = try [
