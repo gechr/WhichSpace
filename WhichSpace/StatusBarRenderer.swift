@@ -73,6 +73,7 @@ final class StatusBarRenderer {
         let currentSpaceID: Int
         let fullscreenOwners: [Int: [pid_t]]
         let isDarkMode: Bool
+        let isMenuBarDark: Bool
         let shrinkLevel: IconShrinkLevel
         let spacesWithWindows: Set<Int>
         let storeMutationCount: Int
@@ -199,7 +200,7 @@ final class StatusBarRenderer {
             return cachedIcon
         }
 
-        let icon = generateStatusBarIcon(isDark: key.isDarkMode, level: level)
+        let icon = generateStatusBarIcon(isDark: key.isMenuBarDark, level: level)
         cachedIcon = icon
         cachedIconKey = key
         return icon
@@ -207,7 +208,7 @@ final class StatusBarRenderer {
 
     /// Measures an eviction candidate without replacing the installed image in the cache.
     func iconWidth(at level: IconShrinkLevel) -> Double {
-        generateStatusBarIcon(isDark: appState.darkModeEnabled, level: level).size.width
+        generateStatusBarIcon(isDark: appState.menuBarDarkModeEnabled, level: level).size.width
     }
 
     /// Measures the full icon without disturbing the installed shrink-level
@@ -220,7 +221,7 @@ final class StatusBarRenderer {
         if let cachedFullIconWidth, cachedFullIconWidthKey == key {
             return cachedFullIconWidth
         }
-        let width = Double(generateStatusBarIcon(isDark: key.isDarkMode, level: .full).size.width)
+        let width = Double(generateStatusBarIcon(isDark: key.isMenuBarDark, level: .full).size.width)
         cachedFullIconWidth = width
         cachedFullIconWidthKey = key
         return width
@@ -240,7 +241,7 @@ final class StatusBarRenderer {
         if (selection.fallbackDisplay != nil) || (showAllDisplays && level.showsOtherDisplays) {
             let renderedDisplays = renderedCrossDisplayIcons(
                 selection,
-                darkMode: appState.darkModeEnabled,
+                darkMode: appState.menuBarDarkModeEnabled,
                 level: level
             )
             guard !renderedDisplays.isEmpty else {
@@ -275,7 +276,7 @@ final class StatusBarRenderer {
         // mode uses, so every Space stays reachable without growing the icon
         // back under a menu bar that had no room for it.
         if showAllSpaces, level.showsInactiveSpaces {
-            let renderedIcons = renderedDisplayIcons(darkMode: appState.darkModeEnabled, level: level)
+            let renderedIcons = renderedDisplayIcons(darkMode: appState.menuBarDarkModeEnabled, level: level)
             guard !renderedIcons.isEmpty else {
                 return .empty
             }
@@ -484,6 +485,7 @@ final class StatusBarRenderer {
             currentSpaceID: appState.currentSpaceID,
             fullscreenOwners: fullscreenOwners(),
             isDarkMode: appState.darkModeEnabled,
+            isMenuBarDark: appState.menuBarDarkModeEnabled,
             shrinkLevel: level,
             spacesWithWindows: cachedSpacesWithWindows,
             storeMutationCount: store.mutationCount

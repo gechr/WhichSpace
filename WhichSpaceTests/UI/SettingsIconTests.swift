@@ -371,6 +371,41 @@ struct NativeMenuBarTintTests {
         }
     }
 
+    @Test(
+        "untinted artwork follows the menu bar appearance",
+        arguments: [NSAppearance.Name.vibrantLight, .vibrantDark]
+    )
+    func untintedArtworkFollowsMenuBar(name: NSAppearance.Name) throws {
+        store.spaceIconStyles = [1: .circleOutline]
+        let appState = makeAppState()
+        let preview = appState.renderer.settingsIcon(forSpace: 1, display: "Main").tiffRepresentation
+        #expect(appState.menuBarDarkModeEnabled == appState.darkModeEnabled)
+
+        try appState.updateMenuBarAppearance(#require(NSAppearance(named: name)))
+        let image = appState.renderer.statusBarIcon(level: .full)
+        let expected = SpaceIconGenerator.generateIcon(
+            for: "1",
+            darkMode: name == .vibrantDark,
+            style: .circleOutline,
+            sizeScale: store.sizeScale,
+            paddingScale: store.paddingScale
+        )
+        #expect(!image.isTemplate)
+        #expect(image.tiffRepresentation == expected.tiffRepresentation)
+        // Settings windows keep the system appearance
+        #expect(appState.renderer.settingsIcon(forSpace: 1, display: "Main").tiffRepresentation == preview)
+    }
+
+    @Test("custom colors ignore the menu bar appearance")
+    func customColorsIgnoreMenuBar() throws {
+        store.spaceColors = [1: SpaceColors(foreground: .yellow, background: .blue)]
+        let appState = makeAppState()
+        try appState.updateMenuBarAppearance(#require(NSAppearance(named: .vibrantLight)))
+        let light = appState.renderer.statusBarIcon(level: .full).tiffRepresentation
+        try appState.updateMenuBarAppearance(#require(NSAppearance(named: .vibrantDark)))
+        #expect(appState.renderer.statusBarIcon(level: .full).tiffRepresentation == light)
+    }
+
     @Test("filled styles support native tint", arguments: IconStyle.allCases.filter(\.isFilled))
     func filledStyles(style: IconStyle) {
         store.spaceIconStyles = [1: style]

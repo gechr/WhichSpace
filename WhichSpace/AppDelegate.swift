@@ -107,6 +107,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private var scrollMonitor: Any?
     private var globalScrollMonitor: Any?
     private var statusBarItem: NSStatusItem!
+    private var menuBarAppearanceObservation: NSKeyValueObservation?
+    private weak var menuBarAppearanceWindow: NSWindow?
 
     /// Switches one Space left or right; injectable so scroll tests don't move real Spaces
     private let relativeSpaceSwitchAction: (_ goRight: Bool, _ wrap: Bool) -> Bool
@@ -1635,6 +1637,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // Ahead of the unchanged-icon check: the same icon can outlive a
         // change of Space, and the announced label has to follow the Space
         updateStatusBarAccessibilityLabel()
+        observeMenuBarAppearance()
         let icon = appState.statusBarIcon
         let imageChanged = statusBarItem.button?.image !== icon
         let wasVisible = statusBarItem.isVisible
@@ -1666,6 +1669,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // starved and drawn frames reach the WindowServer late.
         CATransaction.flush()
         updateStatusBarVisibility()
+    }
+
+    /// Follows the appearance macOS gives the status item's window, which
+    /// tracks the wallpaper. The button's own appearance is unsuitable: AppKit
+    /// changes it temporarily while drawing.
+    private func observeMenuBarAppearance() {
+        let window = statusBarItem?.button?.window
+        guard window !== menuBarAppearanceWindow else {
+            return
+        }
+        menuBarAppearanceWindow = window
+        menuBarAppearanceObservation = window?.observe(
+            \.effectiveAppearance, options: [.initial]
+        ) { [weak self] window, _ in
+            MainActor.assumeIsolated {
+                self?.appState.updateMenuBarAppearance(window.effectiveAppearance)
+            }
+        }
     }
 
     /// Names the current Space for VoiceOver. The icon is a drawn bitmap, so

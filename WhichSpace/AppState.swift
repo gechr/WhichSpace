@@ -188,6 +188,16 @@ struct StatusBarLayout: Equatable {
 final class AppState {
     private var snapshot: SpaceSnapshot = .empty
     private(set) var darkModeEnabled = false
+    /// Nil until a status item reports its appearance.
+    // swiftlint:disable:next discouraged_optional_boolean
+    private var menuBarIsDark: Bool?
+
+    /// Whether the menu bar draws light content on a dark background. macOS
+    /// derives this from the wallpaper, so it can differ from the system
+    /// appearance and change between Spaces.
+    var menuBarDarkModeEnabled: Bool {
+        menuBarIsDark ?? darkModeEnabled
+    }
 
     /// The last foreground application that represents a user window. URL
     /// dispatch can temporarily activate WhichSpace, while Stage Manager can
@@ -1022,8 +1032,19 @@ final class AppState {
     func updateDarkModeStatus() {
         guard let app = NSApp
         else { return }
-        let appearance = app.effectiveAppearance
-        darkModeEnabled = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        darkModeEnabled = Self.isDark(app.effectiveAppearance)
+    }
+
+    func updateMenuBarAppearance(_ appearance: NSAppearance) {
+        let isDark = Self.isDark(appearance)
+        guard isDark != menuBarIsDark else {
+            return
+        }
+        menuBarIsDark = isDark
+    }
+
+    private static func isDark(_ appearance: NSAppearance) -> Bool {
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     }
 
     // MARK: - Helpers
