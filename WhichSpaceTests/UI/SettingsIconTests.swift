@@ -579,6 +579,70 @@ struct NativeMenuBarTintTests {
         #expect(image.size == original.size)
     }
 
+    @Test("filled labels cut out both the symbol and text", arguments: [IconStyle.pill, .slim, .square])
+    func wrappedSymbolTint(style: IconStyle) throws {
+        let template = SpacePreferences.defaultStyleSpace
+        store.spaceLabels = [template: LabelTemplate.spaceToken]
+        store.spaceLabelStyles = [template: style]
+        store.spaceSymbols = [template: "star.fill"]
+        // Keep each glyph on its own side of the midpoint.
+        store.spaceSymbolGaps = [template: 100]
+        let appState = makeAppState()
+        let preview = appState.renderer.settingsIcon(forSpace: 1, display: "Main")
+        let image = appState.renderer.statusBarIcon(level: .full)
+        #expect(image.isTemplate)
+        #expect(!preview.isTemplate)
+        #expect(image.size == preview.size)
+
+        // The preview has an opaque fill behind both glyphs. Compare it
+        // with the mask to exclude transparent padding and rounded corners.
+        let original = try bitmap(preview)
+        let mask = try bitmap(image)
+        var symbolCutout = false
+        var textCutout = false
+        for x in 0 ..< mask.pixelsWide {
+            for y in 0 ..< mask.pixelsHigh {
+                guard let before = original.colorAt(x: x, y: y), before.alphaComponent > 0.9,
+                      let after = mask.colorAt(x: x, y: y), after.alphaComponent < 0.1
+                else {
+                    continue
+                }
+                if x < mask.pixelsWide / 2 {
+                    symbolCutout = true
+                } else {
+                    textCutout = true
+                }
+            }
+        }
+        #expect(symbolCutout)
+        #expect(textCutout)
+    }
+
+    @Test("only monochrome symbols inside filled labels support tint across a strip")
+    func wrappedSymbolStrip() {
+        store.showAllSpaces = true
+        store.spaceLabels = [1: "A"]
+        store.spaceSymbols = [1: "star.fill"]
+        store.spaceLabelStyles = [1: .pill]
+        let appState = makeAppState()
+        #expect(appState.renderer.statusBarIcon(level: .full).isTemplate)
+
+        store.spaceColors = [2: SpaceColors(foreground: .blue, background: .white)]
+        #expect(!appState.renderer.statusBarIcon(level: .full).isTemplate)
+
+        store.spaceColors = [1: SpaceColors(foreground: .clear, background: .black, symbol: .red)]
+        #expect(!appState.renderer.statusBarIcon(level: .full).isTemplate)
+        store.spaceColors = [:]
+        store.spaceSymbolWraps = [1: .outside]
+        #expect(!appState.renderer.statusBarIcon(level: .full).isTemplate)
+        store.spaceSymbolWraps = [:]
+        store.spaceLabelStyles = [1: .circle]
+        #expect(!appState.renderer.statusBarIcon(level: .full).isTemplate)
+        store.spaceLabelStyles = [1: .pill]
+        store.spaceSymbols = [1: "🌿"]
+        #expect(!appState.renderer.statusBarIcon(level: .full).isTemplate)
+    }
+
     @Test("combined templates retain inactive opacity")
     func inactiveOpacity() throws {
         store.showAllSpaces = true

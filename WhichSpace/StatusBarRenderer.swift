@@ -797,8 +797,17 @@ final class StatusBarRenderer {
 
         /// Explicit colors, including inherited defaults, remain user artwork.
         var supportsNativeTint: Bool {
-            style.isFilled && colors == nil && symbol == nil && appIcons.isEmpty
-                && !text.containsEmoji && badge?.character.containsEmoji != true
+            guard style.isFilled, colors == nil, appIcons.isEmpty,
+                  !text.containsEmoji, badge?.character.containsEmoji != true
+            else {
+                return false
+            }
+            guard let symbol else {
+                return true
+            }
+            // Only symbols inside the fill can share the label's cutout.
+            return hasCustomLabel && !symbol.containsEmoji
+                && style.combinedSymbolLayout(for: symbolWrap) == .insideLabel
         }
     }
 
@@ -1004,24 +1013,7 @@ final class StatusBarRenderer {
             fullscreenIconCache.setObject(image, forKey: key)
             return image
         }
-        if let symbol = spec.symbol {
-            if spec.hasCustomLabel {
-                return SpaceIconGenerator.generateCombinedIcon(
-                    text: spec.text,
-                    symbolName: symbol,
-                    position: spec.symbolPosition,
-                    wrap: spec.symbolWrap,
-                    gap: spec.symbolGap,
-                    darkMode: spec.darkMode,
-                    customColors: spec.colors,
-                    customFont: spec.font,
-                    style: spec.style,
-                    skinTone: spec.skinTone,
-                    sizeScale: spec.sizeScale,
-                    paddingScale: spec.paddingScale,
-                    badge: spec.badge
-                )
-            }
+        if let symbol = spec.symbol, !spec.hasCustomLabel {
             return SpaceIconGenerator.generateSymbolIcon(
                 symbolName: symbol,
                 darkMode: spec.darkMode,
@@ -1031,16 +1023,35 @@ final class StatusBarRenderer {
                 paddingScale: spec.paddingScale
             )
         }
-        let image = SpaceIconGenerator.generateIcon(
-            for: spec.text,
-            darkMode: spec.darkMode,
-            customColors: nativeTint ? SpaceColors(foreground: .clear, background: .black) : spec.colors,
-            customFont: spec.font,
-            style: spec.style,
-            sizeScale: spec.sizeScale,
-            paddingScale: spec.paddingScale,
-            badge: spec.badge
-        )
+        let colors = nativeTint ? SpaceColors(foreground: .clear, background: .black) : spec.colors
+        let image: NSImage = if let symbol = spec.symbol {
+            SpaceIconGenerator.generateCombinedIcon(
+                text: spec.text,
+                symbolName: symbol,
+                position: spec.symbolPosition,
+                wrap: spec.symbolWrap,
+                gap: spec.symbolGap,
+                darkMode: spec.darkMode,
+                customColors: colors,
+                customFont: spec.font,
+                style: spec.style,
+                skinTone: spec.skinTone,
+                sizeScale: spec.sizeScale,
+                paddingScale: spec.paddingScale,
+                badge: spec.badge
+            )
+        } else {
+            SpaceIconGenerator.generateIcon(
+                for: spec.text,
+                darkMode: spec.darkMode,
+                customColors: colors,
+                customFont: spec.font,
+                style: spec.style,
+                sizeScale: spec.sizeScale,
+                paddingScale: spec.paddingScale,
+                badge: spec.badge
+            )
+        }
         image.isTemplate = nativeTint
         return image
     }
