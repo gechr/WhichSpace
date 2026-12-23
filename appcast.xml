@@ -6,13 +6,14 @@
     <description>Most recent changes with links to updates.</description>
     <language>en</language>
     <item>
-        <title>Version 1.5.5-nightly.725</title>
+        <title>Version 1.5.5-nightly.726</title>
         <sparkle:channel>nightly</sparkle:channel>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
-          <section data-sparkle-version="1.5.5-nightly.725">
-            <h3>Nightly (v1.5.5-nightly.725)</h3>
+          <section data-sparkle-version="1.5.5-nightly.726">
+            <h3>Nightly (v1.5.5-nightly.726)</h3>
             <ul>
+              <li>menubar: Use native tint for symbols inside filled labels</li>
               <li>settings: Improve tab switching</li>
               <li>menubar: Follow wallpaper appearance for untinted icons</li>
             </ul>
@@ -1188,13 +1189,13 @@
           </section>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
-        <pubDate>Wed, 23 Dec 2026 17:21:01 +0000</pubDate>
+        <pubDate>Wed, 23 Dec 2026 19:43:57 +0000</pubDate>
         <enclosure
           url="https://github.com/gechr/WhichSpace/releases/download/nightly/WhichSpace.zip"
-          sparkle:version="1.5.5-nightly.725"
-          sparkle:shortVersionString="1.5.5-nightly.725"
-          sparkle:edSignature="0RnAHphVxypovgXvC7vo+mJRBdZ/BMtJX4uMRCDKVsb+lQ4ucPcfWGxlZn+XBTXU4PLeyL4HgHF3EKfvnJdcDA=="
-          length="4555961"
+          sparkle:version="1.5.5-nightly.726"
+          sparkle:shortVersionString="1.5.5-nightly.726"
+          sparkle:edSignature="KFKXIi8aVCfoRzldg9MfS/UtooXRcebD9iRR39QXecK6AK0O1cKXXrgKKhk73yWHS9Ik8NB2LLsUa8GboFyjAA=="
+          length="4556233"
           type="application/octet-stream" />
         <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       </item>
