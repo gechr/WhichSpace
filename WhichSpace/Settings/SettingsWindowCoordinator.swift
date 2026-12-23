@@ -81,13 +81,21 @@ final class SettingsWindowCoordinator {
     private let onClose: () -> Void
     private var windowController: SettingsWindowController?
     private var closeObserver: NSObjectProtocol?
+    private var motionObserver: NSObjectProtocol?
     private var shortcutMonitor: Any?
     private var titleObservation: NSKeyValueObservation?
     private var paneTransitionTask: Task<Void, Never>?
+    private var warmUpTask: Task<Void, Never>?
     private var search: SettingsSearchController?
 
     /// Margin past the package's 0.25 s tab crossfade before repairing.
     private static let transitionSettleDelay: Duration = .milliseconds(400)
+
+    /// Lets the window finish opening before the Spaces pane is built.
+    private static let warmUpDelay: Duration = .milliseconds(300)
+
+    /// Time for SwiftUI to apply the state changes the first layout causes.
+    private static let warmUpSettleDelay: Duration = .milliseconds(100)
 
     init(
         models: [SettingsObservingModel],
@@ -99,6 +107,10 @@ final class SettingsWindowCoordinator {
         self.panes = panes
         self.highlighter = highlighter
         self.onClose = onClose
+    }
+
+    private static var animatesTabSwitches: Bool {
+        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     var isWindowVisible: Bool {
@@ -125,7 +137,7 @@ final class SettingsWindowCoordinator {
             let controller = SettingsWindowController(
                 panes: panes,
                 style: .toolbarItems,
-                animated: true,
+                animated: Self.animatesTabSwitches,
                 hidesToolbarForSingleItem: true
             )
             windowController = controller
@@ -133,6 +145,15 @@ final class SettingsWindowCoordinator {
                 window.autorecalculatesKeyViewLoop = true
                 attachSearch(to: window)
                 observeWindowShortcuts(in: window)
+                motionObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                    forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+                    object: nil,
+                    queue: .main
+                ) { [weak self] _ in
+                    Task { @MainActor in
+                        self?.windowController?.isAnimated = Self.animatesTabSwitches
+                    }
+                }
                 // The external-change observation streams only need to run
                 // while the window can show their effects; the shared color
                 // panel must not outlive the selection it edits
@@ -192,9 +213,59 @@ final class SettingsWindowCoordinator {
         windowController?.window?.makeFirstResponder(nil)
         // Set last so the fade runs against a pane that is already on screen
         highlighter.point(at: focus)
+        warmUpSpacesPane()
+    }
+
+    /// Builds the Spaces pane off screen once the window is up.
+    ///
+    /// The pane is slow to build, and a toolbar click measures it before its
+    /// first layout has settled. Without this the first switch to it stalls,
+    /// then animates to the wrong size.
+    private func warmUpSpacesPane() {
+        guard warmUpTask == nil, let pane = panes.first(where: { $0.paneIdentifier == .spaces }) else {
+            return
+        }
+        warmUpTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.warmUpDelay)
+            guard let self else {
+                return
+            }
+            // Closed before the pane was built, so try again on the next show
+            guard isWindowVisible else {
+                warmUpTask = nil
+                return
+            }
+            // Already on screen, or left there by an earlier switch
+            guard !pane.isViewLoaded || pane.view.window == nil else {
+                return
+            }
+            let window = NSWindow(
+                contentRect: CGRect(origin: .zero, size: pane.view.fittingSize),
+                styleMask: .borderless,
+                backing: .buffered,
+                defer: true
+            )
+            window.isReleasedWhenClosed = false
+            guard let container = window.contentView else {
+                return
+            }
+            pane.view.frame = container.bounds
+            container.addSubview(pane.view)
+            container.layoutSubtreeIfNeeded()
+            try? await Task.sleep(for: Self.warmUpSettleDelay)
+            // A switch made in the meantime has already moved the pane
+            if pane.view.window === window {
+                pane.view.removeFromSuperview()
+            }
+        }
     }
 
     private func schedulePaneFit() {
+        // Without a crossfade the package leaves the window's size alone, so
+        // fit it before the new pane is drawn
+        if isWindowVisible, windowController?.isAnimated == false {
+            fitWindowToPane()
+        }
         paneTransitionTask?.cancel()
         paneTransitionTask = Task { [weak self] in
             try? await Task.sleep(for: Self.transitionSettleDelay)

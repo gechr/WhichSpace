@@ -10,7 +10,10 @@ struct SpacesPane: View {
     let onOpenCustomSoundsFolder: () -> Void
 
     @State private var colorPanel = ColorPanelCoordinator()
-    @State private var listOverflows = false
+    /// Starts true because the list pads to the maximum number of Spaces, which
+    /// overflows at the usual icon sizes. Starting false would measure the pane
+    /// without its scroller and widen the window once the list is laid out.
+    @State private var listOverflows = true
 
     @Environment(SettingsHighlighter.self) private var highlighter: SettingsHighlighter?
 
@@ -53,6 +56,8 @@ struct SpacesPane: View {
 
     private var listColumn: some View {
         let contentHeight = listContentHeight
+        // Measured once here, since it renders every row's icon
+        let iconColumnWidth = listIconColumnWidth
         return VStack(alignment: .leading, spacing: Layout.settingsSectionSpacing) {
             if model.displays.count > 1 {
                 listHeader(Localization.labelDisplays)
@@ -65,7 +70,11 @@ struct SpacesPane: View {
             listHeader(Localization.paneSpaces)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    listRow(for: .defaultStyle, title: "[\(Localization.labelDefault)]")
+                    listRow(
+                        for: .defaultStyle,
+                        title: "[\(Localization.labelDefault)]",
+                        iconColumnWidth: iconColumnWidth
+                    )
                     // Full-width and undimmed, unlike SettingsRowDivider, so the
                     // template entry reads as separate from the real Spaces below
                     Divider()
@@ -74,6 +83,7 @@ struct SpacesPane: View {
                         listRow(
                             for: .space(candidate.number),
                             title: model.spaceName(for: candidate),
+                            iconColumnWidth: iconColumnWidth,
                             dimmed: candidate.entry == nil,
                             isCurrent: model.isCurrentSpace(candidate)
                         )
@@ -197,6 +207,7 @@ struct SpacesPane: View {
     private func listRow(
         for selection: SpaceEditorModel.Selection,
         title: String?,
+        iconColumnWidth: Double,
         dimmed: Bool = false,
         isCurrent: Bool = false
     ) -> some View {
@@ -207,7 +218,7 @@ struct SpacesPane: View {
         } label: {
             HStack(spacing: 8) {
                 Image(nsImage: icon)
-                    .frame(width: listIconColumnWidth, alignment: .center)
+                    .frame(width: iconColumnWidth, alignment: .center)
                 if let title {
                     Text(title)
                         .lineLimit(1)
