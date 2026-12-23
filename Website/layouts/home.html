@@ -1,0 +1,105 @@
+{{ define "main" }}
+<main id="main">
+  <section class="hero wrap">
+    {{ partial "icon.html" 96 }}
+    <h1>WhichSpace</h1>
+    <p class="lede">Have you ever forgotten <em>which space</em> is currently active on macOS and wanted a quick way to tell? Didn't think so... but I did!</p>
+    <div class="install">
+      <p class="cta"><a class="button" href="{{ site.Params.download }}">{{ partial "apple.html" 19 }}Download for Mac</a></p>
+      <p class="or"><em>or</em></p>
+      <p class="brew"><code data-copy>brew install --cask whichspace</code></p>
+      <p class="fine"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.2v.1"/></svg>Requires macOS 14 or later.</p>
+    </div>
+  </section>
+
+  {{ partial "demo.html" . }}
+
+  <section class="feature stacked wrap">
+    <div>
+      <h2>Switch Spaces instantly</h2>
+      <p>macOS slides from Space to Space every time. WhichSpace skips the animation, so you're there straight away, even when you jump across several Spaces.</p>
+      <p><a href="/switching/">How instant switching works</a></p>
+    </div>
+    {{ partial "race.html" . }}
+  </section>
+
+  <section class="feature wrap">
+    <div>
+      <h2>Go straight to the Space you want</h2>
+      <p>Click a Space in the menu bar, or press a shortcut of your own.</p>
+      <p>You can take the front window with you, or send it to another Space without leaving the one you're on.</p>
+      <p><a href="/keybinds/">Set up keyboard shortcuts</a></p>
+    </div>
+    {{ partial "keys-demo.html" . }}
+  </section>
+
+  <section class="feature reversed wrap">
+    <div>
+      <h2>Scroll through your Spaces</h2>
+      <p>Point at the menu bar icon and scroll to move from Space to Space, with an optional tap of haptic feedback each time.</p>
+      <p>Set the direction and sensitivity to suit your mouse or trackpad.</p>
+      <p><a href="/mouse/#scrolling">Turn on scrolling</a></p>
+    </div>
+    {{ partial "mouse-demo.html" "scroll" }}
+  </section>
+
+  <section class="feature wrap">
+    <div>
+      <h2>Close Spaces from your menu bar</h2>
+      <p>Middle-click the ones you've finished with, without digging through Mission Control.</p>
+      <p>Any open windows move to another Space, and WhichSpace asks before closing.</p>
+      <p><a href="/mouse/#close-a-space">Set up middle-click to close</a></p>
+    </div>
+    {{ partial "mouse-demo.html" "close" }}
+  </section>
+
+  <section class="feature reversed wrap">
+    <div>
+      <h2>All your Displays in one icon</h2>
+      <p>Show the active Space, every Space on this Display, or every Space on all of them.</p>
+      <p>Full-screen apps appear as their own icon, and empty Spaces can stay hidden.</p>
+      <p><a href="/spaces/">How Spaces and Displays work</a></p>
+    </div>
+    {{ partial "displays-demo.html" . }}
+  </section>
+
+  <section class="feature wrap">
+    <div>
+      <h2>Or just the Space you're on</h2>
+      <p>Keep your menu bar tidy with a single icon. It changes as you switch, so you always know where you are.</p>
+      <p><a href="/spaces/#show-only-the-active-space-or-every-space">Choose what to show</a></p>
+    </div>
+    {{ partial "mouse-demo.html" "single" }}
+  </section>
+
+  <section class="feature reversed wrap">
+    <div>
+      <h2>Tell them apart at a glance</h2>
+      <p>Pick from 16 icon shapes, then add colors, a label, a symbol, an emoji or a badge.</p>
+      <p>Every Space can look different, and keeps its look when macOS reorders your desktops.</p>
+      <p><a href="/appearance/">See every option</a></p>
+    </div>
+    {{ partial "looks-demo.html" . }}
+  </section>
+
+  <section class="feature stacked wrap">
+    <div>
+      <h2>Script it</h2>
+      <p>Switch Spaces, move windows and restyle icons from AppleScript, a <code>whichspace://</code> link or the Shortcuts app.</p>
+      <p><a href="/applescript/">AppleScript</a> <a href="/url-scheme/">URL scheme</a> <a href="/shortcuts/">Shortcuts</a></p>
+    </div>
+    <div class="samples">
+      <div class="code">{{ transform.Highlight "tell application \"WhichSpace\"\n    switch to space number 3\n    set label of current space to \"Work\"\n    move front window right\nend tell" "applescript" }}</div>
+      <div class="code">{{ transform.Highlight "# Switch, label and badge in one step\nopen \"whichspace://switch/3?label=Work&badge=A\"\n\n# Send the front window to Space 3\nopen \"whichspace://send/3\"" "bash" }}</div>
+    </div>
+  </section>
+
+  <section class="closing wrap">
+    <aside class="callout tip">
+      <p class="callout-title">{{ partial "alert-icon.html" "tip" }}Tip</p>
+      <p><strong>Viewing your Space needs no permissions.</strong></p>
+      <p>macOS asks for access only if you want WhichSpace to switch Spaces or move windows. <a href="/permissions/">What that access means on macOS 27.3 and later</a></p>
+    </aside>
+  </section>
+</main>
+{{ end }}

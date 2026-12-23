@@ -213,7 +213,7 @@ struct GeneralPane: View {
 
     private var footer: some View {
         HStack(spacing: 6) {
-            footerLink(AppInfo.appName, destination: AppInfo.repositoryURL)
+            footerLink(Localization.labelDocumentation, destination: AppInfo.documentationURL)
             // Verbatim keeps the separator out of the string catalog, which
             // the localized initializer would file it in
             Text(verbatim: "·")

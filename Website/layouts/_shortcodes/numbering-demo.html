@@ -1,0 +1,13 @@
+{{- /* The same five Spaces on two displays, numbered all three ways. The colors
+       follow the Spaces. Screen order puts the second display first here, which
+       also moves its Spaces to the front of the icon, as in the app. */ -}}
+<div class="numbering-demo">
+  {{- range slice
+    (dict "caption" "Across Displays (default)" "first" (slice 1 2 3) "second" (slice 4 5) "start" 4)
+    (dict "caption" "Screen order" "first" (slice 4 5) "second" (slice 1 2 3) "start" 3)
+    (dict "caption" "Per Display" "first" (slice 1 2 3) "second" (slice 4 5) "start" 1)
+  }}
+  {{- $start := .start }}
+  <figure><div class="icon-row" aria-hidden="true">{{ range $i, $s := .first }}<b class="on-{{ $s }}">{{ add $i 1 }}</b>{{ end }}<i></i>{{ range $i, $s := .second }}<b class="on-{{ $s }}">{{ add $i $start }}</b>{{ end }}</div><figcaption>{{ .caption }}</figcaption></figure>
+  {{- end }}
+</div>

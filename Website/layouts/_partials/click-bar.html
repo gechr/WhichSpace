@@ -1,0 +1,8 @@
+{{- /* A pointer clicking through four Spaces */ -}}
+<div class="race-bar" aria-hidden="true">
+  <div class="icon-row">
+    {{- range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}
+    <span class="cursor"><i class="click-ring"></i><svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 2v27l6.5-6 4.3 10.5 5.2-2.2L14.7 21H24Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+  </div>
+  <div class="click-hint"><span class="mouse left"><i></i></span><span>Click</span></div>
+</div>

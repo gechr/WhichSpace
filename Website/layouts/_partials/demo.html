@@ -1,0 +1,53 @@
+{{- /* A working menu bar. Radio buttons and :has() drive it, so it needs no JavaScript. */ -}}
+{{- $spaces := slice
+  (dict "name" "Mail" "emoji" "📬")
+  (dict "name" "Code" "emoji" "🛠️")
+  (dict "name" "Music" "emoji" "🎧")
+  (dict "name" "Chat" "emoji" "💬")
+}}
+<section class="demo wrap" aria-label="Try it">
+  {{ partial "hills.html" . }}
+  <div class="hint" aria-hidden="true">
+    <span>click me!</span>
+    <svg width="46" height="46" viewBox="0 0 46 46"><path d="M3 15C17 3 39 7 36 41M27.5 32.5 36 42l7.5-10"/></svg>
+  </div>
+  <div class="screen">
+    <div class="menubar">
+      <span class="menus" aria-hidden="true">
+        {{- range $i, $s := $spaces }}<b class="app app-{{ add $i 1 }}">{{ $s.name }}</b>{{ end -}}
+        <span>File</span><span>Edit</span><span>View</span><span>Window</span></span>
+      <fieldset class="spaces">
+        <legend class="sr">Switch Space</legend>
+        {{- range $i, $s := $spaces }}{{ $n := add $i 1 }}
+        <label class="tile tile-{{ $n }}">
+          <input type="radio" name="space" id="space-{{ $n }}" aria-label="Space {{ $n }}, {{ $s.name }}"{{ if eq $n 2 }} checked{{ end }}>
+          <span class="number" aria-hidden="true">{{ $n }}</span>
+          <span class="label" aria-hidden="true">{{ $s.name }}</span>
+          <span class="emoji" aria-hidden="true">{{ $s.emoji }}</span>
+        </label>
+        {{- end }}
+      </fieldset>
+      <span class="clock" aria-hidden="true"><span class="date">Tue 9 Jan </span><span class="time">09:41</span></span>
+    </div>
+    <div class="desktops" aria-hidden="true">
+      <div class="desktop desktop-1"><i class="sun"></i><svg><use href="#hills"/></svg>
+        <div class="window mail"><div class="pane">{{ range seq 5 }}<p><b></b><i></i></p>{{ end }}</div><div class="body"><b></b>{{ range seq 6 }}<i></i>{{ end }}</div></div>
+      </div>
+      <div class="desktop desktop-2"><i class="sun"></i><svg><use href="#hills"/></svg>
+        <div class="window editor">{{ range seq 13 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+      </div>
+      <div class="desktop desktop-3"><i class="sun"></i><svg><use href="#hills"/></svg>
+        <div class="window music"><div class="cover"></div><div class="track"><b></b><i></i><div class="bars">{{ range seq 24 }}<u></u>{{ end }}</div></div></div>
+      </div>
+      <div class="desktop desktop-4"><i class="sun"></i><svg><use href="#hills"/></svg>
+        <div class="window chat"><p></p><p class="me"></p><p></p><p class="me"></p><p class="me"></p></div>
+      </div>
+    </div>
+  </div>
+  <fieldset class="styles">
+    <legend>Show Spaces as</legend>
+    {{- range $i, $s := slice "Numbers" "Labels" "Emoji" "Colors" }}
+    <label><input type="radio" name="style" id="style-{{ lower $s }}"{{ if eq $i 0 }} checked{{ end }}><span>{{ $s }}</span></label>
+    {{- end }}
+  </fieldset>
+</section>

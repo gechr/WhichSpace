@@ -1,0 +1,12 @@
+{{- /* One badge in each position the app offers, then the # placeholder on a label */ -}}
+<div class="badge-examples">
+  {{- range $i, $e := slice
+    (dict "at" "top left" "text" "1" "badge" "A" "caption" "Top left")
+    (dict "at" "top right" "text" "1" "badge" "B" "caption" "Top right")
+    (dict "at" "bottom left" "text" "1" "badge" "C" "caption" "Bottom left")
+    (dict "at" "bottom right" "text" "1" "badge" "D" "caption" "Bottom right")
+    (dict "at" "top right" "text" "Mail" "badge" "3" "caption" "<code>#</code> on Space 3")
+  }}
+  <figure><div class="icon-row" aria-hidden="true"><b class="on-{{ add $i 1 }} {{ $e.at }}">{{ $e.text }}<small>{{ $e.badge }}</small></b></div><figcaption>{{ $e.caption | safeHTML }}</figcaption></figure>
+  {{- end }}
+</div>

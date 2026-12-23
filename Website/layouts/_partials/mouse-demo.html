@@ -1,0 +1,28 @@
+{{- /* Takes "scroll", "close" or "single", which has one icon and no pointer. The row of Spaces is fixed on the right, as
+       in the menu bar, so the others slide along when one closes. */ -}}
+<div class="mouse-demo {{ . }}" aria-hidden="true">
+  <div class="views">
+    {{- range $n := cond (eq . "close") (slice 3) (seq 4) }}
+    <div class="desktop desktop-{{ $n }}"><i class="sun"></i><svg><use href="#hills"/></svg></div>
+    {{- end }}
+  </div>
+  <div class="bar">
+    <div class="row">
+      {{- if eq . "single" }}
+      {{- range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}
+      {{- else }}
+      {{- /* Labels for closing, since numbers would shift down as Spaces go */ -}}
+      {{- $scroll := eq . "scroll" }}
+      {{- $symbols := partialCached "space-symbols.html" . }}
+      {{- range $i, $name := slice "Mail" "Code" "Music" "Chat" }}<b class="space-{{ add $i 1 }}{{ if $scroll }} on-{{ add $i 1 }}{{ end }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>{{ if not $scroll }}{{ $name }}{{ end }}</b>{{ end }}
+      {{- if not $scroll }}<i class="ring"></i>{{ end }}
+      <span class="pointer"><svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 2v27l6.5-6 4.3 10.5 5.2-2.2L14.7 21H24Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+      {{- end }}
+    </div>
+    <svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 7.5a16 16 0 0 1 22 0M6.5 12a9.6 9.6 0 0 1 13 0M11 16.5a3 3 0 0 1 4 0"/></svg>
+    <svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="28" height="14" rx="4"/><rect x="5" y="6" width="17" height="8" rx="1.5" fill="#fff" stroke="none"/><path d="M33.5 8v4" stroke-linecap="round"/></svg>
+  </div>
+  {{- if ne . "single" }}
+  <div class="button-hint"><span class="mouse"><i></i></span>{{ cond (eq . "scroll") "Scroll" "Middle-click" }}</div>
+  {{- end }}
+</div>

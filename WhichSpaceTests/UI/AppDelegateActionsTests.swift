@@ -403,16 +403,16 @@ final class AppDelegateActionsTests: XCTestCase {
 
     // MARK: - Accessibility Request
 
-    func testPermissionGuideMatchesBundledAlertAndRepository() throws {
+    func testPermissionGuideMatchesBundledAlertAndWebsite() throws {
         let alert = ActionHandler.makeAccessibilityPermissionAlert()
         if #available(macOS 27.3, *) {
             let guide = try XCTUnwrap(AppInfo.permissionGuideURL)
-            XCTAssertEqual(guide.absoluteString, AppInfo.repository + "/blob/main/Documentation/permissions.md")
+            XCTAssertEqual(guide.absoluteString, AppInfo.website + "/permissions/")
             let root = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
                 .deletingLastPathComponent()
                 .deletingLastPathComponent()
-            let guideFile = root.appending(path: "Documentation/permissions.md")
+            let guideFile = root.appending(path: "Website/content/permissions.md")
             XCTAssertTrue(FileManager.default.fileExists(atPath: guideFile.path))
             let link = try XCTUnwrap(alert.accessoryView)
             XCTAssertGreaterThan(link.frame.height, 0)

@@ -1,0 +1,17 @@
+{{- /* The same four switches side by side. Each click on the shared menu bar
+       icon starts both panels at the same moment. */ -}}
+<div class="race">
+  {{ partial "click-bar.html" . }}
+  {{- range slice (dict "class" "slide" "label" "macOS" "mouth" "M8 16.5c1-1.7 2.4-2.5 4-2.5s3 .8 4 2.5") (dict "class" "instant" "label" "WhichSpace" "mouth" "M7.5 14c1 1.9 2.6 2.9 4.5 2.9s3.5-1 4.5-2.9") }}
+  <figure class="{{ .class }}">
+    <div class="track-view" aria-hidden="true">
+      <div class="strip-of-spaces">
+        {{- range $n := seq 4 }}
+        <div class="desktop desktop-{{ $n }}"><i class="sun"></i><svg><use href="#hills"/></svg><b>{{ $n }}</b></div>
+        {{- end }}
+      </div>
+    </div>
+    <figcaption>{{ .label }}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9v.6M15 9v.6" stroke-width="2.6"/><path d="{{ .mouth }}"/></svg></figcaption>
+  </figure>
+  {{- end }}
+</div>

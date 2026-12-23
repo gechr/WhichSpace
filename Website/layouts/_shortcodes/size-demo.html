@@ -1,0 +1,16 @@
+{{- /* The two sliders from Menu Bar settings, with the icons they change */ -}}
+<div class="size-demo" role="img" aria-label="Moving the Icon slider makes each Space icon smaller or larger. Moving the Padding slider changes the space around them.">
+  <div class="icon-row">{{ range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}</div>
+  <div class="panel-rows">
+    {{- range slice
+      (dict "class" "size" "title" "Icon" "text" "Size of each Space icon in the menu bar" "path" "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6")
+      (dict "class" "padding" "title" "Padding" "text" "Horizontal padding around each icon's contents" "path" "M2 12h20M6 7.500 1.500 12 6 16.500M18 7.500l4.500 4.500-4.500 4.500")
+    }}
+    <div class="slider-row {{ .class }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="{{ .path }}"/></svg>
+      <p><strong>{{ .title }}</strong>{{ .text }}</p>
+      <div class="slider"><i></i><span></span></div>
+    </div>
+    {{- end }}
+  </div>
+</div>

@@ -24,6 +24,7 @@ enum AppMover {
             let fileManager = FileManager.default
             let destinationURL = preferred.url.appendingPathComponent(bundleURL.lastPathComponent)
             let alert = NSAlert()
+            alert.useAppIcon()
             alert.messageText = preferred.isUserApplications
                 ? String(localized: "question_title_home", table: "AppMover")
                 : String(localized: "question_title", table: "AppMover")
@@ -216,6 +217,7 @@ enum AppMover {
     @MainActor
     private static func confirmReplaceRunningApp(appName: String) -> Bool {
         let alert = NSAlert()
+        alert.useAppIcon()
         alert.messageText = String(localized: "replace_title", table: "AppMover")
         alert.informativeText = String(
             format: String(localized: "replace_message", table: "AppMover"),
@@ -262,6 +264,7 @@ enum AppMover {
     @MainActor
     private static func showFailureAlert() {
         let alert = NSAlert()
+        alert.useAppIcon()
         alert.messageText = String(localized: "error_could_not_move", table: "AppMover")
         alert.runActivatedModal()
     }

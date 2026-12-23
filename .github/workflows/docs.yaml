@@ -1,0 +1,72 @@
+name: docs
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+
+permissions: {}
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+env:
+  # clover: provider=github id=hugo repository=gohugoio/hugo source=releases
+  HUGO_VERSION: "0.173.0"
+  # clover: from=hugo value=sha256 pattern=hugo_<version>_linux-amd64.tar.gz
+  HUGO_SHA256: "9fbb26f0856f77526827852818a34afd336b7739cbb48a9780177741dd596f22"
+
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        # @clover
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Hugo
+        run: |
+          wget -qO hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  hugo.tar.gz" | sha256sum --check --strict
+          tar xf hugo.tar.gz -C /usr/local/bin hugo
+          rm hugo.tar.gz
+          hugo version
+      - name: Build
+        run: make -C Website build
+      - name: Setup Pages
+        # @clover
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload artifact
+        # @clover
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: 'Website/public'
+          name: github-pages-${{ github.run_attempt }}
+      - name: Deploy to GitHub Pages
+        id: deployment
+        continue-on-error: true
+        # @clover
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      # GitHub sometimes cannot find the artifact straight after the upload
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+      - name: Retry deployment
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        # @clover
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

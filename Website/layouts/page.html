@@ -1,0 +1,52 @@
+{{ define "main" }}
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+    <ul>
+      {{- range site.RegularPages.ByWeight }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ with .Params.icon }}<svg width="17" height="17" aria-hidden="true"><use href="/icons.svg#{{ . }}"/></svg>{{ end }}{{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ul>
+  </nav>
+  <main id="main" class="prose{{ if .Params.separators }} separated{{ end }}">
+    <h1>{{ .Title }}</h1>
+    {{- if gt (len .Fragments.Headings) 0 }}
+    {{- $headings := (index .Fragments.Headings 0).Headings }}
+    {{- if gt (len $headings) 2 }}
+    <details class="contents">
+      <summary>Contents</summary>
+      {{ .TableOfContents }}
+    </details>
+    {{- end }}
+    {{- end }}
+    {{- /* Wraps the arrows in paths like "Mouse → Click", so the CSS can style them */}}
+    {{- /* The landscape the demos share */ -}}
+    {{- if or (.HasShortcode "mouse-demo") (.HasShortcode "displays-demo") (.HasShortcode "empty-demo") (.HasShortcode "race-demo") }}{{ partial "hills.html" . }}{{ end }}
+    {{- $content := .Content | replaceRE "→" `<span class="arrow">→</span>` }}
+    {{- /* macOS names get an Apple logo. A dialog button has none: <mac-ui class="dialog">, or "dialog warning" for a red one. */}}
+    {{- $apple := printf "<mac-ui>%s" (partial "apple.html" 13 | strings.TrimSpace) }}
+    {{- $content = $content | replaceRE `<mac-ui>` $apple }}
+    {{- /* <app-ui to="mouse/middle-click"> opens that setting in WhichSpace. The names come from SettingsPaneID and SettingsAnchor. */}}
+    {{- $link := `<a class="app-link" href="whichspace://settings/$1" title="Open in WhichSpace"><app-ui>$2</app-ui></a>` }}
+    {{- $content = $content | replaceRE `<app-ui to="([a-z]+)">(.*?)</app-ui>` $link }}
+    {{- $link = `<a class="app-link" href="whichspace://settings/$1?highlight=$2" title="Open in WhichSpace"><app-ui>$3</app-ui></a>` }}
+    {{- $content = $content | replaceRE `<app-ui to="([a-z]+)/([a-z-]+)">(.*?)</app-ui>` $link }}
+    {{ $content | safeHTML }}
+    {{- if .Params.guides }}
+    <ul class="guides">
+      {{- range where site.RegularPages.ByWeight "Params.guides" "ne" true }}
+      <li><a href="{{ .RelPermalink }}"><strong>{{ .LinkTitle }}</strong>{{ .Description }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+    {{- $pages := site.RegularPages.ByWeight }}
+    <nav class="pager" aria-label="Previous and next pages">
+      {{- with $pages.Next . }}
+      <a rel="prev" href="{{ .RelPermalink }}"><span>Previous</span>{{ .LinkTitle }}</a>
+      {{- end }}
+      {{- with $pages.Prev . }}
+      <a rel="next" href="{{ .RelPermalink }}"><span>Next</span>{{ .LinkTitle }}</a>
+      {{- end }}
+    </nav>
+  </main>
+</div>
+{{ end }}

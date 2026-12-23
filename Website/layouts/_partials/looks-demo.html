@@ -1,0 +1,29 @@
+{{- /* The same four Spaces, styled in turn. Picking a look stops on it, which
+       needs no JavaScript. */ -}}
+{{- $names := slice "Mail" "Code" "Music" "Chat" }}
+{{- $emoji := slice "📬" "🛠️" "🎧" "💬" }}
+{{- $badges := slice "A" "B" "C" "D" }}
+{{- $symbols := partialCached "space-symbols.html" . }}
+{{- $looks := slice "Numbers" "Colors" "Shapes" "Labels" "Symbols" "Emoji" "Badges" }}
+<div class="looks-demo">
+  <div class="looks" aria-hidden="true">
+    {{- range $l, $look := $looks }}
+    <div class="icon-row look-{{ add $l 1 }} {{ lower $look }}">
+      {{- range $i := seq 0 3 }}
+      <b class="on-{{ add $i 1 }}">
+        {{- if eq $look "Labels" }}{{ index $names $i }}
+        {{- else if eq $look "Emoji" }}{{ index $emoji $i }}
+        {{- else if eq $look "Symbols" }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>
+        {{- else }}{{ add $i 1 }}{{ if eq $look "Badges" }}<small>{{ index $badges $i }}</small>{{ end }}{{ end -}}
+      </b>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+  <fieldset class="look-names">
+    <legend class="sr">Icon style</legend>
+    {{- range $l, $look := $looks }}
+    <label><input type="radio" name="look" id="look-{{ add $l 1 }}"><span class="name-{{ add $l 1 }}">{{ $look }}</span></label>
+    {{- end }}
+  </fieldset>
+</div>

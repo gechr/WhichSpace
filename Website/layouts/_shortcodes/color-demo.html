@@ -1,0 +1,18 @@
+{{- /* Color settings for Space 1, with the tile they change */ -}}
+<div class="color-demo" role="img" aria-label="Choosing foreground and background colors for Space 1. The Swap button exchanges the two.">
+  <div class="icon-row">{{ range seq 4 }}<b>{{ . }}</b>{{ end }}</div>
+  <div class="panel-rows">
+    {{- range slice (dict "class" "fg" "title" "Number (Foreground)" "fill" "currentColor" "back" "none") (dict "class" "bg" "title" "Number (Background)" "fill" "none" "back" "currentColor") }}
+    <div class="slider-row {{ .class }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 15.500 12 20l9-4.500L12 11Z" fill="{{ .back }}"/><path d="M3 8.500 12 13l9-4.500L12 4Z" fill="{{ .fill }}"/></svg>
+      <p><strong>{{ .title }}</strong></p>
+      <div class="swatches"><i class="none"></i>{{ range slice "#000" "#fff" "#d95b50" "#e39a55" "#f3d964" "#80cb73" "#528df0" "#b94be0" }}<i style="background: {{ . | safeCSS }}"></i>{{ end }}<i class="any"></i><span></span></div>
+    </div>
+    {{- end }}
+    <div class="slider-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3 3 7l4 4M3 7h18M17 13l4 4-4 4M21 17H3"/></svg>
+      <p><strong>Invert color</strong>Swap the foreground and background color</p>
+      <div class="push">Swap</div>
+    </div>
+  </div>
+</div>

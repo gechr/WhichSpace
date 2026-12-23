@@ -1,0 +1,28 @@
+{{- /* One search entry per guide and per section, built from the guides themselves. Returns the index's address. */ -}}
+{{- $entries := slice -}}
+{{- range where site.RegularPages.ByWeight "Params.guides" "ne" true -}}
+  {{- $page := . -}}
+  {{- $html := .Content -}}
+  {{- /* Leaves out what is not worth finding: demos, table headers, and the titles on notes */ -}}
+  {{- range slice `(?s)<div class="mouse-demo .*?<div class="button-hint">.*?</div>\s*</div>` `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` -}}
+    {{- $html = $html | replaceRE . "" -}}
+  {{- end -}}
+  {{- /* Keeps list items and table cells apart once the tags are gone */ -}}
+  {{- $html = $html | replaceRE `</(li|tr)>\s*<(li|tr)>` "</$1> · <$2>" | replaceRE `</td>\s*<td>` "</td> - <td>" -}}
+  {{- range $i, $part := split $html "<h2 " -}}
+    {{- $url := $page.RelPermalink -}}
+    {{- $heading := "" -}}
+    {{- $words := "" -}}
+    {{- if $i -}}
+      {{- $url = printf "%s#%s" $url (index (index (findRESubmatch `^id="([^"]+)"` $part 1) 0) 1) -}}
+      {{- $heading = index (index (findRESubmatch `(?s)^[^>]*>(.*?)</h2>` $part 1) 0) 1 | plainify | htmlUnescape | strings.TrimSpace -}}
+      {{- $part = $part | replaceRE `(?s)^.*?</h2>` "" -}}
+    {{- else -}}
+      {{- $words = delimit (slice $page.Title $page.Description (delimit ($page.Params.searchWords | default slice) " ")) " " -}}
+    {{- end -}}
+    {{- $text := $part | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- $entries = $entries | append (dict "url" $url "page" $page.LinkTitle "heading" $heading "words" $words "rank" ($page.Params.searchRank | default 1) "text" ($text | default $page.Description)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $file := $entries | jsonify | resources.FromString "search.json" | fingerprint -}}
+{{- return $file.RelPermalink -}}

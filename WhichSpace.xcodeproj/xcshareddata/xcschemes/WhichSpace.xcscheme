@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5E13C8861BE03A6F00FF4305"
+               BlueprintIdentifier = "12F3850450F84D0F8806033D"
                BuildableName = "WhichSpace.app"
                BlueprintName = "WhichSpace"
                ReferencedContainer = "container:WhichSpace.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5E13C8861BE03A6F00FF4305"
+            BlueprintIdentifier = "12F3850450F84D0F8806033D"
             BuildableName = "WhichSpace.app"
             BlueprintName = "WhichSpace"
             ReferencedContainer = "container:WhichSpace.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "6F68C4FC60B24B5FB9535767"
+               BlueprintIdentifier = "DA8F7FC4371A46B29030BBF8"
                BuildableName = "WhichSpaceTests.xctest"
                BlueprintName = "WhichSpaceTests"
                ReferencedContainer = "container:WhichSpace.xcodeproj">
@@ -63,7 +63,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5E13C8861BE03A6F00FF4305"
+            BlueprintIdentifier = "12F3850450F84D0F8806033D"
             BuildableName = "WhichSpace.app"
             BlueprintName = "WhichSpace"
             ReferencedContainer = "container:WhichSpace.xcodeproj">
@@ -80,7 +80,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5E13C8861BE03A6F00FF4305"
+            BlueprintIdentifier = "12F3850450F84D0F8806033D"
             BuildableName = "WhichSpace.app"
             BlueprintName = "WhichSpace"
             ReferencedContainer = "container:WhichSpace.xcodeproj">

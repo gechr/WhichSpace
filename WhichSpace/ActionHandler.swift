@@ -217,6 +217,7 @@ final class ActionHandler: NSObject {
 
     private func showErrorAlert(message: String, detail: String? = nil) {
         let alert = NSAlert()
+        alert.useAppIcon()
         alert.messageText = message
         if let detail {
             alert.informativeText = detail
@@ -276,6 +277,7 @@ final class ActionHandler: NSObject {
 
     static func makeAccessibilityPermissionAlert() -> NSAlert {
         let alert = NSAlert()
+        alert.useAppIcon()
         alert.messageText = Localization.alertAccessibilityRequired
         alert.informativeText = Localization.alertAccessibilityDetail
         alert.alertStyle = .informational

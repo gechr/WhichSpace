@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{- /* Search results show this, so guides can set a fuller searchTitle than their heading */}}
+    {{- $title := cond .IsHome "WhichSpace - macOS menu bar utility for viewing and switching Spaces" (printf "%s - WhichSpace" (or .Params.searchTitle .Title)) }}
+    <title>{{ $title }}</title>
+    <meta name="description" content="{{ .Description }}">
+    <meta name="color-scheme" content="light dark">
+    {{- if ne .Kind "404" }}
+    <link rel="canonical" href="{{ .Permalink }}">
+    {{- end }}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ .Description }}">
+    <meta property="og:url" content="{{ .Permalink }}">
+    <meta property="og:image" content="{{ "social.png" | absURL }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {{- if .IsHome }}
+    {{- $app := dict
+      "@context" "https://schema.org"
+      "@type" "SoftwareApplication"
+      "name" "WhichSpace"
+      "description" .Description
+      "url" .Permalink
+      "image" ("social.png" | absURL)
+      "applicationCategory" "UtilitiesApplication"
+      "operatingSystem" "macOS 14 or later"
+      "downloadUrl" site.Params.download
+      "license" (printf "%s/blob/main/LICENSE" site.Params.repository)
+      "sameAs" site.Params.repository
+      "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
+    }}
+    <script type="application/ld+json">{{ $app | jsonify | safeJS }}</script>
+    {{- end }}
+    {{- /* Google Search and older browsers can't use the SVG. The size keeps Chrome from choosing the .ico over it. */}}
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    {{- /* Runs before the first paint, so a saved theme never flashes the other one */}}
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem("theme"); } catch {}
+        const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = saved || system;
+        // Animations start paused for anyone who has asked for less motion
+        let motion;
+        try { motion = localStorage.getItem("motion"); } catch {}
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.documentElement.dataset.motion = motion || (still ? "paused" : "playing");
+        {{- if .IsHome }}
+        // The "click me" hint shows at most once a day
+        try {
+          const shown = Number(localStorage.getItem("seen"));
+          if (Date.now() - shown < 86_400_000) document.documentElement.dataset.seen = "";
+          else localStorage.setItem("seen", Date.now());
+        } catch {}
+        {{- end }}
+      })();
+    </script>
+    {{- $css := resources.Get "site.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+    {{- $js := resources.Get "site.js" | minify | fingerprint }}
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="/">{{ partial "icon.html" 24 }}WhichSpace</a>
+        <a class="docs-link" href="/docs/"{{ if .IsPage }} aria-current="true"{{ end }}>Documentation</a>
+        <button class="search-open" type="button" aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+          <span>Search</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <a class="github" href="{{ site.Params.repository }}" target="_blank" rel="noopener" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.08-.55-.17-.55-.38 0-.27.01-1.130.01-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.08-.2.36-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.09-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.56-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.55-.51 1.070-.46.21-1.610.55-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.130.16.45.68 1.310 2.690.94 0 .67.01 1.300.01 1.490 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+          <span class="sr">GitHub (opens in a new tab)</span>
+        </a>
+        {{- $moves := .IsHome }}
+        {{- range slice "mouse-demo" "displays-demo" "click-demo" "modes-demo" "size-demo" "color-demo" "font-demo" "empty-demo" "numbering-demo" "race-demo" }}
+        {{- if $.HasShortcode . }}{{ $moves = true }}{{ end }}
+        {{- end }}
+        {{- if $moves }}
+        <button class="motion" type="button" aria-label="Pause animations" title="Pause animations">
+          <svg class="pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.500" height="15" rx="1.500"/><rect x="14" y="4.5" width="4.500" height="15" rx="1.500"/></svg>
+          <svg class="play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.700v12.600a1.300 1.300 0 0 0 2 1.100l9.900-6.300a1.300 1.300 0 0 0 0-2.200L9 4.600a1.300 1.300 0 0 0-2 1.100Z"/></svg>
+        </button>
+        {{- end }}
+        <button class="theme" type="button" aria-label="Dark mode">
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z"/></svg>
+          <svg class="sunny" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        </button>
+        <a class="button small" href="{{ site.Params.download }}">{{ partial "apple.html" 14 }}Download</a>
+      </nav>
+    </header>
+    {{ block "main" . }}{{ end }}
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>WhichSpace is free, open source and <a href="{{ site.Params.repository }}/blob/main/LICENSE">MIT licensed</a>.</p>
+        <nav aria-label="Footer">
+          <a href="/docs/">Documentation</a>
+          <a href="/permissions/">Permissions</a>
+          <a href="{{ site.Params.repository }}/releases">Release notes</a>
+          <a href="{{ site.Params.repository }}/issues/new/choose">Report a problem</a>
+        </nav>
+      </div>
+    </footer>
+    {{ partial "search.html" . }}
+  </body>
+</html>

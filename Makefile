@@ -9,6 +9,12 @@ ifdef RELEASE
 BUILD_CONFIGURATION := Release
 endif
 
+# Xcode crashes compiling AppIcon.icon on macOS 15 and older, so builds there
+# use the PNGs in the asset catalog
+ifeq ($(shell [ "$$(sw_vers -productVersion 2>/dev/null | cut -d. -f1)" -lt 26 ] 2>/dev/null && echo yes),yes)
+ICON_FLAGS := EXCLUDED_SOURCE_FILE_NAMES=AppIcon.icon
+endif
+
 # Dedicated DerivedData so rebuilding via `make build`/`make test` never
 # rewrites the bundle the running app was launched from
 RUN_DERIVED_DATA := build/run
@@ -28,6 +34,7 @@ build:
 		-configuration $(BUILD_CONFIGURATION) \
 		-destination 'platform=macOS' \
 		$(SIGNING_FLAGS) \
+		$(ICON_FLAGS) \
 		MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET)
 
 .PHONY: clean
@@ -62,7 +69,7 @@ lint:
 run:
 	@pkill -x WhichSpace || :
 	@rm -rf $(RUN_APP)
-	@xcodebuild -scheme WhichSpace -configuration Debug -derivedDataPath $(RUN_DERIVED_DATA) build $(SIGNING_FLAGS) MARKETING_VERSION=$(RUN_VERSION)
+	@xcodebuild -scheme WhichSpace -configuration Debug -derivedDataPath $(RUN_DERIVED_DATA) build $(SIGNING_FLAGS) $(ICON_FLAGS) MARKETING_VERSION=$(RUN_VERSION)
 	@open $(RUN_APP) $(if $(LANGUAGE),--args -AppleLanguages "($(LANGUAGE))")
 
 .PHONY: test
@@ -72,9 +79,14 @@ test:
 		-scheme WhichSpace \
 		-destination 'platform=macOS' \
 		$(SIGNING_FLAGS) \
+		$(ICON_FLAGS) \
 		MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET)
 
 .PHONY: update
 update:
 	@clover run
 	@swift package update
+
+.PHONY: website
+website:
+	@$(MAKE) --no-print-directory -C Website

@@ -1,0 +1,25 @@
+{{- /* A monitor and a laptop taking turns, with every Space in one icon. As in
+       the app, only the Space you're on is lit. */ -}}
+<div class="displays-demo" aria-hidden="true">
+  <div class="icon-row">
+    {{- range slice 1 2 3 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}<i></i>{{ range slice 4 5 "F" }}<b class="on-{{ . }}">{{ . }}</b>{{ end -}}
+  </div>
+  <div class="desk">
+    <div class="monitor">
+      <div class="panel"><div class="views">
+        {{- range slice 1 2 3 }}
+        <div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg><b>{{ . }}</b></div>
+        {{- end }}
+      </div></div>
+    </div>
+    <div class="laptop">
+      <div class="panel"><div class="views">
+        {{- range slice 4 5 }}
+        <div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg><b>{{ . }}</b></div>
+        {{- end }}
+        {{- /* A full-screen app */ -}}
+        <div class="desktop editor">{{ range seq 9 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+      </div></div>
+    </div>
+  </div>
+</div>

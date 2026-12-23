@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>WhichSpace</title>
+  <defs>
+    <linearGradient id="ink" x1=".42" x2=".52" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6f3"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".42" x2=".52" y2="1">
+      <stop stop-color="#6fb4ff"/><stop offset="1" stop-color="#3f70ff"/>
+    </linearGradient>
+    <linearGradient id="mint" x1=".42" x2=".52" y2="1">
+      <stop stop-color="#35d9cb"/><stop offset="1" stop-color="#00a5b8"/>
+    </linearGradient>
+    <linearGradient id="pink" x1=".42" x2=".52" y2="1">
+      <stop stop-color="#ff8fba"/><stop offset="1" stop-color="#f94a80"/>
+    </linearGradient>
+    <linearGradient id="orange" x1=".42" x2=".52" y2="1">
+      <stop stop-color="#ffb055"/><stop offset="1" stop-color="#ff7429"/>
+    </linearGradient>
+    <linearGradient id="shine" x2=".17" y2="1">
+      <stop stop-color="#fff" stop-opacity=".63"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#291933" stop-opacity=".25"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-40%" width="170%" height="190%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".16"/>
+      <feOffset dy=".2" result="blur"/>
+      <feFlood flood-color="#2b3a5c" flood-opacity=".26"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="tile" d="M170 0H342C391 0 417 3 442 16C466 28 484 46 496 70C509 95 512 121 512 170V342C512 391 509 417 496 442C484 466 466 484 442 496C417 509 391 512 342 512H170C121 512 95 509 70 496C46 484 28 466 16 442C3 417 0 391 0 342V170C0 121 3 95 16 70C28 46 46 28 70 16C95 3 121 0 170 0Z"/>
+    <g id="panes">
+      <rect x="2.35" y="2.35" width="5.25" height="4.05" rx=".93" fill="url(#blue)"/>
+      <rect x="2.35" y="7.2" width="5.25" height="6.45" rx=".93" fill="url(#mint)"/>
+      <rect x="8.4" y="2.35" width="5.25" height="6.45" rx=".93" fill="url(#pink)"/>
+      <rect x="8.4" y="9.6" width="5.25" height="4.05" rx=".93" fill="url(#orange)"/>
+    </g>
+  </defs>
+  <use href="#tile" transform="scale(.03125)" fill="url(#ink)" stroke="#1d2b4a" stroke-opacity=".16" stroke-width="6"/>
+  <use href="#panes" filter="url(#shadow)" stroke="url(#shine)" stroke-width=".08"/>
+</svg>

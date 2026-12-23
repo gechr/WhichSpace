@@ -1,0 +1,6 @@
+{{- /* The same Spaces with "Show every Space" on and off */ -}}
+<div class="modes-demo" aria-hidden="true">
+  {{- range $i, $label := slice "On" "Off" }}
+  <figure{{ if $i }} class="off"{{ end }}><div class="icon-row">{{ range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}</div><figcaption>{{ $label }}</figcaption></figure>
+  {{- end }}
+</div>

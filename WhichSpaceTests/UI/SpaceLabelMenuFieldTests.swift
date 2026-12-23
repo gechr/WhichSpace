@@ -175,6 +175,59 @@ struct SpaceLabelMenuFieldTests {
         #expect(field.field.placeholderString == Localization.menuLabel)
     }
 
+    @Test("version header icon is dark in a light menu and light in a dark one")
+    func versionHeaderIconContrastsWithMenu() throws {
+        let menu = MenuBuilder.buildMenu(
+            target: NSObject(),
+            labelField: SpaceLabelMenuField(),
+            closeSpaceItem: NSMenuItem(title: Localization.actionCloseSpace, action: nil, keyEquivalent: "")
+        )
+        let icon = try #require(menu.items[0].image)
+
+        #expect(icon.size == NSSize(width: 16, height: 16))
+        #expect(try tileBrightness(of: icon, in: .aqua) < 0.5)
+        #expect(try tileBrightness(of: icon, in: .darkAqua) > 0.8)
+    }
+
+    @Test("alert icons are dark on a light alert and light on a dark one")
+    func alertIconsContrastWithAlert() throws {
+        let full = NSAlert()
+        full.useAppIcon()
+        let small = NSAlert()
+        small.useSmallAppIcon()
+
+        for (alert, side) in [(full, 64.0), (small, 32.0)] {
+            let icon = try #require(alert.icon)
+            #expect(icon.size == NSSize(width: side, height: side))
+            #expect(try tileBrightness(of: icon, in: .aqua) < 0.5)
+            #expect(try tileBrightness(of: icon, in: .darkAqua) > 0.8)
+        }
+    }
+
+    /// Brightness of the icon's background, sampled left of the panes
+    private func tileBrightness(of icon: NSImage, in name: NSAppearance.Name) throws -> Double {
+        let bitmap = try #require(NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 32,
+            pixelsHigh: 32,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ))
+        let appearance = try #require(NSAppearance(named: name))
+        appearance.performAsCurrentDrawingAppearance {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+            icon.draw(in: NSRect(x: 0, y: 0, width: 32, height: 32))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        return try #require(bitmap.colorAt(x: 5, y: 16)).brightnessComponent
+    }
+
     @Test("the field shows the label in effect with its template tokens intact")
     func configureShowsCurrentLabel() {
         let field = SpaceLabelMenuField()

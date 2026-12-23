@@ -87,15 +87,17 @@ enum AppInfo {
 
     static let repository = "https://github.com/gechr/WhichSpace"
 
-    static var repositoryURL: URL? {
-        URL(string: repository)
+    static let website = "https://whichspace.app"
+
+    static var documentationURL: URL? {
+        URL(string: "\(website)/docs/")
     }
 
     static var permissionGuideURL: URL? {
         guard SpaceControlPermission.current == .protectionOverride else {
             return nil
         }
-        return URL(string: "\(repository)/blob/main/Documentation/permissions.md")
+        return URL(string: "\(website)/permissions/")
     }
 
     /// Release page for the running build, or the release list when the stamp
@@ -522,6 +524,7 @@ enum Localization {
     static let labelDiagnostics = String(localized: "label_diagnostics")
     static let labelDisplayOrder = String(localized: "label_display_order")
     static let labelDisplays = String(localized: "label_displays")
+    static let labelDocumentation = String(localized: "label_documentation")
     static let labelFont = String(localized: "label_font")
     static let labelFullscreenSpaces = String(localized: "label_fullscreen_spaces")
     static let labelGlyph = String(localized: "label_glyph")

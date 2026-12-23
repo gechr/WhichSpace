@@ -157,13 +157,11 @@ enum MenuBuilder {
         let title = "\(AppInfo.appName) v\(AppInfo.version)"
         let versionItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         versionItem.isEnabled = false
-        versionItem.toolTip = AppInfo.repository
-        if let icon = NSApp.applicationIconImage {
-            let resized = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
-                icon.draw(in: rect)
-                return true
-            }
-            versionItem.image = resized
+        versionItem.toolTip = AppInfo.website
+        // White on a dark menu and navy on a light one, whichever icon style
+        // macOS uses for the app icon
+        if let icon = NSImage(named: "MenuIcon") {
+            versionItem.image = icon
             showImage(of: versionItem)
         }
         menu.addItem(versionItem)

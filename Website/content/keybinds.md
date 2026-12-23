@@ -1,0 +1,62 @@
+---
+title: Keybinds
+searchTitle: Keyboard shortcuts for macOS Spaces
+description: Switch Spaces or move windows with global keyboard shortcuts.
+weight: 30
+icon: keyboard
+searchWords: [hotkey, hotkeys, keyboard, shortcut, keys]
+---
+
+Switch Spaces or move windows with global keyboard shortcuts.
+
+To set one, click <app-ui class="pill dim">Record Shortcut</app-ui> beside an action under <app-ui to="keyboard">Keyboard</app-ui>, then press the keys you want.
+
+<img src="/images/SectionKeybinds.png" width="500" alt="Keyboard settings, with shortcuts to switch Spaces, send or move windows, and jump to a Desktop">
+
+## Switch
+
+<div class="actions blue">
+
+| Shortcut                                                                 | What it does                          |
+| ------------------------------------------------------------------------ | ------------------------------------- |
+| [**Left**](whichspace://settings/keyboard?highlight=switch-left)         | Switch to the Space on the left       |
+| [**Right**](whichspace://settings/keyboard?highlight=switch-right)       | Switch to the Space on the right      |
+| [**Previous**](whichspace://settings/keyboard?highlight=switch-previous) | Switch back to the last visited Space |
+
+</div>
+
+## Window
+
+<app-ui>Send</app-ui> leaves you on the current Space, while <app-ui>Move</app-ui> follows the window there.
+
+<div class="actions purple">
+
+| Shortcut                                                              | What it does                                                     |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [**Send Left**](whichspace://settings/keyboard?highlight=send-left)   | Send the front window to the Space on the left                   |
+| [**Send Right**](whichspace://settings/keyboard?highlight=send-right) | Send the front window to the Space on the right                  |
+| [**Move Left**](whichspace://settings/keyboard?highlight=move-left)   | Send the front window to the Space on the left and switch Space  |
+| [**Move Right**](whichspace://settings/keyboard?highlight=move-right) | Send the front window to the Space on the right and switch Space |
+
+</div>
+
+> [!IMPORTANT]
+> On macOS 27.3 and later, both actions use [system-wide access](permissions.md) to switch Desktops on the same Display. <app-ui>Send</app-ui> briefly shows the destination before switching back.
+
+## Jump
+
+<div class="actions green">
+
+| Shortcut                                                                           | What it does                    |
+| ---------------------------------------------------------------------------------- | ------------------------------- |
+| [**Desktop 1, 2, 3...**](whichspace://settings/keyboard?highlight=numbered-spaces) | Switch straight to that Desktop |
+
+</div>
+
+## Full-Screen Spaces
+
+In <app-ui to="keyboard">Keyboard → Full-Screen Spaces</app-ui>, assign a shortcut to an open full-screen window or Split View pair on any Display.
+
+- **If you reorder the Space**, the shortcut follows it.
+- **If you close the Space**, other apps can use the shortcut again.
+- **To free up the keys**, clear the saved shortcut in <app-ui to="keyboard">Keyboard</app-ui>, or give the same keys to another Space.

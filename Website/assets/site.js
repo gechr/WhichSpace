@@ -1,0 +1,324 @@
+// Theme and pause buttons, demo clock, copy buttons and search. Everything else on the site works without JavaScript.
+const root = document.documentElement;
+const themeButton = document.querySelector(".theme");
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const systemTheme = () => (systemDark.matches ? "dark" : "light");
+
+const showTheme = (theme) => {
+  root.dataset.theme = theme;
+  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+};
+showTheme(root.dataset.theme);
+
+themeButton.addEventListener("click", () => {
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  showTheme(theme);
+  // Storage can be blocked, in which case the choice lasts for this page
+  try {
+    // Choosing the system's own theme goes back to following the system
+    if (theme === systemTheme()) localStorage.removeItem("theme");
+    else localStorage.setItem("theme", theme);
+  } catch {}
+});
+
+systemDark.addEventListener("change", () => {
+  let saved;
+  try {
+    saved = localStorage.getItem("theme");
+  } catch {}
+  if (!saved) showTheme(systemTheme());
+});
+
+// Freezes every animation where it is, on this page and the next
+const motionButton = document.querySelector(".motion");
+if (motionButton) {
+  const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const systemMotion = () => (lessMotion.matches ? "paused" : "playing");
+  const showMotion = (motion) => {
+    root.dataset.motion = motion;
+    const label = motion === "paused" ? "Play animations" : "Pause animations";
+    motionButton.setAttribute("aria-label", label);
+    motionButton.title = label;
+  };
+  showMotion(root.dataset.motion);
+
+  motionButton.addEventListener("click", () => {
+    const motion = root.dataset.motion === "paused" ? "playing" : "paused";
+    showMotion(motion);
+    try {
+      // As with the theme, choosing the system's own setting goes back to following it
+      if (motion === systemMotion()) localStorage.removeItem("motion");
+      else localStorage.setItem("motion", motion);
+    } catch {}
+  });
+
+  lessMotion.addEventListener("change", () => {
+    let saved;
+    try {
+      saved = localStorage.getItem("motion");
+    } catch {}
+    if (!saved) showMotion(systemMotion());
+  });
+}
+
+if (navigator.clipboard) {
+  const addCopyButton = (host, source) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = "Copy";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent.trim());
+        button.textContent = "Copied!";
+        button.classList.add("copied");
+      } catch {
+        button.textContent = "Copy failed";
+      }
+      setTimeout(() => {
+        button.textContent = "Copy";
+        button.classList.remove("copied");
+      }, 1600);
+    });
+    host.append(button);
+  };
+
+  // Command tables show the short form and copy a line ready for Terminal
+  const fullLine = {
+    open: (link) => `open "whichspace://${link}"`,
+    osascript: (command) => `osascript -e 'tell application "WhichSpace" to ${command}'`,
+  };
+  for (const code of document.querySelectorAll("[data-command] td:first-child code")) {
+    const command = code.textContent;
+    const { command: form } = code.closest("[data-command]").dataset;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip";
+    button.title = "Copy";
+    code.replaceWith(button);
+    button.append(code);
+    let timer;
+    button.addEventListener("click", async () => {
+      let message = "Copied!";
+      try {
+        await navigator.clipboard.writeText(fullLine[form](command));
+      } catch {
+        message = "Copy failed";
+      }
+      button.querySelector(".toast")?.remove();
+      const toast = document.createElement("span");
+      toast.className = "toast";
+      toast.setAttribute("role", "status");
+      toast.textContent = message;
+      button.append(toast);
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.remove(), 1400);
+    });
+  }
+
+  for (const block of document.querySelectorAll(".code")) {
+    addCopyButton(block, block.querySelector("code"));
+  }
+  for (const code of document.querySelectorAll("[data-copy]")) {
+    addCopyButton(code.parentElement, code);
+  }
+}
+
+// The demo's clock, in the visitor's own time format
+const clock = document.querySelector(".clock");
+if (clock) {
+  const date = clock.querySelector(".date");
+  const time = clock.querySelector(".time");
+  const dateFormat = { weekday: "short", day: "numeric", month: "short" };
+  // 01:25 on a 24-hour clock, 1:25 AM on a 12-hour one
+  const { hour12 } = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions();
+  const timeFormat = { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit" };
+  let timer;
+  const tick = () => {
+    const now = new Date();
+    date.textContent = `${now.toLocaleDateString(undefined, dateFormat).replaceAll(",", "")} `;
+    time.textContent = now.toLocaleTimeString(undefined, timeFormat);
+    clearTimeout(timer);
+    timer = setTimeout(tick, 60_000 - (now.getTime() % 60_000));
+  };
+  tick();
+  // Browsers pause timers in background tabs and while the computer sleeps
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) tick();
+  });
+
+  const demo = clock.closest(".demo");
+  new ResizeObserver(() => {
+    if (clock.offsetWidth) demo.style.setProperty("--clock", `${clock.offsetWidth}px`);
+  }).observe(clock);
+}
+
+// Search. The index is fetched the first time it opens.
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const searchDialog = document.querySelector(".search");
+if (searchDialog?.showModal) {
+  const field = searchDialog.querySelector("input");
+  const list = searchDialog.querySelector("ul");
+  const status = searchDialog.querySelector(".search-status");
+  const opener = document.querySelector(".search-open");
+  const SMALL_WORDS = new Set("a an and are be can do does for how i if in is it my of on or the to what when with you".split(" "));
+  const LIMIT = 8;
+  let entries;
+  let active = -1;
+
+  const simplify = (text) => text.toLowerCase().replaceAll("colour", "color").replaceAll("customis", "customiz");
+
+  const loadEntries = async () => {
+    const response = await fetch(searchDialog.dataset.index);
+    if (!response.ok) throw new Error(`Search index returned ${response.status}`);
+    return (await response.json()).map((entry) => ({
+      ...entry,
+      find: { heading: simplify(entry.heading), page: simplify(entry.page), words: simplify(entry.words), text: simplify(entry.text) },
+    }));
+  };
+
+  // A match at the start of a word counts for more than one inside it
+  const rate = (text, term, start, inside) => {
+    const at = ` ${text}`.search(new RegExp(`[^a-z0-9]${escapeRegExp(term)}`));
+    return at >= 0 ? start : text.includes(term) ? inside : 0;
+  };
+
+  const search = (query) => {
+    const all = simplify(query).split(/\s+/).filter(Boolean);
+    const main = all.filter((term) => !SMALL_WORDS.has(term));
+    const terms = main.length ? main : all;
+    const rank = (needAll) =>
+      entries
+        .map((entry) => {
+          const scores = terms.map(
+            (term) =>
+              rate(entry.find.heading, term, 12, 5) +
+              rate(entry.find.page, term, entry.heading ? 3 : 14, 1) +
+              rate(entry.find.words, term, 7, 2) +
+              rate(entry.find.text, term, 3, 1),
+          );
+          const phrase = terms.join(" ");
+          const whole = terms.length > 1 && [entry.find.heading, entry.find.page, entry.find.text].some((t) => t.includes(phrase)) ? 10 : 0;
+          return { entry, hit: needAll ? scores.every(Boolean) : scores.some(Boolean), score: scores.reduce((a, b) => a + b, whole) * (terms.some((t) => entry.find.page.includes(t)) ? 1 : entry.rank) };
+        })
+        .filter(({ hit }) => hit)
+        .sort((a, b) => b.score - a.score);
+    let results = rank(true);
+    if (!results.length && terms.length > 1) results = rank(false);
+    return { terms, results: results.slice(0, LIMIT).map(({ entry }) => entry) };
+  };
+
+  // Puts matches in <mark>, building nodes so that no text is read as HTML
+  const highlight = (text, pattern) => {
+    const nodes = document.createDocumentFragment();
+    let from = 0;
+    for (const match of pattern ? text.matchAll(pattern) : []) {
+      nodes.append(text.slice(from, match.index));
+      const mark = document.createElement("mark");
+      mark.textContent = match[0];
+      nodes.append(mark);
+      from = match.index + match[0].length;
+    }
+    nodes.append(text.slice(from));
+    return nodes;
+  };
+
+  const excerpt = (text, pattern) => {
+    const at = pattern ? text.search(pattern) : -1;
+    const from = at > 50 ? text.indexOf(" ", at - 40) + 1 : 0;
+    const part = text.slice(from, from + 150);
+    return `${from ? "... " : ""}${from + 150 < text.length ? `${part.slice(0, part.lastIndexOf(" "))} ...` : part}`;
+  };
+
+  const activate = (index) => {
+    const options = [...list.children];
+    active = options.length ? (index + options.length) % options.length : -1;
+    options.forEach((option, i) => option.setAttribute("aria-selected", String(i === active)));
+    if (active >= 0) {
+      field.setAttribute("aria-activedescendant", options[active].id);
+      options[active].scrollIntoView({ block: "nearest" });
+    } else field.removeAttribute("aria-activedescendant");
+  };
+
+  const show = () => {
+    if (!entries) return;
+    const query = field.value.trim();
+    const { terms, results } = query ? search(query) : { terms: [], results: entries.filter((entry) => !entry.heading) };
+    const pattern = terms.length ? new RegExp(`(?<![a-z0-9])(?:${terms.map((term) => escapeRegExp(term).replaceAll("color", "colou?r")).join("|")})`, "gi") : null;
+    list.replaceChildren(
+      ...results.map((entry, i) => {
+        const option = document.createElement("li");
+        option.id = `search-result-${i}`;
+        option.setAttribute("role", "option");
+        const link = document.createElement("a");
+        link.href = entry.url;
+        link.tabIndex = -1;
+        const title = document.createElement("strong");
+        title.append(highlight(entry.heading || entry.page, pattern));
+        link.append(title);
+        if (entry.heading) {
+          const page = document.createElement("small");
+          page.textContent = entry.page;
+          link.append(page);
+        }
+        const text = document.createElement("span");
+        text.append(highlight(excerpt(entry.text, pattern && new RegExp(pattern.source, "i")), pattern));
+        link.append(text);
+        option.append(link);
+        option.addEventListener("pointermove", () => active !== i && activate(i));
+        return option;
+      }),
+    );
+    field.setAttribute("aria-expanded", String(results.length > 0));
+    status.textContent = results.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : `Nothing found for "${query}"`;
+    status.classList.toggle("sr", results.length > 0);
+    activate(0);
+    list.scrollTop = 0;
+  };
+
+  const openSearch = async () => {
+    if (searchDialog.open) return;
+    searchDialog.showModal();
+    field.select();
+    try {
+      entries ??= await loadEntries();
+      show();
+    } catch {
+      status.classList.remove("sr");
+      status.textContent = "Search couldn't load. Check your connection and try again.";
+    }
+  };
+
+  opener.addEventListener("click", openSearch);
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) opener.querySelector("kbd").textContent = "Ctrl K";
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target.closest?.("input:not([type=radio]), textarea, [contenteditable]");
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (searchDialog.open) searchDialog.close();
+      else openSearch();
+    } else if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && !searchDialog.open) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  field.addEventListener("input", show);
+  field.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      activate(active + (event.key === "ArrowDown" ? 1 : -1));
+    } else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      list.children[active].firstElementChild.click();
+    }
+  });
+  // A result on the page you are on only scrolls, so close the search too
+  list.addEventListener("click", (event) => {
+    if (event.target.closest("a") && !event.metaKey && !event.ctrlKey) searchDialog.close();
+  });
+  searchDialog.querySelector(".search-close").addEventListener("click", () => searchDialog.close());
+  searchDialog.addEventListener("click", (event) => {
+    if (event.target === searchDialog) searchDialog.close();
+  });
+}

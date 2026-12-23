@@ -1,0 +1,16 @@
+{{- /* The font menu, with each choice shown on the icons. All of these come with macOS. */ -}}
+{{- $fonts := slice "Default" "Georgia" "Futura" "American Typewriter" "Chalkboard SE" "Menlo" }}
+<div class="font-demo" role="img" aria-label="The same four Spaces in the default font, Georgia, Futura, American Typewriter, Chalkboard SE and Menlo.">
+  <div class="fonts">
+    {{- range $i, $f := $fonts }}
+    <div class="icon-row font-{{ add $i 1 }}"{{ if $i }} style="--font: '{{ $f | safeCSS }}'"{{ end }}>{{ range $n, $name := slice "Mail" "Code" "Music" "Chat" }}<b class="on-{{ add $n 1 }}">{{ $name }}</b>{{ end }}</div>
+    {{- end }}
+  </div>
+  <div class="panel-rows">
+    <div class="slider-row">
+      <em>Aa</em>
+      <p><strong>Font</strong>Custom font for the current Space's text</p>
+      <div class="push menu"><span class="fonts">{{ range $i, $f := $fonts }}<span class="font-{{ add $i 1 }}">{{ $f }}</span>{{ end }}</span><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 3-3 3 3M2 9l3 3 3-3"/></svg></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+{{- /* Space 3 leaves the icon when its last window closes, and returns with the next one */ -}}
+<div class="empty-demo" aria-hidden="true">
+  <div class="icon-row">{{ range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}</div>
+  <div class="thumbs">
+    {{- range seq 4 }}
+    <figure class="thumb-{{ . }}"><div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg><div class="window editor">{{ range seq 3 }}<p><i></i><i></i><i></i></p>{{ end }}</div></div><figcaption>{{ . }}</figcaption></figure>
+    {{- end }}
+  </div>
+</div>

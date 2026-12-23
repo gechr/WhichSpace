@@ -3,3 +3,6 @@
 .build/
 build/
 xcuserdata/
+/Website/.hugo_build.lock
+/Website/public/
+/Website/resources/

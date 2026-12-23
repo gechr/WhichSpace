@@ -1,0 +1,24 @@
+baseURL = "https://whichspace.app/"
+title = "WhichSpace"
+locale = "en-us"
+disableKinds = ["taxonomy", "term", "rss"]
+enableRobotsTXT = true
+
+[params]
+repository = "https://github.com/gechr/WhichSpace"
+download = "https://github.com/gechr/WhichSpace/releases/latest/download/WhichSpace.zip"
+
+# Keeps quotes and dashes as they are typed
+[markup.goldmark.extensions.typographer]
+disable = true
+
+[markup.goldmark.renderer]
+# The docs size screenshots with <img width>, which Markdown cannot express
+unsafe = true
+
+[markup.highlight]
+noClasses = false
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 2

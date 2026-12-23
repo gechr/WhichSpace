@@ -1,0 +1,22 @@
+{{- /* Two shortcuts that switch Space, then two that take the window along. The
+       window stays put on screen, as it does when it moves with you. */ -}}
+{{- $steps := slice
+  (dict "keys" (slice "⌘" "3") "text" "Go to Space 3")
+  (dict "keys" (slice "⌘" "1") "text" "Go to Space 1")
+  (dict "keys" (slice "⇧" "⌘" "→") "text" "Move window right")
+  (dict "keys" (slice "⇧" "⌘" "←") "text" "Move window left")
+}}
+<div class="mouse-demo keys" aria-hidden="true">
+  <div class="views">
+    {{- range seq 3 }}
+    <div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg></div>
+    {{- end }}
+  </div>
+  <div class="window editor">{{ range seq 5 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+  <div class="bar"><div class="row">{{ range seq 3 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}</div></div>
+  <div class="shortcuts">
+    {{- range $i, $s := $steps }}
+    <div class="shortcut shortcut-{{ add $i 1 }}">{{ range $s.keys }}<kbd>{{ . }}</kbd>{{ end }}<span>{{ $s.text }}</span></div>
+    {{- end }}
+  </div>
+</div>

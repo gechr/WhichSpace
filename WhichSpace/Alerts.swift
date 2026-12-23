@@ -10,9 +10,15 @@ private func runAlertOnMain<T: Sendable>(_ work: @MainActor () -> T) -> T {
 }
 
 extension NSAlert {
+    /// Shows the app icon in white on a dark alert and navy on a light one, as
+    /// the status menu does, whichever icon style macOS uses for the app icon
+    func useAppIcon() {
+        icon = NSImage(named: "AlertIcon")
+    }
+
     /// Configures the alert with a scaled-down app icon (32x32)
     func useSmallAppIcon() {
-        if let appIcon = NSApp.applicationIconImage {
+        if let appIcon = NSImage(named: "AlertIcon") {
             let smallIcon = NSImage(size: NSSize(width: 32, height: 32), flipped: false) { rect in
                 appIcon.draw(in: rect)
                 return true
