@@ -155,15 +155,17 @@ enum SettingsSearchIndex {
     /// redirecting elsewhere, `displays` names the Spaces pane's display
     /// picker, which appears only with several displays attached, and the
     /// section anchors name whole cards whose rows are each listed already.
-    static let unlisted: Set<SettingsAnchor> = [
+    /// The Extras anchors join them on systems without that pane.
+    static let unlisted: Set<SettingsAnchor> = Set([
         .uniqueIconsPerDisplay, .clickToSwitch, .displays, .behavior, .click, .scroll,
-    ]
+    ]).union(ExtrasPane.isAvailable ? [] : [.missionControlLabels])
 
     /// How many results the field offers at once. Past this the list stops
     /// being scannable, and a query that vague is better narrowed.
     static let resultLimit = 8
 
     static let entries: [SettingsSearchEntry] = general + menuBar + spaces + mouse + keyboard
+        + (ExtrasPane.isAvailable ? extras : [])
 
     /// Every setting, in the order the toolbar arranges the panes, for the
     /// field to offer before anything has been typed.
@@ -691,6 +693,18 @@ enum SettingsSearchIndex {
             title: Localization.labelNumberedSpaces,
             subtitle: nil,
             keywords: [.hotkey, .space]
+        ),
+    ]
+
+    // MARK: - Extras
+
+    private static let extras: [SettingsSearchEntry] = [
+        SettingsSearchEntry(
+            anchor: .missionControlLabels,
+            section: nil,
+            title: Localization.toggleShowLabelsInMissionControl,
+            subtitle: Localization.tipShowLabelsInMissionControl,
+            keywords: [.label, .space]
         ),
     ]
 

@@ -92,7 +92,7 @@ struct SettingsForm<Header: View, Content: View>: View {
             if hasHeader {
                 header
                     .padding([.top, .horizontal], Layout.settingsPanePadding)
-                    .frame(width: Layout.settingsPaneContentWidth)
+                    .frame(width: SettingsToolbarWidth.paneContentWidth)
             }
             ScrollViewReader { proxy in
                 ScrollView {
@@ -102,7 +102,7 @@ struct SettingsForm<Header: View, Content: View>: View {
                     .padding(.horizontal, Layout.settingsPanePadding)
                     .padding(.top, hasHeader ? 0 : Layout.settingsPanePadding)
                     .padding(.bottom, bottomPadding)
-                    .frame(width: Layout.settingsPaneContentWidth)
+                    .frame(width: SettingsToolbarWidth.paneContentWidth)
                 }
                 // A deep link can point at a row the cap has scrolled out of
                 // view, so bring the anchor in rather than only highlighting it
@@ -705,11 +705,7 @@ struct AccessibilityBannerSection: View {
 
     private var openSettingsButton: some View {
         Button(Localization.actionOpenSystemSettings) {
-            if model.accessibilityRevoked {
-                Accessibility.recoverFromRevocation()
-            } else {
-                model.requestAccessibility()
-            }
+            model.requestAccessibility()
         }
     }
 }

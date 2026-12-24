@@ -211,7 +211,8 @@ enum Layout {
 
     /// Settings window
     /// Width of a pane's content column, inside the padding
-    static let settingsPaneContentWidth = 540.0
+    /// The toolbar can ask for more: see `SettingsToolbarWidth`
+    static let settingsPaneMinimumContentWidth = 540.0
     /// Inset between a pane's content and the window edge
     static let settingsPanePadding = 16.0
     /// Share of the screen height a settings pane may take before it scrolls
@@ -245,8 +246,6 @@ enum Layout {
     static let settingsSpaceListWidth = 140.0
     /// Trailing inset a scrolling list leaves for an overlay scroller
     static let settingsSpaceListScrollerWidth = 16.0
-    /// Character cap on a custom Space name
-    static let settingsSpaceNameMaxLength = 10
     /// Gap between the editor column and the preview card beside it
     static let settingsSpacesEditorGutter = 10.0
     /// Ideal height of the editor's scrolling stack, measured against the
@@ -610,6 +609,7 @@ enum Localization {
     static let menuSettingsWindow = String(localized: "menu_settings_window")
     static let menuSound = String(localized: "menu_sound")
     static let menuSymbol = String(localized: "menu_symbol")
+    static let paneExtras = String(localized: "pane_extras")
     static let paneGeneral = String(localized: "pane_general")
     static let paneKeyboard = String(localized: "pane_keyboard")
     static let paneMenuBar = String(localized: "pane_menu_bar")
@@ -709,6 +709,7 @@ enum Localization {
     static let tipShowAllDisplays = String(localized: "tip_show_all_displays")
     static let tipShrinkToFit = String(localized: "tip_shrink_to_fit")
     static let tipShowAllSpaces = String(localized: "tip_show_all_spaces")
+    static let tipShowLabelsInMissionControl = String(localized: "tip_show_labels_in_mission_control")
     static let tipSound = String(localized: "tip_sound")
     static let tipSoundSpace = String(localized: "tip_sound_space")
     static let tipSpacePlaceholder = String(localized: "tip_space_placeholder")
@@ -730,6 +731,7 @@ enum Localization {
     static let toggleScrollWrapAround = String(localized: "toggle_scroll_wrap_around")
     static let toggleShowAllDisplays = String(localized: "toggle_show_all_displays")
     static let toggleShowAllSpaces = String(localized: "toggle_show_all_spaces")
+    static let toggleShowLabelsInMissionControl = String(localized: "toggle_show_labels_in_mission_control")
     static let toggleShrinkToFit = String(localized: "toggle_shrink_to_fit")
     static let toggleSkipEmptySpaces = String(localized: "toggle_skip_empty_spaces")
     static let toggleUseFForFullscreenApps = String(localized: "toggle_use_f_for_fullscreen_apps")

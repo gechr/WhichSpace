@@ -59,6 +59,13 @@ AXError _AXUIElementGetWindow(AXUIElementRef element, CGWindowID *windowID);
 typedef void (*CGSConnectionNotifyProc)(uint32_t event, void *data, size_t dataLength, void *context, int cid);
 CGError SLSRegisterConnectionNotifyProc(int cid, CGSConnectionNotifyProc proc, uint32_t event, void *context);
 
+// Private SLS Space APIs for a Space this app owns, which holds an overlay
+// outside the user's Spaces so Mission Control leaves it out of their previews
+uint64_t SLSSpaceCreate(int cid, int unknown, CFDictionaryRef options);
+CGError SLSSpaceSetAbsoluteLevel(int cid, uint64_t sid, int level);
+CGError SLSShowSpaces(int cid, CFArrayRef spaces);
+CGError SLSSpaceAddWindowsAndRemoveFromSpaces(int cid, uint64_t sid, CFArrayRef windows, int selector);
+
 // Private CGS symbolic hotkey APIs for classic Space switching. The hotkey
 // and modifier types are 32-bit in the private ABI; wider types only work
 // by accident of zero-initialization on little-endian machines.

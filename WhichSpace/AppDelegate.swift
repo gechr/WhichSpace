@@ -104,6 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private(set) var actionHandler: ActionHandler!
     private var interactionMonitor: Any?
     private var globalInteractionMonitor: Any?
+    private var missionControlLabels: MissionControlLabels?
     private var scrollMonitor: Any?
     private var globalScrollMonitor: Any?
     private var statusBarItem: NSStatusItem!
@@ -332,6 +333,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// named pane with one row scrolled into view.
     func showSettingsWindow(pane: SettingsPaneID? = nil, focus: SettingsFocus? = nil) {
         if settingsCoordinator == nil {
+            SettingsToolbarWidth.updatePaneContentWidth()
             let onClassicSwitchingDisabled: () -> Void = { [weak self] in
                 self?.showSpaceSwipeGestureGuidanceIfNeeded()
             }
@@ -345,7 +347,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             let generalPane = Settings.PaneHostingController(pane: Settings.Pane(
                 identifier: .general,
                 title: Localization.paneGeneral,
-                toolbarIcon: NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)!
+                toolbarIcon: NSImage(
+                    systemSymbolName: SettingsPaneID.general.symbolName,
+                    accessibilityDescription: nil
+                )!
             ) {
                 GeneralPane(
                     model: model,
@@ -363,7 +368,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             let spacesPane = Settings.PaneHostingController(pane: Settings.Pane(
                 identifier: .spaces,
                 title: Localization.paneSpaces,
-                toolbarIcon: NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: nil)!
+                toolbarIcon: NSImage(systemSymbolName: SettingsPaneID.spaces.symbolName, accessibilityDescription: nil)!
             ) {
                 SpacesPane(model: editorModel) { [weak self] in
                     self?.actionHandler.openCustomSoundsFolder()
@@ -373,7 +378,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             let menuBarPane = Settings.PaneHostingController(pane: Settings.Pane(
                 identifier: .menuBar,
                 title: Localization.paneMenuBar,
-                toolbarIcon: NSImage(systemSymbolName: "menubar.rectangle", accessibilityDescription: nil)!
+                toolbarIcon: NSImage(
+                    systemSymbolName: SettingsPaneID.menuBar.symbolName,
+                    accessibilityDescription: nil
+                )!
             ) {
                 MenuBarPane(model: model)
                     .environment(highlighter)
@@ -381,7 +389,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             let mousePane = Settings.PaneHostingController(pane: Settings.Pane(
                 identifier: .mouse,
                 title: Localization.paneMouse,
-                toolbarIcon: NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil)!
+                toolbarIcon: NSImage(systemSymbolName: SettingsPaneID.mouse.symbolName, accessibilityDescription: nil)!
             ) {
                 MousePane(model: model) { [weak self] intensity in
                     self?.scrollHapticAction(intensity)
@@ -391,16 +399,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             let keyboardPane = Settings.PaneHostingController(pane: Settings.Pane(
                 identifier: .keyboard,
                 title: Localization.paneKeyboard,
-                toolbarIcon: NSImage(systemSymbolName: "command", accessibilityDescription: nil)!
+                toolbarIcon: NSImage(
+                    systemSymbolName: SettingsPaneID.keyboard.symbolName,
+                    accessibilityDescription: nil
+                )!
             ) {
                 KeyboardPane(model: model, editorModel: editorModel, appState: appState) { [weak self] in
                     self?.showSettingsWindow(pane: .mouse, focus: .highlight(.behavior))
                 }
                 .environment(highlighter)
             })
+            var panes: [SettingsPane] = [generalPane, menuBarPane, spacesPane, mousePane, keyboardPane]
+            if ExtrasPane.isAvailable {
+                panes.append(Settings.PaneHostingController(pane: Settings.Pane(
+                    identifier: .extras,
+                    title: Localization.paneExtras,
+                    toolbarIcon: NSImage(
+                        systemSymbolName: SettingsPaneID.extras.symbolName,
+                        accessibilityDescription: nil
+                    )!
+                ) {
+                    ExtrasPane(model: model)
+                        .environment(highlighter)
+                }))
+            }
             settingsCoordinator = SettingsWindowCoordinator(
                 models: [model, editorModel],
-                panes: [generalPane, menuBarPane, spacesPane, mousePane, keyboardPane],
+                panes: panes,
                 highlighter: highlighter
             ) { [weak self] in
                 self?.restoreAccessoryPolicyIfIdle()
@@ -454,6 +479,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // Keep the live capability reading current so the settings banner and
         // switching surfaces notice a mid-session revoke
         Accessibility.startRevocationWatch()
+
+        // Draw Space labels in Mission Control while the setting is on
+        missionControlLabels = MissionControlLabels(appState: appState)
+        missionControlLabels?.start()
 
         // Start Sparkle so scheduled update checks run
         updaterController = SPUStandardUpdaterController(

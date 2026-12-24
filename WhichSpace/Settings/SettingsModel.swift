@@ -231,9 +231,29 @@ final class SettingsModel {
     /// Prompts for accessibility permission; the tick bump on grant clears
     /// the permission banner and re-enables gated toggles live.
     func requestAccessibility() {
+        if accessibilityRevoked {
+            Accessibility.recoverFromRevocation()
+            return
+        }
         Accessibility.requestPermission { [weak self] in
             self?.tick += 1
         }
+    }
+
+    /// Reading Mission Control's layout needs Accessibility, so turning the
+    /// labels on asks for it. The choice is kept either way, and the labels
+    /// appear once access is granted.
+    var missionControlLabelsBinding: Binding<Bool> {
+        let stored = binding(\.showLabelsInMissionControl)
+        return Binding(
+            get: { stored.wrappedValue },
+            set: { [self] enabled in
+                stored.wrappedValue = enabled
+                if enabled, !accessibilityGranted {
+                    requestAccessibility()
+                }
+            }
+        )
     }
 
     /// Launch at Login is not a store key: it reads SMAppService state live

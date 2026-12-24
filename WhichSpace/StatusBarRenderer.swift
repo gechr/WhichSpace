@@ -371,10 +371,16 @@ final class StatusBarRenderer {
     /// `sizeScale` is a percentage of the status bar rendering; the returned
     /// image is handler-backed, so enlarged copies re-render their content at
     /// the destination scale instead of interpolating a small bitmap.
+    ///
+    /// `labelLimit` cuts the label to that many characters and an ellipsis,
+    /// for a caller with less room than the status bar.
     func settingsIcon(
         forSpace space: Int,
         display displayID: String?,
         sizeScale: Double = 100,
+        // swiftlint:disable:next discouraged_optional_boolean
+        darkMode: Bool? = nil,
+        labelLimit: Int? = nil,
         overrides: IconPreviewOverrides? = nil
     ) -> NSImage {
         let isTemplate = space == SpacePreferences.defaultStyleSpace
@@ -421,10 +427,10 @@ final class StatusBarRenderer {
             forSpace: space,
             spaceID: entry?.id ?? 0,
             displayNumber: displayNumber,
-            label: label,
+            label: labelLimit.map { Self.shortened(label, to: $0) } ?? label,
             labels: labels,
             displayID: isTemplate ? nil : displayID,
-            darkMode: appState.darkModeEnabled,
+            darkMode: darkMode ?? appState.darkModeEnabled,
             overrides: overrides
         )
         let base = render(spec)
@@ -1366,6 +1372,13 @@ final class StatusBarRenderer {
             labels[space] = template
         }
         return labels.filter { !$0.value.isEmpty }
+    }
+
+    private static func shortened(_ label: String, to limit: Int) -> String {
+        guard label.count > limit else {
+            return label
+        }
+        return label.prefix(limit).trimmingCharacters(in: .whitespaces) + "…"
     }
 
     /// Resolves the `#` badge token to the current space number.

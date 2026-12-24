@@ -279,7 +279,7 @@ final class SpaceCloser {
 /// draws Mission Control on macOS 27 and the Dock does before it. Both use
 /// the same element identifiers.
 @MainActor
-private enum MissionControlSpacesBar {
+enum MissionControlSpacesBar {
     private static let owners = ["com.apple.WindowManager", "com.apple.dock"]
     /// Deep enough for the Dock, which nests the display groups one level
     /// further down than WindowManager
@@ -312,6 +312,36 @@ private enum MissionControlSpacesBar {
         return lists.first.map(children)
     }
 
+    /// Every display's Spaces bar with its cells, empty while
+    /// Mission Control is closed.
+    static func bars() -> [MissionControlLabels.Bar] {
+        displayGroups().map { group in
+            var lists: [AXUIElement] = []
+            collect(group, identifier: "mc.spaces.list", depth: 0, into: &lists)
+            return MissionControlLabels.Bar(
+                displayID: number(group, "AXDisplayID"),
+                cells: lists.first.map(children)?.compactMap(cell) ?? []
+            )
+        }
+    }
+
+    private static func cell(_ element: AXUIElement) -> MissionControlLabels.Cell? {
+        frame(element).map { MissionControlLabels.Cell(title: string(element, kAXTitleAttribute) ?? "", frame: $0) }
+    }
+
+    private static func frame(_ element: AXUIElement) -> CGRect? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, "AXFrame" as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXValueGetTypeID()
+        else {
+            return nil
+        }
+        var frame = CGRect.zero
+        // The type ID check above makes the cast safe
+        // swiftlint:disable:next force_cast
+        return AXValueGetValue(value as! AXValue, .cgRect, &frame) ? frame : nil
+    }
+
     /// The per-display groups of whichever process draws Mission Control.
     private static func displayGroups() -> [AXUIElement] {
         for bundleID in owners where WSCanControlApplication(bundleID as CFString) {
@@ -340,7 +370,7 @@ private enum MissionControlSpacesBar {
     }
 
     /// "Main" stands for every display when displays share their Spaces.
-    private static func cgDisplayID(for displayID: String) -> CGDirectDisplayID? {
+    static func cgDisplayID(for displayID: String) -> CGDirectDisplayID? {
         guard displayID != "Main", let uuid = CFUUIDCreateFromString(nil, displayID as CFString) else {
             return CGMainDisplayID()
         }
@@ -366,11 +396,18 @@ private enum MissionControlSpacesBar {
     }
 
     private static func children(_ element: AXUIElement) -> [AXUIElement] {
+        // A stalled Mission Control process must not freeze the menu bar
+        // for the default Accessibility messaging timeout.
+        AXUIElementSetMessagingTimeout(element, 0.075)
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) == .success else {
             return []
         }
-        return value as? [AXUIElement] ?? []
+        let elements = value as? [AXUIElement] ?? []
+        for child in elements {
+            AXUIElementSetMessagingTimeout(child, 0.075)
+        }
+        return elements
     }
 
     private static func string(_ element: AXUIElement, _ attribute: String) -> String? {

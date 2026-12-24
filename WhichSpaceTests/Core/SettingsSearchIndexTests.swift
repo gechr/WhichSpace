@@ -3,6 +3,19 @@ import Testing
 
 @MainActor
 struct SettingsSearchIndexTests {
+    // MARK: - Toolbar
+
+    @Test("longer tab names ask for a wider window")
+    @MainActor
+    func toolbarWidthFollowsTabNames() throws {
+        func width(_ titles: [String]) throws -> Double {
+            try #require(SettingsToolbarWidth.minimum(for: titles.map { ($0, "gearshape") }))
+        }
+        let short = try width(["General", "Menu Bar", "Spaces"])
+        #expect(try width(["General", "Menu Bar", "Spaces with a much longer name"]) > short)
+        #expect(try width(["General", "Menu Bar", "Spaces", "Mouse"]) > short)
+    }
+
     // MARK: - Coverage
 
     /// The index is written by hand, so this is what stops a new setting from

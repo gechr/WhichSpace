@@ -20,7 +20,7 @@ private extension NSToolbarItem.Identifier {
 final class SettingsSearchController: NSObject {
     /// How wide the field sits in the titlebar, and where it puts its
     /// results
-    private static let searchFieldWidth = 160.0
+    static let searchFieldWidth = 160.0
     private static let popoverWidth = 320.0
     private static let popoverMaxHeight = 320.0
 
@@ -29,7 +29,6 @@ final class SettingsSearchController: NSObject {
     /// The package's own delegate, kept so its items still resolve. Weak
     /// because the tab controller belongs to the window.
     private weak var base: NSToolbarDelegate?
-    private weak var searchItem: NSSearchToolbarItem?
     private weak var searchField: NSSearchField?
     private var shortcutMonitor: Any?
     private var popover: NSPopover?
@@ -91,7 +90,6 @@ final class SettingsSearchController: NSObject {
     /// that already had focus begins no new editing session, so the delegate
     /// callback never fires and a second Command-F would show nothing.
     private func focusField() {
-        searchItem?.beginSearchInteraction()
         guard let field = searchField else {
             return
         }
@@ -249,11 +247,7 @@ extension SettingsSearchController: NSToolbarDelegate {
                 toolbar, itemForItemIdentifier: itemIdentifier, willBeInsertedIntoToolbar: flag
             )
         }
-        let item = NSSearchToolbarItem(itemIdentifier: .settingsSearch)
-        // Every item is captioned beneath its icon, which under a search
-        // field only repeats its own placeholder. The overflow menu takes
-        // its title from the same label, so it is named separately.
-        item.label = ""
+        let item = Self.makeSearchItem()
         item.paletteLabel = Localization.search
         // No main menu means no key equivalent to carry the shortcut, so the
         // tooltip is where it gets named. Key symbols are not localized.
@@ -267,16 +261,72 @@ extension SettingsSearchController: NSToolbarDelegate {
         field.setAccessibilityLabel(Localization.search)
         field.sendsSearchStringImmediately = true
         field.sendsWholeSearchString = false
-        // The item takes whatever width the flexible space frees up, and
-        // preferredWidthForSearchField only sizes the field when a collapsed
-        // item expands on focus. Capping the field's own width is what the
-        // item honors; a maximum rather than an equality leaves it free to
-        // compress in a narrow toolbar.
-        field.widthAnchor.constraint(lessThanOrEqualToConstant: Self.searchFieldWidth).isActive = true
-        item.preferredWidthForSearchField = Self.searchFieldWidth
-        searchItem = item
         searchField = field
         return item
+    }
+
+    /// A search item laid out the way the toolbar shows it, without behaviour,
+    /// so its size can be measured as well as used.
+    static func makeSearchItem() -> SettingsSearchItem {
+        let item = SettingsSearchItem(itemIdentifier: .settingsSearch, width: searchFieldWidth)
+        // Every item is captioned beneath its icon, which under a search
+        // field only repeats its own placeholder. The overflow menu takes
+        // its title from the same label, so it is named separately.
+        item.label = ""
+        return item
+    }
+}
+
+// MARK: - SettingsSearchItem
+
+/// A search field centered against the tabs.
+///
+/// `NSSearchToolbarItem` lines its field up with the tabs' icons and draws the
+/// field's background in a view of its own, so moving the field would leave
+/// that behind.
+@MainActor
+final class SettingsSearchItem: NSToolbarItem {
+    let searchField = NSSearchField()
+
+    init(itemIdentifier: NSToolbarItem.Identifier, width: Double) {
+        super.init(itemIdentifier: itemIdentifier)
+        let container = LoweredView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        searchField.translatesAutoresizingMaskIntoConstraints = false
+        searchField.controlSize = .large
+        var content: NSView = searchField
+        var trailingGap = 0.0
+        if #available(macOS 26, *) {
+            // In a toolbar the field leaves its background to its item
+            let glass = NSGlassEffectView()
+            glass.contentView = searchField
+            glass.cornerRadius = searchField.intrinsicContentSize.height / 2
+            glass.translatesAutoresizingMaskIntoConstraints = false
+            content = glass
+            trailingGap = 4
+        }
+        container.addSubview(content)
+        NSLayoutConstraint.activate([
+            container.widthAnchor.constraint(equalToConstant: width + trailingGap),
+            container.heightAnchor.constraint(equalTo: searchField.heightAnchor),
+            content.widthAnchor.constraint(equalToConstant: width),
+            content.heightAnchor.constraint(equalTo: searchField.heightAnchor),
+            content.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            // Anchors follow the alignment rectangle, which is not lowered
+            content.centerYAnchor.constraint(equalTo: container.centerYAnchor, constant: LoweredView.offset),
+        ])
+        isBordered = false
+        view = container
+    }
+
+    /// Sits below where the toolbar aligns it, over the room kept for a caption.
+    private final class LoweredView: NSView {
+        /// Half the height of a tab's caption and the gap above it
+        static let offset = 9.5
+
+        override var alignmentRectInsets: NSEdgeInsets {
+            NSEdgeInsets(top: -Self.offset, left: 0, bottom: Self.offset, right: 0)
+        }
     }
 }
 

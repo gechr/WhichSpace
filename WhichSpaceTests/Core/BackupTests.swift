@@ -1015,6 +1015,20 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         XCTAssertFalse(store.confirmCloseSpace)
     }
 
+    func testMissionControlLabelsRoundTrip() throws {
+        store.showLabelsInMissionControl = false
+        // Still off when the preferences are read afresh, as at the next launch
+        XCTAssertFalse(DefaultsStore(suite: store.suite).showLabelsInMissionControl)
+
+        let json = try BackupManager.encode(store: store)
+        store.resetAll()
+        XCTAssertTrue(store.showLabelsInMissionControl)
+
+        let backup = try BackupManager.decode(jsonString: json)
+        BackupManager.apply(backup, to: store)
+        XCTAssertFalse(store.showLabelsInMissionControl)
+    }
+
     func testSpacePickerStyleUnknownValueFallsBack() throws {
         store.spacePickerStyle = .both
         let json = try BackupManager.encode(store: store)

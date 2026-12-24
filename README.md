@@ -25,6 +25,7 @@ Have you ever forgotten _which space_ is currently active on macOS and wanted a 
 - [**Symbols**](https://whichspace.app/appearance/#symbols) - Use native macOS symbols instead of numbers
 - [**Emojis**](https://whichspace.app/appearance/#symbols) - Use emojis to get even more creative
 - [**Badges**](https://whichspace.app/appearance/#badges) - Add a small character of your choice next to the Space number
+- [**Mission Control Labels**](https://whichspace.app/appearance/#mission-control) - Show your labels, colors and emojis in Mission Control (macOS 27+)
 - [**Size**](https://whichspace.app/appearance/#size) - Scale icons to your preference
 - [**Fonts**](https://whichspace.app/appearance/#fonts) - Choose a custom font per Space
 - [**Keybinds**](https://whichspace.app/keybinds/) - Global keyboard shortcuts to switch to any Space

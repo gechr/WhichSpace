@@ -57,7 +57,7 @@ struct KeyboardPane: View {
             behaviorNote
                 .padding(.horizontal, Layout.settingsPanePadding)
                 .padding(.vertical, Layout.settingsRowVerticalPadding)
-                .frame(width: Layout.settingsPaneContentWidth, alignment: .leading)
+                .frame(width: SettingsToolbarWidth.paneContentWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .cappedSettingsPaneHeight()

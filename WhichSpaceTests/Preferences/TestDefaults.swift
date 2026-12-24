@@ -317,6 +317,7 @@ struct DefaultsIsolationGuardTests {
             "separatorStyle",
             "showAllDisplays",
             "showAllSpaces",
+            "showLabelsInMissionControl",
             "shrinkIconToFit",
             "sizeScale",
             "soundName",

@@ -54,6 +54,17 @@ Call a Space "Work" or "Mail" instead of 1 or 2 - type its name under <app-ui to
 >
 > With it on, macOS moves the Space you switch to towards the front on every switch.
 
+## Labels in Mission Control {#mission-control macos="27+"}
+
+Mission Control shows your labels in place of the Desktop titles. To see the macOS titles again, turn off <app-ui to="extras/mission-control-labels">Show labels in Mission Control</app-ui>.
+
+Each label looks the way it does in the menu bar, with the same colors, symbols, emojis, badges and fonts. A Space without a label, symbol or emoji shows its number, as it does in the menu bar.
+
+This requires [system-wide access](permissions.md).
+
+> [!NOTE]
+> See-through colors are shown solid in Mission Control, so the title underneath stays hidden.
+
 ## Size
 
 If the icons take up too much room, or are hard to read, change their size and padding under <app-ui to="menubar/icon-size">Menu Bar → Appearance</app-ui>

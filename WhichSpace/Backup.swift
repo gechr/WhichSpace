@@ -121,6 +121,7 @@ struct BackupSettings: Codable {
     var separatorStyle: String?
     var showAllDisplays: Bool
     var showAllSpaces: Bool
+    var showLabelsInMissionControl: Bool
     var shrinkIconToFit: Bool
     var sizeScale: Double
     var soundName: String
@@ -152,6 +153,7 @@ struct BackupSettings: Codable {
         case screenOrderNumbering
         case scrollHapticFeedback, scrollHapticIntensity, scrollSensitivity, scrollWrapAround
         case separatorColor, separatorStyle, showAllDisplays, showAllSpaces, shrinkIconToFit
+        case showLabelsInMissionControl
         case sizeScale, soundName, spacePickerMaxAppIcons, spacePickerStyle, uniqueIconsPerDisplay
         case verticalScrollEnabled
     }
@@ -215,6 +217,9 @@ struct BackupSettings: Codable {
         separatorStyle = try container.decodeIfPresent(String.self, forKey: .separatorStyle)
         showAllDisplays = try container.decodeIfPresent(Bool.self, forKey: .showAllDisplays) ?? false
         showAllSpaces = try container.decodeIfPresent(Bool.self, forKey: .showAllSpaces) ?? false
+        showLabelsInMissionControl = try container.decodeIfPresent(
+            Bool.self, forKey: .showLabelsInMissionControl
+        ) ?? true
         shrinkIconToFit = try container.decodeIfPresent(Bool.self, forKey: .shrinkIconToFit) ?? false
         sizeScale = try container.decodeIfPresent(Double.self, forKey: .sizeScale) ?? Layout.defaultSizeScale
         soundName = try container.decodeIfPresent(String.self, forKey: .soundName) ?? ""
@@ -267,6 +272,7 @@ struct BackupSettings: Codable {
         separatorStyle: String?,
         showAllDisplays: Bool,
         showAllSpaces: Bool,
+        showLabelsInMissionControl: Bool,
         shrinkIconToFit: Bool,
         sizeScale: Double,
         soundName: String,
@@ -313,6 +319,7 @@ struct BackupSettings: Codable {
         self.separatorStyle = separatorStyle
         self.showAllDisplays = showAllDisplays
         self.showAllSpaces = showAllSpaces
+        self.showLabelsInMissionControl = showLabelsInMissionControl
         self.shrinkIconToFit = shrinkIconToFit
         self.sizeScale = sizeScale
         self.soundName = soundName
@@ -765,6 +772,7 @@ enum BackupManager {
             separatorStyle: store.separatorStyle.rawValue,
             showAllDisplays: store.showAllDisplays,
             showAllSpaces: store.showAllSpaces,
+            showLabelsInMissionControl: store.showLabelsInMissionControl,
             shrinkIconToFit: store.shrinkIconToFit,
             sizeScale: store.sizeScale,
             soundName: store.soundName,
@@ -944,6 +952,7 @@ enum BackupManager {
         SettingsConstraints.setShowAllSpaces(backup.settings.showAllSpaces, store: store)
         store.shrinkIconToFit = backup.settings.shrinkIconToFit
         store.sizeScale = backup.settings.sizeScale.clamped(to: Layout.sizeScaleRange)
+        store.showLabelsInMissionControl = backup.settings.showLabelsInMissionControl
         store.soundName = backup.settings.soundName
         store.spacePickerMaxAppIcons = backup.settings.spacePickerMaxAppIcons
         store.spacePickerStyle = backup.settings.spacePickerStyle

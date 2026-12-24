@@ -24,6 +24,10 @@ extension Settings.PaneIdentifier {
     static var keyboard: Self {
         Self("keyboard")
     }
+
+    static var extras: Self {
+        Self("extras")
+    }
 }
 
 extension SettingsPaneID {
@@ -40,6 +44,8 @@ extension SettingsPaneID {
             .mouse
         case .keyboard:
             .keyboard
+        case .extras:
+            .extras
         }
     }
 

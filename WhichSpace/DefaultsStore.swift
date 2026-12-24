@@ -145,6 +145,7 @@ enum KeySpecs {
     static let separatorStyle = TypedKeySpec(name: "separatorStyle", defaultValue: SeparatorStyle.line)
     static let showAllDisplays = TypedKeySpec(name: "showAllDisplays", defaultValue: false)
     static let showAllSpaces = TypedKeySpec(name: "showAllSpaces", defaultValue: false)
+    static let showLabelsInMissionControl = TypedKeySpec(name: "showLabelsInMissionControl", defaultValue: true)
     static let shrinkIconToFit = TypedKeySpec(name: "shrinkIconToFit", defaultValue: false)
     static let sizeScale = TypedKeySpec(name: "sizeScale", defaultValue: Layout.defaultSizeScale)
     static let soundName = TypedKeySpec(name: "soundName", defaultValue: "")
@@ -223,6 +224,7 @@ enum KeySpecs {
         separatorStyle,
         showAllDisplays,
         showAllSpaces,
+        showLabelsInMissionControl,
         shrinkIconToFit,
         sizeScale,
         soundName,
@@ -269,6 +271,7 @@ enum KeySpecs {
         scrollHapticIntensity.name,
         scrollSensitivity.name,
         scrollWrapAround.name,
+        showLabelsInMissionControl.name,
         soundName.name,
         spaceOrders.name,
         spacePickerMaxAppIcons.name,
@@ -720,6 +723,11 @@ final class DefaultsStore {
     var showAllSpaces: Bool {
         get { self[KeySpecs.showAllSpaces] }
         set { self[KeySpecs.showAllSpaces] = newValue }
+    }
+
+    var showLabelsInMissionControl: Bool {
+        get { self[KeySpecs.showLabelsInMissionControl] }
+        set { self[KeySpecs.showLabelsInMissionControl] = newValue }
     }
 
     var shrinkIconToFit: Bool {

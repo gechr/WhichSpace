@@ -12,6 +12,7 @@ enum SettingsPaneID: String, CaseIterable {
     case mouse
     case keyboard
     case menuBar = "menubar"
+    case extras
 
     /// Resolves a URL pane name, accepting retired names from links already
     /// published: "switching" predates the Mouse rename.
@@ -20,6 +21,29 @@ enum SettingsPaneID: String, CaseIterable {
             return .mouse
         }
         return Self(rawValue: raw)
+    }
+
+    /// Whether the toolbar offers the pane on this system.
+    var isAvailable: Bool {
+        self != .extras || ExtrasPane.isAvailable
+    }
+
+    /// The SF Symbol above the pane's name in the toolbar.
+    var symbolName: String {
+        switch self {
+        case .general:
+            "gearshape"
+        case .menuBar:
+            "menubar.rectangle"
+        case .spaces:
+            "square.grid.2x2"
+        case .mouse:
+            "computermouse"
+        case .keyboard:
+            "command"
+        case .extras:
+            "sparkles"
+        }
     }
 
     /// The pane's toolbar title, for naming where a searched setting lives.
@@ -35,6 +59,8 @@ enum SettingsPaneID: String, CaseIterable {
             Localization.paneKeyboard
         case .menuBar:
             Localization.paneMenuBar
+        case .extras:
+            Localization.paneExtras
         }
     }
 }
@@ -132,6 +158,8 @@ enum SettingsAnchor: String, CaseIterable {
     case hotkeyMoveSkipEmptySpaces = "move-skip-empty-spaces"
     case numberedSpaces = "numbered-spaces"
 
+    case missionControlLabels = "mission-control-labels"
+
     /// The anchor owning the row or section a link lands on. Emoji shares the
     /// Glyph section with symbol, so both point at the same place; keeping the
     /// section's own anchor fixed stops its identity churning as the catalog
@@ -152,7 +180,8 @@ enum SettingsAnchor: String, CaseIterable {
     /// The pane the row lives on, letting a link name the setting alone.
     var pane: SettingsPaneID {
         switch self {
-        case .launchAtLogin, .autoCheckUpdates, .autoInstallUpdates, .nightlyUpdates, .checkForUpdates,
+        case .launchAtLogin, .autoCheckUpdates, .autoInstallUpdates, .nightlyUpdates,
+             .checkForUpdates,
              .backup, .diagnostics, .resetSettings:
             .general
         case .iconSize, .iconPadding, .shrinkToFit, .localSpaceNumbers, .displayOrder,
@@ -174,6 +203,8 @@ enum SettingsAnchor: String, CaseIterable {
              .hotkeySendLeft, .hotkeySendRight, .hotkeySendSkipEmptySpaces,
              .hotkeyMoveLeft, .hotkeyMoveRight, .hotkeyMoveSkipEmptySpaces, .numberedSpaces:
             .keyboard
+        case .missionControlLabels:
+            .extras
         }
     }
 }
