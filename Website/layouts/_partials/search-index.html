@@ -3,6 +3,8 @@
 {{- range where site.RegularPages.ByWeight "Params.guides" "ne" true -}}
   {{- $page := . -}}
   {{- $html := .Content -}}
+  {{- /* The Yes and No cells make little sense without the column headings. */ -}}
+  {{- $html = $html | replaceRE `(?s)<div class="compatibility" [^>]*aria-label="([^"]+)"[^>]*>.*?</div>` "$1. " -}}
   {{- /* Leaves out what is not worth finding: demos, table headers, the titles on notes, and version pills */ -}}
   {{- range slice `(?s)<div class="mouse-demo .*?<div class="button-hint">.*?</div>\s*</div>` `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` `<span class="macos-version">.*?</span>` -}}
     {{- $html = $html | replaceRE . "" -}}

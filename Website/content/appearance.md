@@ -60,7 +60,7 @@ Mission Control shows your labels in place of the Desktop titles. To see the mac
 
 Each label looks the way it does in the menu bar, with the same colors, symbols, emojis, badges and fonts. A Space without a label, symbol or emoji shows its number, as it does in the menu bar.
 
-This requires [system-wide access](permissions.md).
+Check [which permission your macOS version needs](compatibility.md#permissions).
 
 > [!NOTE]
 > See-through colors are shown solid in Mission Control, so the title underneath stays hidden.

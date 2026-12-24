@@ -37,6 +37,8 @@ open "whichspace://switch/3"
 
 ## Moving windows {macos="14, 26.4+"}
 
+Check [which macOS versions support moving windows](compatibility.md#move-windows).
+
 <div class="actions purple wide" data-command="open">
 
 | Link         | What it does                                                      |

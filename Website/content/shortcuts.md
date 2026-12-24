@@ -24,6 +24,8 @@ WhichSpace provides native actions in the [Shortcuts](https://support.apple.com/
 
 ## Move windows {macos="14, 26.4+"}
 
+Check [which macOS versions support moving windows](compatibility.md#move-windows).
+
 <div class="actions purple">
 
 | Action                   | What it does                                                              |

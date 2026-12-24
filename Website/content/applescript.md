@@ -56,7 +56,7 @@ With <app-ui to="mouse/scroll-wrap-around">Wrap Around</app-ui> enabled, left an
 </div>
 
 > [!WARNING]
-> Requires macOS Sonoma 14, or Tahoe 26.4 and later. Unsupported on Sequoia 15.
+> Window moves are unavailable on Sequoia 15 and Tahoe 26.0-26.3. See [macOS compatibility](compatibility.md#move-windows).
 
 ## Spaces
 

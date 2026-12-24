@@ -619,6 +619,25 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .prose th { padding: 0 0 8px; color: var(--quiet); font-size: 14px; font-weight: 500; text-align: left; }
 .prose td { padding: 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.compatibility { overflow-x: auto; }
+.compatibility :is(th, td) { padding-inline: 8px; text-align: center; vertical-align: middle; }
+.compatibility th { line-height: 1.35; text-wrap: balance; }
+.compatibility td { color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.compatibility :is(th, td):first-child { position: sticky; left: 0; padding-left: 0; text-align: left; background: var(--paper); color: var(--ink); font-weight: 600; }
+.compatibility td:first-child span { color: var(--quiet); font-weight: 400; }
+.compatibility strong { --tint: var(--green); }
+.compatibility em { --tint: light-dark(#b3262e, #ff9090); }
+.compatibility .accessibility { --tint: light-dark(#006a7b, #56e1f5); }
+.compatibility .system-wide { --tint: var(--purple); }
+.compatibility :is(strong, em, .accessibility, .system-wide) { display: inline-block; min-width: 3em; padding: 1px 9px; border-radius: 99px; color: var(--tint); background: color-mix(in srgb, var(--tint) 11%, transparent); font-size: 14px; font-weight: 600; font-style: normal; }
+@media (max-width: 980px) {
+  .compatibility td:first-child span { display: block; font-size: 13px; }
+}
+@media (max-width: 500px) {
+  .compatibility :is(th, td) { padding-inline: 3px; font-size: 13px; }
+  .compatibility td:first-child span { font-size: 12px; }
+  .compatibility :is(strong, em, .accessibility, .system-wide) { padding-inline: 6px; font-size: 12px; }
+}
 .actions th:first-child { width: 46%; }
 /* With a third column, e.g. for defaults */
 .actions table:has(th:nth-child(3)) th:first-child { width: 34%; }

@@ -44,7 +44,7 @@ Turn on <app-ui to="menubar/show-all-spaces">Show every Space</app-ui>, then dra
 
 Each Display has its own group. Dragging past either end stops at the first or last Space in that group. You can't move a Space to another Display or reorder a group that includes a full-screen app or Split View.
 
-On macOS 27.0 through 27.2, allow WhichSpace to use <mac-ui>Accessibility</mac-ui> in System Settings. On macOS 27.3 and later, reordering requires [system-wide access](permissions.md).
+On macOS 27.0-27.2, turn on WhichSpace under [Device Control and Data Access](compatibility.md#permissions). On macOS 27.3 and later, reordering requires [system-wide access](permissions.md).
 
 ## Close a Space
 

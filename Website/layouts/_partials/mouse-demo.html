@@ -23,6 +23,6 @@
     <svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="28" height="14" rx="4"/><rect x="5" y="6" width="17" height="8" rx="1.5" fill="#fff" stroke="none"/><path d="M33.5 8v4" stroke-linecap="round"/></svg>
   </div>
   {{- if ne . "single" }}
-  <div class="button-hint"><span class="mouse{{ if eq . "reorder" }} left{{ end }}"><i></i></span>{{ index (dict "scroll" "Scroll" "close" "Middle-click" "reorder" "Drag to reorder") . }}</div>
+  <div class="button-hint"><span class="mouse{{ if eq . "reorder" }} left{{ end }}"><i></i></span>{{ index (dict "scroll" "Scroll" "close" "Middle-click" "reorder" "Drag") . }}</div>
   {{- end }}
 </div>

@@ -13,6 +13,8 @@ separators: true
 >
 > If you also want to switch Spaces through WhichSpace, macOS asks you to grant <mac-ui>System & App Protection Override</mac-ui>
 
+Using an earlier version of macOS? Check [feature compatibility and permissions](compatibility.md).
+
 ## Why does WhichSpace need system-wide access?
 
 Ideally, WhichSpace would ask for permission _just_ to switch Spaces, but macOS doesn't offer that option.
