@@ -14,7 +14,7 @@ With <app-ui to="menubar/show-all-spaces">Show every Space</app-ui> on, each Spa
 {{< modes-demo >}}
 
 > [!TIP]
-> Inactive Spaces are dimmed by default - change this with <app-ui to="menubar/dim-inactive-spaces">Inactive Space opacity</app-ui>
+> Set how dim inactive Spaces are with the <app-ui to="menubar/dim-inactive-spaces">Inactive Space opacity</app-ui> slider
 
 ## Hide empty Spaces
 

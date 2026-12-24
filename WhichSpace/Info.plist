@@ -43,6 +43,14 @@
 	<string>https://raw.githubusercontent.com/gechr/WhichSpace/updates/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>nyujP2tTQFT6DhKG2rE90nik2zMpOYlOw1LKsYR3jGg=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 	<key>SUEnableAutomaticChecks</key>
