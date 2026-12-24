@@ -22,7 +22,7 @@ WhichSpace provides native actions in the [Shortcuts](https://support.apple.com/
 
 </div>
 
-## Move windows
+## Move windows {macos="14, 26.4+"}
 
 <div class="actions purple">
 

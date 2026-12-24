@@ -102,11 +102,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private let appState: AppState
     private let missionControlNotificationSender: (CFString) -> Void
     private(set) var actionHandler: ActionHandler!
-    private var middleClickMonitor: Any?
-    private var globalMiddleClickMonitor: Any?
+    private var interactionMonitor: Any?
+    private var globalInteractionMonitor: Any?
     private var scrollMonitor: Any?
     private var globalScrollMonitor: Any?
     private var statusBarItem: NSStatusItem!
+    private var spaceReorder: SpaceReorder?
+    private var spaceReorderPermissionTask: Task<Void, Never>?
+    private var toolTipRestore: Task<Void, Never>?
     private var menuBarAppearanceObservation: NSKeyValueObservation?
     private weak var menuBarAppearanceWindow: NSWindow?
 
@@ -409,6 +412,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     // MARK: - NSApplicationDelegate
 
     func applicationWillTerminate(_: Notification) {
+        toolTipRestore?.cancel()
+        spaceReorder?.stop()
         DockWindowDrag.shared?.end()
         SpaceSwitcher.restoreForwardedHotKeys()
     }
@@ -469,6 +474,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         startObservingAppState()
         startObservingSpaceChanges()
         startObservingPreferences()
+        startObservingSpaceReorderPermission()
 
         // Warm the symbol/emoji catalogs off-main so the first settings-window
         // open doesn't pay for instantiating ~600 NSImages on the main thread
@@ -647,8 +653,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         }
     }
 
+    /// Dragging needs an event tap, which only works while permission is
+    /// granted. Follows a grant or revoke without waiting for a relaunch.
+    private func startObservingSpaceReorderPermission() {
+        spaceReorderPermissionTask = Task { [weak self] in
+            while !Task.isCancelled {
+                await withCheckedContinuation { continuation in
+                    _ = withObservationTracking {
+                        Accessibility.liveStatus.capabilityTrusted
+                    } onChange: {
+                        continuation.resume()
+                    }
+                }
+                guard let self, !Task.isCancelled else {
+                    return
+                }
+                updateStatusBarIcon()
+            }
+        }
+    }
+
     /// Cancels the observation task. Call this in test teardown to prevent leaks.
     func stopObservingAppState() {
+        spaceReorderPermissionTask?.cancel()
+        spaceReorderPermissionTask = nil
+        spaceReorder?.stop()
+        spaceReorder = nil
         observationTask?.cancel()
         observationTask = nil
         stopObservingIconVisibility()
@@ -902,22 +932,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             labelField: statusMenuLabelField,
             closeSpaceItem: statusMenuCloseSpaceItem
         )
+        toolTipRestore?.cancel()
         statusBarItem?.button?.toolTip = AppInfo.appName
         statusBarItem?.button?.target = self
         statusBarItem?.button?.action = #selector(statusBarButtonClicked(_:))
         statusBarItem?.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        spaceReorder?.stop()
+        spaceReorder = nil
         // Remove any previous monitors: this is re-invoked by tests
-        if let middleClickMonitor {
-            NSEvent.removeMonitor(middleClickMonitor)
+        if let interactionMonitor {
+            NSEvent.removeMonitor(interactionMonitor)
         }
-        middleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .otherMouseUp) { [weak self] event in
-            // A consumed click must stay consumed, so a released delegate
-            // passes the event on rather than a nil result doing so
-            guard let self else {
-                return event
+        let interactions: NSEvent.EventTypeMask = [
+            .leftMouseDown, .rightMouseDown, .otherMouseDown, .otherMouseUp, .flagsChanged,
+        ]
+        interactionMonitor = NSEvent
+            .addLocalMonitorForEvents(matching: interactions.union(.keyDown)) { [weak self] event in
+                guard let self else {
+                    return event
+                }
+                return handleStatusInteraction(event)
             }
-            return handleMiddleClickEvent(event, in: statusBarItem?.button)
-        }
         if let scrollMonitor {
             NSEvent.removeMonitor(scrollMonitor)
         }
@@ -928,19 +963,77 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             NSEvent.removeMonitor(globalScrollMonitor)
             self.globalScrollMonitor = nil
         }
-        if let globalMiddleClickMonitor {
-            NSEvent.removeMonitor(globalMiddleClickMonitor)
-            self.globalMiddleClickMonitor = nil
+        if let globalInteractionMonitor {
+            NSEvent.removeMonitor(globalInteractionMonitor)
+            self.globalInteractionMonitor = nil
         }
         if statusItemEventsArriveOutOfProcess {
             globalScrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
                 _ = self?.handleScrollEvent(event, in: self?.statusBarItem?.button)
             }
-            globalMiddleClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .otherMouseUp) { [weak self] event in
-                _ = self?.handleMiddleClickEvent(event, in: self?.statusBarItem?.button)
+            globalInteractionMonitor = NSEvent.addGlobalMonitorForEvents(matching: interactions) { [weak self] event in
+                _ = self?.handleStatusInteraction(event)
             }
         }
         updateStatusBarIcon()
+    }
+
+    /// Without permission, creating the event tap can raise the system prompt,
+    /// so this waits for the live reading rather than trying.
+    private func updateSpaceReorder() {
+        guard #available(macOS 27, *), appState.clicksSelectIndividualSpaces,
+              Accessibility.liveStatus.capabilityTrusted, let button = statusBarItem?.button,
+              appState.statusBarLayout().slots.count > 1
+        else {
+            spaceReorder?.stop()
+            spaceReorder = nil
+            return
+        }
+        if let spaceReorder {
+            spaceReorder.updateHitAreas()
+            return
+        }
+        spaceReorder = SpaceReorder.install(on: button, appState: appState) { [weak self] in
+            self?.suspendStatusToolTip()
+        } onClick: { [weak self] x in
+            self?.performLeftClick(at: x)
+        }
+    }
+
+    private func handleStatusInteraction(_ event: NSEvent) -> NSEvent? {
+        guard let button = statusBarItem?.button, let window = button.window else {
+            return event
+        }
+        if event.type == .otherMouseUp {
+            return handleMiddleClickEvent(event, in: button)
+        }
+        let point = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+        if button.bounds.contains(button.convert(point, from: nil)) {
+            suspendStatusToolTip()
+        }
+        return event
+    }
+
+    /// The reorder tap consumes the press before AppKit can cancel its hover
+    /// timer. Keep the tooltip off through the real release, even if the
+    /// status item host sends a synthetic mouse-up while the button is down.
+    private func suspendStatusToolTip() {
+        guard let button = statusBarItem?.button else {
+            return
+        }
+        button.toolTip = nil
+        toolTipRestore?.cancel()
+        toolTipRestore = Task { [weak self, weak button] in
+            repeat {
+                do {
+                    try await Task.sleep(for: .milliseconds(200))
+                } catch {
+                    return
+                }
+            } while self?.spaceReorder?.isPressed == true || NSEvent.pressedMouseButtons != 0 ||
+                !NSEvent.modifierFlags.isDisjoint(with: [.control, .command, .option, .shift])
+            button?.toolTip = AppInfo.appName
+        }
     }
 
     /// Handles middle-click on the status bar item.
@@ -959,7 +1052,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             return event
         }
         // A second action would stack on the alert awaiting an answer
-        guard NSApp.modalWindow == nil else {
+        guard NSApp.modalWindow == nil, spaceReorder?.verifying != true else {
             return nil
         }
         performClickAction(store.middleClickAction, atX: Double(location.x))
@@ -1028,6 +1121,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// each event wins. A cooldown between switches keeps flicks to a single hop.
     /// Returns nil when the event is consumed; otherwise returns the original event.
     func handleScrollEvent(_ event: NSEvent, in button: NSView?) -> NSEvent? {
+        if spaceReorder?.isPressed == true || spaceReorder?.verifying == true {
+            return event
+        }
         // Scroll events over the status item arrive via the global monitor on
         // macOS 27, where locationInWindow is not in the button's window, so
         // the on-screen mouse position is the only reliable containment source.
@@ -1038,6 +1134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         guard button.isMousePoint(button.convert(locationInWindow, from: nil), in: button.bounds) else {
             return event
         }
+        suspendStatusToolTip()
         let verticalEnabled = store.verticalScrollEnabled
         let horizontalEnabled = store.horizontalScrollEnabled
         guard verticalEnabled || horizontalEnabled else {
@@ -1119,6 +1216,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     }
 
     @objc private func statusBarButtonClicked(_ button: NSStatusBarButton) {
+        guard spaceReorder?.verifying != true else {
+            return
+        }
         // Status item clicks still arrive while an alert runs modally, and a
         // second click would stack another alert on the one awaiting an answer
         guard NSApp.modalWindow == nil else {
@@ -1141,7 +1241,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             performClickAction(store.rightClickAction, atX: clickX)
         } else if event.isOptionClick {
             actionHandler.openSettingsWindow()
-        } else if store.leftClickAction == .switchSpace {
+        } else {
+            performLeftClick(at: clickX)
+        }
+    }
+
+    private func performLeftClick(at clickX: Double) {
+        if store.leftClickAction == .switchSpace {
             handleLeftClick(atX: clickX)
         } else {
             performClickAction(store.leftClickAction, atX: clickX)
@@ -1638,7 +1744,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // change of Space, and the announced label has to follow the Space
         updateStatusBarAccessibilityLabel()
         observeMenuBarAppearance()
-        let icon = appState.statusBarIcon
+        var icon = appState.statusBarIcon
+        icon = spaceReorder?.preview(icon) ?? icon
         let imageChanged = statusBarItem.button?.image !== icon
         let wasVisible = statusBarItem.isVisible
         if store.shrinkIconToFit {
@@ -1648,6 +1755,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // Unchanged refreshes can still notice eviction, but only actual
         // layout changes earn another settling window.
         defer {
+            updateSpaceReorder()
             if store.shrinkIconToFit {
                 scheduleEvictionCheck(afterLayoutChange: imageChanged || wasVisible != statusBarItem.isVisible)
             }

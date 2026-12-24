@@ -29,7 +29,7 @@ With <app-ui to="menubar/hide-empty-spaces">Hide empty Spaces</app-ui> on, a Spa
 
 {{< click-demo >}}
 
-You can also [scroll through Spaces](mouse.md#scrolling), or [close one with a click](mouse.md#close-a-space).
+You can also [drag Spaces to reorder them](mouse.md#reorder-spaces), [scroll through Spaces](mouse.md#scrolling) or [close one with a click](mouse.md#close-a-space).
 
 > [!IMPORTANT]
 > On macOS 27.3 and later, switching Spaces requires system-wide control.

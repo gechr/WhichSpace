@@ -1,8 +1,8 @@
-{{- /* Takes "scroll", "close" or "single", which has one icon and no pointer. The row of Spaces is fixed on the right, as
+{{- /* Takes "scroll", "close", "reorder" or "single", which has one icon and no pointer. The row of Spaces is fixed on the right, as
        in the menu bar, so the others slide along when one closes. */ -}}
 <div class="mouse-demo {{ . }}" aria-hidden="true">
   <div class="views">
-    {{- range $n := cond (eq . "close") (slice 3) (seq 4) }}
+    {{- range $n := index (dict "close" (slice 3) "reorder" (slice 1)) . | default (seq 4) }}
     <div class="desktop desktop-{{ $n }}"><i class="sun"></i><svg><use href="#hills"/></svg></div>
     {{- end }}
   </div>
@@ -11,11 +11,11 @@
       {{- if eq . "single" }}
       {{- range seq 4 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}
       {{- else }}
-      {{- /* Labels for closing, since numbers would shift down as Spaces go */ -}}
+      {{- /* Labels for closing and reordering, since numbers would change */ -}}
       {{- $scroll := eq . "scroll" }}
       {{- $symbols := partialCached "space-symbols.html" . }}
-      {{- range $i, $name := slice "Mail" "Code" "Music" "Chat" }}<b class="space-{{ add $i 1 }}{{ if $scroll }} on-{{ add $i 1 }}{{ end }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>{{ if not $scroll }}{{ $name }}{{ end }}</b>{{ end }}
-      {{- if not $scroll }}<i class="ring"></i>{{ end }}
+      {{- range $i, $name := slice "Mail" "Code" "Music" "Chat" }}<b class="space-{{ add $i 1 }}{{ if ne $ "close" }} on-{{ add $i 1 }}{{ end }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>{{ if not $scroll }}{{ $name }}{{ end }}</b>{{ end }}
+      {{- if eq . "close" }}<i class="ring"></i>{{ end }}
       <span class="pointer"><svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 2v27l6.5-6 4.3 10.5 5.2-2.2L14.7 21H24Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
       {{- end }}
     </div>
@@ -23,6 +23,6 @@
     <svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="28" height="14" rx="4"/><rect x="5" y="6" width="17" height="8" rx="1.5" fill="#fff" stroke="none"/><path d="M33.5 8v4" stroke-linecap="round"/></svg>
   </div>
   {{- if ne . "single" }}
-  <div class="button-hint"><span class="mouse"><i></i></span>{{ cond (eq . "scroll") "Scroll" "Middle-click" }}</div>
+  <div class="button-hint"><span class="mouse{{ if eq . "reorder" }} left{{ end }}"><i></i></span>{{ index (dict "scroll" "Scroll" "close" "Middle-click" "reorder" "Drag to reorder") . }}</div>
   {{- end }}
 </div>

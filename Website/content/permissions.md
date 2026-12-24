@@ -28,6 +28,7 @@ Switching Spaces affects the whole desktop. <mac-ui class="dialog">Choose Apps</
 | [**Switching Spaces**](https://github.com/gechr/WhichSpace/blob/main/WhichSpace/SpaceSwitcher.swift)  | When you click or scroll over the menu bar icon or use a shortcut, WhichSpace sends a swipe gesture or keyboard shortcut to macOS |
 | [**Moving windows**](https://github.com/gechr/WhichSpace/blob/main/WhichSpace/SpaceWindowMover.swift) | When you move a window to another Space, WhichSpace can check which window has focus and bring it to the front after the move     |
 | [**Closing Spaces**](https://github.com/gechr/WhichSpace/blob/main/WhichSpace/SpaceCloser.swift)      | When you ask WhichSpace to close a Desktop, it finds that Desktop in Mission Control and activates its close button               |
+| [**Reordering Spaces**](https://github.com/gechr/WhichSpace/blob/main/WhichSpace/SpaceReorder.swift)  | WhichSpace tracks a drag that starts on a Space in the menu bar and asks macOS to move that Desktop when you release it           |
 
 </div>
 

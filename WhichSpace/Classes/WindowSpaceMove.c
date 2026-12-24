@@ -234,6 +234,47 @@ bool WSMoveCompatIDIsAvailable(void)
 
 #pragma mark - Moves
 
+// WindowManager rejects bridged operations on 27.3. Check both method
+// signatures before dispatching directly to the operation's fallback.
+static Class reorder_class(void)
+{
+    static Class operation;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        Class cls = objc_getClass("SLSBridgedMoveManagedSpaceToDisplayIndexOperation");
+        Method init = class_getInstanceMethod(cls, sel_getUid("initWithSpaceID:displayIdentifier:index:"));
+        Method fallback = class_getInstanceMethod(cls, sel_getUid("invokeFallback"));
+        if (init && fallback && strcmp(method_getTypeEncoding(init), "@36@0:8Q16@24I32") == 0 &&
+            strcmp(method_getTypeEncoding(fallback), "v16@0:8") == 0) {
+            operation = cls;
+        }
+    });
+    return operation;
+}
+
+bool WSCanReorderDesktop(void)
+{
+    return reorder_class() != NULL;
+}
+
+bool WSReorderDesktop(uint64_t spaceID, CFStringRef displayID, uint32_t index)
+{
+    Class cls = reorder_class();
+    if (!cls || !spaceID || !displayID) {
+        return false;
+    }
+    id allocated = ((id (*)(Class, SEL))objc_msgSend)(cls, sel_getUid("alloc"));
+    id operation = ((id (*)(id, SEL, uint64_t, CFStringRef, uint32_t))objc_msgSend)(
+        allocated, sel_getUid("initWithSpaceID:displayIdentifier:index:"), spaceID, displayID, index
+    );
+    if (!operation) {
+        return false;
+    }
+    ((void (*)(id, SEL))objc_msgSend)(operation, sel_getUid("invokeFallback"));
+    ((void (*)(id, SEL))objc_msgSend)(operation, sel_getUid("release"));
+    return true;
+}
+
 static CFArrayRef create_window_list(uint32_t windowID)
 {
     int32_t value = (int32_t)windowID;

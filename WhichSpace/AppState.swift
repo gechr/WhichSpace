@@ -215,6 +215,9 @@ final class AppState {
     /// Dock visits the destination even for Send. Keep snapshots live, but
     /// defer sound and Previous Space history until the move settles.
     @ObservationIgnored private var windowMove: (display: String, origin: Int, spaces: Set<Int>)?
+    /// Closing and reordering both address desktops by positions that
+    /// the other operation would invalidate.
+    @ObservationIgnored var spaceEditInProgress = false
 
     /// How far the status item is currently degraded to keep it on the menu
     /// bar. Observed through `statusBarIcon`, so setting it re-renders.
@@ -964,6 +967,10 @@ final class AppState {
             return
         }
         windowMove?.spaces = Set(display.entries[min(start, end) ... max(start, end)].map(\.id))
+    }
+
+    var isMovingWindow: Bool {
+        windowMove != nil
     }
 
     var windowMoveSpaceID: Int? {

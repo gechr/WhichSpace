@@ -40,7 +40,7 @@ osascript -e 'tell application "WhichSpace" to switch to space number 3'
 
 With <app-ui to="mouse/scroll-wrap-around">Wrap Around</app-ui> enabled, left and right wrap between the first and last eligible Spaces. This applies to switching Spaces, sending windows and moving windows through AppleScript, Shortcuts and URLs.
 
-## Moving windows
+## Moving windows {macos="14, 26.4+"}
 
 `send` leaves you on the original Space. `move` follows the window.
 

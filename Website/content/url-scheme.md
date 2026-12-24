@@ -35,7 +35,7 @@ open "whichspace://switch/3"
 
 </div>
 
-## Moving windows
+## Moving windows {macos="14, 26.4+"}
 
 <div class="actions purple wide" data-command="open">
 

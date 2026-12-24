@@ -45,6 +45,17 @@
 
   <section class="feature wrap">
     <div>
+      <h2>Drag Spaces into order</h2>
+      <p class="needs"><span class="macos-version">macOS 27+</span></p>
+      <p>Drag Spaces left or right in your menu bar to put them in the order you want.</p>
+      <p>Let go, and the order changes in Mission Control too. Spaces always stay on their own Display.</p>
+      <p><a href="/mouse/#reorder-spaces">How to reorder Spaces</a></p>
+    </div>
+    {{ partial "mouse-demo.html" "reorder" }}
+  </section>
+
+  <section class="feature reversed wrap">
+    <div>
       <h2>Close Spaces from your menu bar</h2>
       <p>Middle-click the ones you've finished with, without digging through Mission Control.</p>
       <p>Any open windows move to another Space, and WhichSpace asks before closing.</p>
@@ -53,7 +64,7 @@
     {{ partial "mouse-demo.html" "close" }}
   </section>
 
-  <section class="feature reversed wrap">
+  <section class="feature wrap">
     <div>
       <h2>All your Displays in one icon</h2>
       <p>Show the active Space, every Space on this Display, or every Space on all of them.</p>
@@ -63,7 +74,7 @@
     {{ partial "displays-demo.html" . }}
   </section>
 
-  <section class="feature wrap">
+  <section class="feature reversed wrap">
     <div>
       <h2>Or just the Space you're on</h2>
       <p>Keep your menu bar tidy with a single icon. It changes as you switch, so you always know where you are.</p>
@@ -72,7 +83,7 @@
     {{ partial "mouse-demo.html" "single" }}
   </section>
 
-  <section class="feature reversed wrap">
+  <section class="feature wrap">
     <div>
       <h2>Tell them apart at a glance</h2>
       <p>Pick from 16 icon shapes, then add colors, a label, a symbol, an emoji or a badge.</p>
@@ -98,7 +109,7 @@
     <aside class="callout tip">
       <p class="callout-title">{{ partial "alert-icon.html" "tip" }}Tip</p>
       <p><strong>Viewing your Space needs no permissions.</strong></p>
-      <p>macOS asks for access only if you want WhichSpace to switch Spaces or move windows. <a href="/permissions/">What that access means on macOS 27.3 and later</a></p>
+      <p>macOS asks for access only if you want WhichSpace to switch, reorder or close Spaces, or move windows. <a href="/permissions/">What that access means on macOS 27.3 and later</a></p>
     </aside>
   </section>
 </main>

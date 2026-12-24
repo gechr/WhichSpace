@@ -52,7 +52,6 @@ final class SpaceCloser {
     private let displaySpaceProvider: DisplaySpaceProvider
     private let confirmAction: ConfirmAction
     private let openMissionControl: () -> Void
-    private var isClosing = false
 
     init(
         appState: AppState,
@@ -81,7 +80,7 @@ final class SpaceCloser {
     /// closed. A close already under way, including one waiting on its
     /// confirmation, ignores the call.
     func close(spaceID: Int) {
-        guard !isClosing else {
+        guard !appState.spaceEditInProgress else {
             return
         }
         // Read CGS afresh: the snapshot can trail a Space being added or
@@ -91,7 +90,7 @@ final class SpaceCloser {
             NSSound.beep()
             return
         }
-        isClosing = true
+        appState.spaceEditInProgress = true
         let occupancy = displaySpaceProvider.windowOccupancy(forSpaceIDs: [spaceID])
         if Self.needsConfirmation(occupancy, enabled: appState.store.confirmCloseSpace) {
             guard confirmAction(
@@ -100,13 +99,13 @@ final class SpaceCloser {
                 Localization.actionCloseSpace,
                 true
             ) else {
-                isClosing = false
+                appState.spaceEditInProgress = false
                 return
             }
         }
         Task {
             await remove(spaceID)
-            isClosing = false
+            appState.spaceEditInProgress = false
         }
     }
 

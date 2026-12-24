@@ -2174,7 +2174,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une version différente de %@ est déjà en cours d’exécution depuis le dossier Applications. Quittez-la pour remplacer la copie installée."
+            "value" : "Une version différente de %@ est déjà en cours d'exécution depuis le dossier Applications. Quittez-la pour remplacer la copie installée."
           }
         },
         "he" : {

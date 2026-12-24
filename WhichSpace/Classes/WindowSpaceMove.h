@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <CoreFoundation/CoreFoundation.h>
+
+bool WSCanReorderDesktop(void);
+bool WSReorderDesktop(uint64_t spaceID, CFStringRef displayID, uint32_t index);
 
 // Private window-move backends, in the order macOS has supported them.
 //

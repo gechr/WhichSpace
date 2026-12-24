@@ -9,6 +9,7 @@
   --blue: light-dark(#0b62cf, #6cb0ff);
   --purple: light-dark(#8238bd, #cf97ff);
   --green: light-dark(#1b7a41, #67d391);
+  --pink: light-dark(#b8245f, #ff8fb8);
   --accent: var(--blue);
   --app-icon: url("/icon.svg"); /* Navy on light and white on dark, so it stands out */
   --dim: 0.35; /* Inactive Spaces, as in the app */
@@ -224,6 +225,7 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .feature.stacked > div:first-child { max-width: 38em; }
 .feature h2 { font-size: clamp(30px, 3.9vw, 44px); font-weight: 700; }
 .feature p { margin: 16px 0 0; color: var(--quiet); font-size: 18px; }
+.feature .needs { margin-top: 12px; line-height: 1; }
 .feature p a { font-weight: 500; }
 .feature p a + a { margin-left: 18px; }
 .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -295,14 +297,14 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .mouse i { position: absolute; left: calc(50% - 2.5px); top: 6px; width: 5px; height: 11px; border-radius: 2px; background: #fff; }
 
 /* Sized from the demo's own width, so the names always fit */
-.close { container-type: inline-size; }
-.close .bar { --w: clamp(49px, 15.8cqw, 86px); }
-.mouse-demo.close b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
-.close b svg { flex: none; width: 1.15em; height: 1.15em; }
+.close, .reorder { container-type: inline-size; }
+:is(.close, .reorder) .bar { --w: clamp(49px, 15.8cqw, 86px); }
+.mouse-demo:is(.close, .reorder) b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
+:is(.close, .reorder) b svg { flex: none; width: 1.15em; height: 1.15em; }
 .close .pointer { right: calc(var(--w) / 2 - 30px); }
-@container (max-width: 430px) { .close .bar > svg:first-of-type { display: none; } }
-@container (max-width: 320px) { .close .bar > svg { display: none; } }
-.mouse-demo.close .space-1 { opacity: 1; }
+@container (max-width: 430px) { :is(.close, .reorder) .bar > svg:first-of-type { display: none; } }
+@container (max-width: 320px) { :is(.close, .reorder) .bar > svg { display: none; } }
+.mouse-demo:is(.close, .reorder) .space-1 { opacity: 1; }
 /* The last two close from the same spot, as the row slides along under the pointer */
 .close .space-2 { animation-name: close-1st; } .close .space-4 { animation-name: close-2nd; } .close .space-3 { animation-name: close-3rd; }
 .close .pointer { animation-name: hop; animation-timing-function: linear; }
@@ -314,6 +316,27 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 @keyframes ring { 0%, 13% { opacity: 0; } 13.1% { transform: translateX(calc(-2 * (var(--w) + 9px))) scale(0.3); opacity: 0; } 14.5% { opacity: 1; } 22% { transform: translateX(calc(-2 * (var(--w) + 9px))) scale(1.45); opacity: 0; } 36.1% { transform: translateX(0px) scale(0.3); opacity: 0; } 37.5% { opacity: 1; } 45% { transform: translateX(0px) scale(1.45); opacity: 0; } 59.1% { transform: translateX(0px) scale(0.3); opacity: 0; } 60.5% { opacity: 1; } 68% { transform: translateX(0px) scale(1.45); opacity: 0; } 100% { opacity: 0; } }
 @keyframes press { 0%, 12%, 19%, 35%, 42%, 58%, 65%, 100% { background: #fff; transform: none; } 14%, 17%, 37%, 40%, 60%, 63% { background: #4da0ff; transform: scale(1.7, 1.15); } }
 @keyframes hop { 0% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 22% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 22.667% { transform: translate(calc(-1.995 * (var(--w) + 9px)), 0.109px); } 23.333% { transform: translate(calc(-1.963 * (var(--w) + 9px)), 0.872px); } 24% { transform: translate(calc(-1.875 * (var(--w) + 9px)), 2.926px); } 24.667% { transform: translate(calc(-1.704 * (var(--w) + 9px)), 6.732px); } 25.333% { transform: translate(calc(-1.421 * (var(--w) + 9px)), 11.834px); } 26% { transform: translate(calc(-1 * (var(--w) + 9px)), 15px); } 26.667% { transform: translate(calc(-0.579 * (var(--w) + 9px)), 11.834px); } 27.333% { transform: translate(calc(-0.296 * (var(--w) + 9px)), 6.732px); } 28% { transform: translate(calc(-0.125 * (var(--w) + 9px)), 2.926px); } 28.667% { transform: translate(calc(-0.037 * (var(--w) + 9px)), 0.872px); } 29.333% { transform: translate(calc(-0.005 * (var(--w) + 9px)), 0.109px); } 30% { transform: translate(calc(0 * (var(--w) + 9px)), 0px); } 80% { transform: translate(calc(0 * (var(--w) + 9px)), 0px); } 81.167% { transform: translate(calc(-0.005 * (var(--w) + 9px)), 0.109px); } 82.333% { transform: translate(calc(-0.037 * (var(--w) + 9px)), 0.872px); } 83.5% { transform: translate(calc(-0.125 * (var(--w) + 9px)), 2.926px); } 84.667% { transform: translate(calc(-0.296 * (var(--w) + 9px)), 6.732px); } 85.833% { transform: translate(calc(-0.579 * (var(--w) + 9px)), 11.834px); } 87% { transform: translate(calc(-1 * (var(--w) + 9px)), 15px); } 88.167% { transform: translate(calc(-1.421 * (var(--w) + 9px)), 11.834px); } 89.333% { transform: translate(calc(-1.704 * (var(--w) + 9px)), 6.732px); } 90.5% { transform: translate(calc(-1.875 * (var(--w) + 9px)), 2.926px); } 91.667% { transform: translate(calc(-1.963 * (var(--w) + 9px)), 0.872px); } 92.833% { transform: translate(calc(-1.995 * (var(--w) + 9px)), 0.109px); } 94% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 100% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } }
+
+/* Drags Code to the far end and back, as SpaceReorder.swift does: the icon joins the
+   pointer after 6 points, and a neighbour slides over 140 ms, easing out, once the
+   pointer enters its slot. The keyframes for the icon and the pointer share a path. */
+.reorder .bar { --step: calc(var(--w) + 9px); }
+.mouse-demo.reorder b { background: var(--color); color: #000; }
+.mouse-demo.reorder * { animation-delay: -1.98s; animation-timing-function: linear; }
+.reorder .space-2 { position: relative; z-index: 1; animation-name: reorder-held; }
+.reorder .space-3 { animation-name: reorder-3; } .reorder .space-4 { animation-name: reorder-4; }
+.reorder .pointer { right: calc(var(--w) * 0.34 - 27px); top: calc(var(--tile) * 0.75 - 2px); z-index: 2; transform: translate(calc(-2 * var(--step)), 0px); animation-name: reorder-pointer; }
+.mouse-demo.reorder .mouse.left i { animation: reorder-press 8s linear -1.98s infinite; }
+/* A smaller caption, clear of the pointer */
+@container (max-width: 430px) {
+  .reorder .button-hint { right: 12px; bottom: 12px; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 11px; font-size: 14px; }
+  .reorder .mouse.left { width: 17px; height: 25px; border-width: 2px; }
+}
+@keyframes reorder-held { 0% { transform: none; } 18.367% { transform: none; } 18.377% { transform: translateX(calc(0.063 * var(--step))); } 18.75% { transform: translateX(calc(0.09 * var(--step))); } 19.5% { transform: translateX(calc(0.159 * var(--step))); } 20.25% { transform: translateX(calc(0.244 * var(--step))); } 21% { transform: translateX(calc(0.345 * var(--step))); } 21.75% { transform: translateX(calc(0.459 * var(--step))); } 22.5% { transform: translateX(calc(0.585 * var(--step))); } 23.25% { transform: translateX(calc(0.718 * var(--step))); } 24% { transform: translateX(calc(0.858 * var(--step))); } 24.75% { transform: translateX(calc(1 * var(--step))); } 25.5% { transform: translateX(calc(1.142 * var(--step))); } 26.25% { transform: translateX(calc(1.282 * var(--step))); } 27% { transform: translateX(calc(1.415 * var(--step))); } 27.75% { transform: translateX(calc(1.541 * var(--step))); } 28.5% { transform: translateX(calc(1.655 * var(--step))); } 29.25% { transform: translateX(calc(1.756 * var(--step))); } 30% { transform: translateX(calc(1.841 * var(--step))); } 30.75% { transform: translateX(calc(1.91 * var(--step))); } 31.5% { transform: translateX(calc(1.959 * var(--step))); } 32.25% { transform: translateX(calc(1.99 * var(--step))); } 33% { transform: translateX(calc(2 * var(--step))); } 67.367% { transform: translateX(calc(2 * var(--step))); } 67.377% { transform: translateX(calc(1.937 * var(--step))); } 67.75% { transform: translateX(calc(1.91 * var(--step))); } 68.5% { transform: translateX(calc(1.841 * var(--step))); } 69.25% { transform: translateX(calc(1.756 * var(--step))); } 70% { transform: translateX(calc(1.655 * var(--step))); } 70.75% { transform: translateX(calc(1.541 * var(--step))); } 71.5% { transform: translateX(calc(1.415 * var(--step))); } 72.25% { transform: translateX(calc(1.282 * var(--step))); } 73% { transform: translateX(calc(1.142 * var(--step))); } 73.75% { transform: translateX(calc(1 * var(--step))); } 74.5% { transform: translateX(calc(0.858 * var(--step))); } 75.25% { transform: translateX(calc(0.718 * var(--step))); } 76% { transform: translateX(calc(0.585 * var(--step))); } 76.75% { transform: translateX(calc(0.459 * var(--step))); } 77.5% { transform: translateX(calc(0.345 * var(--step))); } 78.25% { transform: translateX(calc(0.244 * var(--step))); } 79% { transform: translateX(calc(0.159 * var(--step))); } 79.75% { transform: translateX(calc(0.09 * var(--step))); } 80.5% { transform: translateX(calc(0.041 * var(--step))); } 81.25% { transform: translateX(calc(0.01 * var(--step))); } 82% { transform: none; } 100% { transform: none; } }
+@keyframes reorder-3 { 0% { transform: none; } 21.069% { transform: none; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 22.819% { transform: translateX(calc(-1 * var(--step))); } 77.431% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 79.181%, 100% { transform: none; } }
+@keyframes reorder-4 { 0% { transform: none; } 26.657% { transform: none; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 28.407% { transform: translateX(calc(-1 * var(--step))); } 71.843% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 73.593%, 100% { transform: none; } }
+@keyframes reorder-pointer { 0%, 6% { transform: translate(calc(-1 * var(--step)), 32px); animation-timing-function: ease-in-out; } 12% { transform: translate(calc(-2 * var(--step)), 0px); } 16.5% { transform: translate(calc(-2 * var(--step)), 0px); } 17.25% { transform: translate(calc(-1.99 * var(--step)), 0px); } 18% { transform: translate(calc(-1.959 * var(--step)), 0px); } 18.75% { transform: translate(calc(-1.91 * var(--step)), 0px); } 19.5% { transform: translate(calc(-1.841 * var(--step)), 0px); } 20.25% { transform: translate(calc(-1.756 * var(--step)), 0px); } 21% { transform: translate(calc(-1.655 * var(--step)), 0px); } 21.75% { transform: translate(calc(-1.541 * var(--step)), 0px); } 22.5% { transform: translate(calc(-1.415 * var(--step)), 0px); } 23.25% { transform: translate(calc(-1.282 * var(--step)), 0px); } 24% { transform: translate(calc(-1.142 * var(--step)), 0px); } 24.75% { transform: translate(calc(-1 * var(--step)), 0px); } 25.5% { transform: translate(calc(-0.858 * var(--step)), 0px); } 26.25% { transform: translate(calc(-0.718 * var(--step)), 0px); } 27% { transform: translate(calc(-0.585 * var(--step)), 0px); } 27.75% { transform: translate(calc(-0.459 * var(--step)), 0px); } 28.5% { transform: translate(calc(-0.345 * var(--step)), 0px); } 29.25% { transform: translate(calc(-0.244 * var(--step)), 0px); } 30% { transform: translate(calc(-0.159 * var(--step)), 0px); } 30.75% { transform: translate(calc(-0.09 * var(--step)), 0px); } 31.5% { transform: translate(calc(-0.041 * var(--step)), 0px); } 32.25% { transform: translate(calc(-0.01 * var(--step)), 0px); } 33% { transform: translate(calc(0 * var(--step)), 0px); } 38% { transform: translate(calc(0 * var(--step)), 0px); animation-timing-function: ease-in-out; } 44%, 55% { transform: translate(calc(-1 * var(--step)), 32px); animation-timing-function: ease-in-out; } 61% { transform: translate(calc(0 * var(--step)), 0px); } 65.5% { transform: translate(calc(0 * var(--step)), 0px); } 66.25% { transform: translate(calc(-0.01 * var(--step)), 0px); } 67% { transform: translate(calc(-0.041 * var(--step)), 0px); } 67.75% { transform: translate(calc(-0.09 * var(--step)), 0px); } 68.5% { transform: translate(calc(-0.159 * var(--step)), 0px); } 69.25% { transform: translate(calc(-0.244 * var(--step)), 0px); } 70% { transform: translate(calc(-0.345 * var(--step)), 0px); } 70.75% { transform: translate(calc(-0.459 * var(--step)), 0px); } 71.5% { transform: translate(calc(-0.585 * var(--step)), 0px); } 72.25% { transform: translate(calc(-0.718 * var(--step)), 0px); } 73% { transform: translate(calc(-0.858 * var(--step)), 0px); } 73.75% { transform: translate(calc(-1 * var(--step)), 0px); } 74.5% { transform: translate(calc(-1.142 * var(--step)), 0px); } 75.25% { transform: translate(calc(-1.282 * var(--step)), 0px); } 76% { transform: translate(calc(-1.415 * var(--step)), 0px); } 76.75% { transform: translate(calc(-1.541 * var(--step)), 0px); } 77.5% { transform: translate(calc(-1.655 * var(--step)), 0px); } 78.25% { transform: translate(calc(-1.756 * var(--step)), 0px); } 79% { transform: translate(calc(-1.841 * var(--step)), 0px); } 79.75% { transform: translate(calc(-1.91 * var(--step)), 0px); } 80.5% { transform: translate(calc(-1.959 * var(--step)), 0px); } 81.25% { transform: translate(calc(-1.99 * var(--step)), 0px); } 82% { transform: translate(calc(-2 * var(--step)), 0px); } 87% { transform: translate(calc(-2 * var(--step)), 0px); animation-timing-function: ease-in-out; } 93%, 100% { transform: translate(calc(-1 * var(--step)), 32px); } }
+@keyframes reorder-press { 0%, 13.5%, 35.5%, 62.5%, 84.5%, 100% { background: transparent; } 14%, 35%, 63%, 84% { background: #4da0ff; } }
 
 .scroll .views, .scroll b { animation-timing-function: step-end; }
 .scroll .views { animation-name: scroll-views; }
@@ -651,11 +674,15 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .docs-nav [aria-current] { color: var(--ink); font-weight: 600; }
 .prose h1 { margin-bottom: 26px; font-size: clamp(34px, 4.6vw, 46px); }
 .prose h2 { margin: 38px 0 12px; font-size: 25px; letter-spacing: -0.018em; line-height: 1.2; }
+.macos-version { display: inline-block; vertical-align: middle; padding: 4px 9px; border-radius: 99px; background: color-mix(in srgb, var(--pink) 13%, transparent); color: var(--pink); font-size: 13px; font-weight: 600; letter-spacing: normal; white-space: nowrap; }
 /* The faint rule from the home page, midway between sections. Set separators: true on a page to use it. */
 .separated h2 ~ h2 { position: relative; margin-top: 76px; }
 .separated h2 ~ h2::before { content: ""; position: absolute; top: -38px; inset-inline: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent); }
 .prose .anchor { color: inherit; text-decoration: none; }
-.prose .anchor:hover::after { content: " #"; color: var(--quiet); }
+/* Hangs in the margin, so the title stays put. The gap is padding, which keeps the pointer on the link. */
+.prose :is(h1, h2, h3, h4) { position: relative; }
+.prose .anchor:hover::before { content: "#"; position: absolute; right: 100%; top: 0; padding-right: 0.25em; color: var(--quiet); }
+@media (max-width: 520px) { .prose .anchor:hover::before { padding-right: 0.08em; } }
 .prose li { margin: 6px 0; }
 .prose p > img, .prose li > img { display: block; margin: 20px 0; border-radius: 10px; }
 /* Names shown on screen: <mac-ui> for macOS and <app-ui> for WhichSpace, so each can have its own look */

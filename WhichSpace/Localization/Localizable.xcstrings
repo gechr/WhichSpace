@@ -17538,7 +17538,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%1$@”已被“%2$@”使用"
+            "value" : "\"%1$@\"已被\"%2$@\"使用"
           }
         },
         "zh-Hant" : {

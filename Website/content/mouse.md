@@ -1,13 +1,13 @@
 ---
 title: Mouse
-searchTitle: Close and scroll through macOS Spaces
-description: Choose what each click does, close Spaces, and scroll between them.
+searchTitle: Reorder, close and scroll through macOS Spaces
+description: Choose what each click does, drag Spaces to reorder them, close Spaces and scroll between them.
 weight: 17
 icon: mouse
 searchWords: [trackpad, gesture, haptic, delete, remove]
 ---
 
-Everything on this page is under <app-ui to="mouse">Mouse</app-ui> in WhichSpace settings.
+Set up clicks and scrolling under <app-ui to="mouse">Mouse</app-ui> in WhichSpace settings.
 
 ## Clicks
 
@@ -35,6 +35,16 @@ Two more clicks always work, whatever you choose above:
 | **⌃ Control-click** | Open the WhichSpace menu |
 
 </div>
+
+## Reorder Spaces {#reorder-spaces macos="27+"}
+
+{{< mouse-demo reorder >}}
+
+Turn on <app-ui to="menubar/show-all-spaces">Show every Space</app-ui>, then drag a Space left or right in the menu bar. The other icons slide aside to show where it will land. Release to change the order in Mission Control, or drag down out of the menu bar to cancel.
+
+Each Display has its own group. Dragging past either end stops at the first or last Space in that group. You can't move a Space to another Display or reorder a group that includes a full-screen app or Split View.
+
+On macOS 27.0 through 27.2, allow WhichSpace to use <mac-ui>Accessibility</mac-ui> in System Settings. On macOS 27.3 and later, reordering requires [system-wide access](permissions.md).
 
 ## Close a Space
 
