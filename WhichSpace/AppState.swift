@@ -7,7 +7,7 @@ struct SpaceEntry: Equatable {
     let label: String
     /// Local regular-space index (nil for fullscreen entries)
     let regularIndex: Int?
-    /// CGS Space UUID; Space renaming tools key their custom names by it
+    /// CGS Space UUID used to track customizations across reorders.
     let uuid: String?
     /// Tile owners in left-to-right layout order, independent of window focus.
     let tileOwners: [pid_t]

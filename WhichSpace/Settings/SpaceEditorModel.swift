@@ -81,24 +81,18 @@ final class SpaceEditorModel {
     @ObservationIgnored private let store: DefaultsStore
     @ObservationIgnored private let confirmAction: ConfirmAction
     @ObservationIgnored private var observationTask: Task<Void, Never>?
-    @ObservationIgnored private let customNamesURL: URL
-    @ObservationIgnored private var customNamesCache: [String: String] = [:]
-    @ObservationIgnored private var customNamesModified: Date?
 
     init(
         appState: AppState,
         confirmAction: @escaping ConfirmAction = {
             ConfirmationAlert(message: $0, detail: $1, confirmTitle: $2, isDestructive: $3).runModal()
         },
-        previewApplyDelay: Duration = .milliseconds(50),
-        customNamesURL: URL = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Containers/com.alexbeals.spacesrenamer/com.alexbeals.spacesrenamer.plist")
+        previewApplyDelay: Duration = .milliseconds(50)
     ) {
         self.appState = appState
         store = appState.store
         self.confirmAction = confirmAction
         self.previewApplyDelay = previewApplyDelay
-        self.customNamesURL = customNamesURL
         selectedDisplayID = appState.currentDisplayID
         selection = .space(max(appState.currentSpace, 1))
         normalizeSelection()
@@ -248,9 +242,8 @@ final class SpaceEditorModel {
 
     // MARK: - Space Names
 
-    /// The sidebar title for a Space list entry: the custom name a Space
-    /// renaming tool stored for the Space's UUID when present, otherwise a
-    /// localized "Desktop N" fallback numbered like Mission Control.
+    /// The sidebar title for a Space list entry: a localized "Desktop N"
+    /// numbered like Mission Control.
     /// Fullscreen entries carry no desktop number and stay untitled.
     /// Placeholder entries extrapolate the desktop number new Spaces would
     /// get - Mission Control appends new desktops after the existing ones.
@@ -266,9 +259,6 @@ final class SpaceEditorModel {
                 localNumbers: store.localSpaceNumbers
             )
             return String(format: Localization.labelDesktopNumber, number)
-        }
-        if let custom = customSpaceName(for: entry) {
-            return custom
         }
         guard let regularIndex = entry.regularIndex else {
             return nil
@@ -288,51 +278,7 @@ final class SpaceEditorModel {
     /// are flattened across displays in the same order Mission Control uses;
     /// fullscreen Spaces do not consume a Desktop number.
     func globalDesktopName(for number: Int) -> String {
-        _ = tick
-        let entries = appState.allDisplaysSpaceInfo
-            .flatMap(\.entries)
-            .filter { $0.regularIndex != nil }
-        if entries.indices.contains(number - 1),
-           let custom = customSpaceName(for: entries[number - 1])
-        {
-            return custom
-        }
-        return String(format: Localization.labelDesktopNumber, number)
-    }
-
-    private func customSpaceName(for entry: SpaceEntry) -> String? {
-        guard let uuid = entry.uuid, let custom = customNames()[uuid] else {
-            return nil
-        }
-        let trimmed = custom.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else {
-            return nil
-        }
-        return Self.truncatedName(trimmed)
-    }
-
-    /// Custom names are capped so one long name cannot stretch the list.
-    /// Built-in "Desktop N" fallbacks bypass this - cutting their tail
-    /// would drop the number that tells the rows apart.
-    private static func truncatedName(_ name: String) -> String {
-        guard name.count > Layout.settingsSpaceNameMaxLength else {
-            return name
-        }
-        return name.prefix(Layout.settingsSpaceNameMaxLength)
-            .trimmingCharacters(in: .whitespaces) + "…"
-    }
-
-    /// Names live under the tool's "spaces_renaming" key, keyed by Space
-    /// UUID. Reread only when the plist's modification date changes.
-    private func customNames() -> [String: String] {
-        let modified = (try? customNamesURL.resourceValues(forKeys: [.contentModificationDateKey]))?
-            .contentModificationDate
-        if modified != customNamesModified {
-            customNamesModified = modified
-            customNamesCache = NSDictionary(contentsOf: customNamesURL)?["spaces_renaming"]
-                as? [String: String] ?? [:]
-        }
-        return customNamesCache
+        String(format: Localization.labelDesktopNumber, number)
     }
 
     // MARK: - Icons
