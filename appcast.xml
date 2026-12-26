@@ -10,13 +10,18 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.6.0-nightly.729</title>
+        <title>Version 1.6.0-nightly.735</title>
         <sparkle:channel>nightly</sparkle:channel>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
-          <section data-sparkle-version="1.6.0-nightly.729">
-            <h3>Nightly (v1.6.0-nightly.729)</h3>
+          <section data-sparkle-version="1.6.0-nightly.735">
+            <h3>Nightly (v1.6.0-nightly.735)</h3>
             <ul>
+              <li>website: Animate Mission Control labels</li>
+              <li>website: Publish stable and nightly versions</li>
+              <li>spaces: Show labels in Mission Control</li>
+              <li>settings: Drop Spaces Renamer names</li>
+              <li>menubar: Drag to reorder Spaces</li>
               <li>updates: Require a signed feed</li>
             </ul>
           </section>
@@ -1200,13 +1205,13 @@ This file is signed. Run sign_update on it after every change.
           </section>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
-        <pubDate>Thu, 24 Dec 2026 03:03:43 +0000</pubDate>
+        <pubDate>Sat, 26 Dec 2026 00:59:29 +0000</pubDate>
         <enclosure
           url="https://github.com/gechr/WhichSpace/releases/download/nightly/WhichSpace.zip"
-          sparkle:version="1.6.0-nightly.729"
-          sparkle:shortVersionString="1.6.0-nightly.729"
-          sparkle:edSignature="iIoF2MYd9nOe2yt2tLP7fOGw1QuGyh2kFnr58GWU8pSGINvz51eFm7wtxFvojYrztA84IG1NqH6yG+RltrLXBQ=="
-          length="6563134"
+          sparkle:version="1.6.0-nightly.735"
+          sparkle:shortVersionString="1.6.0-nightly.735"
+          sparkle:edSignature="jdMRo5jsVeE/oUKB/GNm9BexRVn7ivYdpiNQYCAYixL73UG+9MxyVaQytHj/XvtGWemtG0uhuiNifv6dwgx6Dg=="
+          length="6716493"
           type="application/octet-stream" />
         <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       </item>
@@ -5568,6 +5573,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: COeikpLBKw49STIIkMbJu0dfY8P2y/PFY7xZGK0TMBQ/67wivNUEQd5/TfwseFPt9zN2anUcGfBnkVO8sljPBA==
-length: 254271
+edSignature: kPwLTpm22I5b52E2gDjDLxf/PLM4ioif8zJaMxMWFrlfzhgustAlUcUIIbW3MRlnwAaekq9g/jpSwJKc3888AQ==
+length: 254578
 -->
