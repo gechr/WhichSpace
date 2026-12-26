@@ -21,6 +21,8 @@ import Foundation
 ///   pane holds that setting and highlight it
 /// - `whichspace://settings?navigate=icon-size` - the same, without lighting
 ///   the row up
+/// - `whichspace://settings/extras?highlight=new&macos=27&version=1.7.0` - what
+///   the setting needs, for the alert shown when this copy does not have it
 /// - `whichspace://space/3?symbol=curlybraces&foreground=CC30E0` - style a
 ///   Space by its position on the current display, with optional
 ///   `display=M` to address another display; `emoji`, `background`,
@@ -40,6 +42,8 @@ enum URLCommand: Equatable {
     case moveWindowToSpace(number: Int, follow: Bool)
     case moveWindowRelative(goRight: Bool, follow: Bool)
     case openSettings(pane: SettingsPaneID?, focus: SettingsFocus?)
+    /// A well-formed link to a pane or setting this version does not know
+    case unavailableSetting(pane: SettingsPaneID?, requirement: SettingRequirement)
     case importSettings(URL)
     case exportSettings(URL)
     case copyDiagnostics
@@ -203,19 +207,14 @@ enum URLCommand: Equatable {
             let file = URL(fileURLWithPath: path)
             return components[0].lowercased() == "import" ? .importSettings(file) : .exportSettings(file)
         }
-        guard let values = try? queryValues(url, allowed: ["highlight", "navigate"]) else {
+        guard let values = try? queryValues(url, allowed: ["highlight", "navigate", "macos", "version"]),
+              components.count <= 1, let requirement = settingRequirement(values)
+        else {
             return nil
         }
-        var pane: SettingsPaneID?
-        switch components.count {
-        case 0:
-            break
-        case 1:
-            guard let named = SettingsPaneID.named(components[0].lowercased()) else {
-                return nil
-            }
-            pane = named
-        default:
+        let pane = components.first.flatMap { SettingsPaneID.named($0.lowercased()) }
+        let isUnknownPane = pane == nil && !components.isEmpty
+        guard !isUnknownPane || isSettingsName(components[0]) else {
             return nil
         }
 
@@ -227,10 +226,17 @@ enum URLCommand: Equatable {
             return nil
         }
         guard let raw = highlighted ?? navigated else {
-            return .openSettings(pane: pane, focus: nil)
+            return isUnknownPane
+                ? .unavailableSetting(pane: nil, requirement: requirement)
+                : .openSettings(pane: pane, focus: nil)
         }
-        guard let anchor = SettingsAnchor(rawValue: raw.lowercased()) else {
+        guard isSettingsName(raw) else {
             return nil
+        }
+        // A known setting on an unknown pane has moved since this version, so
+        // it opens where this version keeps it
+        guard let anchor = SettingsAnchor(rawValue: raw.lowercased()) else {
+            return .unavailableSetting(pane: pane, requirement: requirement)
         }
         // A pane naming a setting it does not contain has no sensible reading,
         // so reject it rather than silently picking one of the two
@@ -239,5 +245,30 @@ enum URLCommand: Equatable {
         }
         let focus: SettingsFocus = highlighted == nil ? .navigate(anchor) : .highlight(anchor)
         return .openSettings(pane: anchor.pane, focus: focus)
+    }
+
+    /// Whether the text could name a pane or setting in some version: letters,
+    /// digits and hyphens. Anything else is a malformed link, not a new name.
+    private static func isSettingsName(_ raw: String) -> Bool {
+        raw.wholeMatch(of: /[A-Za-z0-9]+(-[A-Za-z0-9]+)*/) != nil
+    }
+
+    /// Reads `macos` and `version`, or nil when either is malformed. The
+    /// version ends up in an alert, so only a plain number is accepted.
+    private static func settingRequirement(_ values: [String: String]) -> SettingRequirement? {
+        var requirement = SettingRequirement()
+        if let raw = values["macos"] {
+            guard let macOS = Int(raw), (1 ... 999).contains(macOS) else {
+                return nil
+            }
+            requirement.macOS = macOS
+        }
+        if let raw = values["version"] {
+            guard raw.wholeMatch(of: /[0-9]{1,3}(\.[0-9]{1,3}){0,2}/) != nil else {
+                return nil
+            }
+            requirement.version = raw
+        }
+        return requirement
     }
 }

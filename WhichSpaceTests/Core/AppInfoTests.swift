@@ -37,6 +37,25 @@ struct AppInfoTests {
     func unknownStampNamesNoTag() {
         #expect(AppInfo.releaseTag(for: "?") == nil)
     }
+
+    @Test("a stable build opens the stable guides")
+    func stableBuildOpensStableGuides() {
+        for version in ["1.7.0", "?"] {
+            #expect(AppInfo.guideURL("docs", for: version)?.absoluteString == "https://whichspace.app/docs/")
+        }
+    }
+
+    @Test(
+        "a nightly or development build opens the nightly guides",
+        arguments: ["1.7.0-nightly.42", "1.3.5-tip.616", "1.7.0-5-gc6e45f5", "1.7.0-dirty"]
+    )
+    func nightlyBuildOpensNightlyGuides(version: String) {
+        #expect(AppInfo.guideURL("docs", for: version)?.absoluteString == "https://whichspace.app/nightly/docs/")
+        #expect(
+            AppInfo.guideURL("permissions", for: version)?.absoluteString
+                == "https://whichspace.app/nightly/permissions/"
+        )
+    }
 }
 
 @Suite("Nightly-aware version comparison")

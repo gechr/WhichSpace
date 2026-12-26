@@ -2,15 +2,20 @@ name: docs
 
 on:
   workflow_dispatch:
+    inputs:
+      nightly:
+        description: Branch, tag or commit to publish as nightly
+        default: refs/tags/nightly
   push:
     tags:
       - 'v[0-9]*.[0-9]*.[0-9]*'
+      - nightly
 
 permissions: {}
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   # clover: provider=github id=hugo repository=gohugoio/hugo source=releases
@@ -29,10 +34,27 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - name: Checkout
+      # A deployment replaces the whole site, so every run builds both versions
+      - name: Find the latest stable version
+        id: stable
+        run: |
+          tags=$(git ls-remote --tags --refs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'v*')
+          version=$(sed -nE 's|.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' <<<"$tags" | sort -V | tail -n 1)
+          test -n "$version"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+      - name: Checkout stable
         # @clover
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/v${{ steps.stable.outputs.version }}
+          path: stable
+          persist-credentials: false
+      - name: Checkout nightly
+        # @clover
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.nightly || 'refs/tags/nightly' }}
+          path: nightly
           persist-credentials: false
       - name: Install Hugo
         run: |
@@ -42,7 +64,12 @@ jobs:
           rm hugo.tar.gz
           hugo version
       - name: Build
-        run: make -C Website build
+        run: |
+          # The version menu needs to know which pages the other version has
+          pages() { (cd "$1/Website/content" && echo *.md); }
+          HUGO_PARAMS_OTHERPAGES=$(pages nightly) make -C stable/Website build
+          HUGO_PARAMS_OTHERPAGES=$(pages stable) HUGO_PARAMS_CHANNEL=nightly HUGO_BASEURL=https://whichspace.app/nightly/ make -C nightly/Website build
+          mv nightly/Website/public stable/Website/public/nightly
       - name: Setup Pages
         # @clover
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -50,7 +77,7 @@ jobs:
         # @clover
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: 'Website/public'
+          path: 'stable/Website/public'
           name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment

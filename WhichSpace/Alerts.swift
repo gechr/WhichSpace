@@ -142,6 +142,52 @@ struct ClickToSwitchAlert {
     }
 }
 
+/// Explains why a settings link could not be followed.
+struct UnavailableSettingAlert {
+    let reason: UnavailableSetting
+
+    var detail: String {
+        switch reason {
+        case let .needsMacOS(version):
+            String(format: Localization.alertSettingRequiresMacOS, version)
+        case let .needsVersion(version):
+            String(format: Localization.alertSettingRequiresVersion, AppInfo.appName, version)
+        case .unknown:
+            String(format: Localization.alertSettingNewerVersion, AppInfo.appName)
+        }
+    }
+
+    /// Whether a new version of the app could make the setting appear
+    var offersUpdate: Bool {
+        if case .needsMacOS = reason {
+            return false
+        }
+        return true
+    }
+
+    /// Shows the alert and returns true if the user asked to update
+    func runModal() -> Bool {
+        runAlertOnMain {
+            let alert = NSAlert()
+            alert.messageText = Localization.alertSettingUnavailable
+            alert.informativeText = detail
+            alert.alertStyle = .informational
+            alert.useSmallAppIcon()
+            guard offersUpdate else {
+                alert.addButton(withTitle: Localization.buttonOK)
+                alert.runActivatedModal()
+                return false
+            }
+            alert.addButton(withTitle: Localization.buttonUpdate)
+            let cancelButton = alert.addButton(withTitle: Localization.buttonCancel)
+            // AppKit gives Escape only to a button titled Cancel in English
+            cancelButton.keyEquivalent = "\u{1b}"
+
+            return alert.runActivatedModal() == .alertFirstButtonReturn
+        }
+    }
+}
+
 /// A confirmation alert for destructive or important actions
 struct ConfirmationAlert {
     let message: String

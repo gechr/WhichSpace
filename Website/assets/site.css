@@ -11,7 +11,7 @@
   --green: light-dark(#1b7a41, #67d391);
   --pink: light-dark(#b8245f, #ff8fb8);
   --accent: var(--blue);
-  --app-icon: url("/icon.svg"); /* Navy on light and white on dark, so it stands out */
+  --app-icon: url("icon.svg"); /* Navy on light and white on dark, so it stands out */
   --dim: 0.35; /* Inactive Spaces, as in the app */
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   font: 17px/1.55 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -20,9 +20,9 @@
 
 /* Set by the theme button. Without JavaScript the system setting applies. */
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; --app-icon: url("/icon-light.svg"); }
+:root[data-theme="dark"] { color-scheme: dark; --app-icon: url("icon-light.svg"); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --app-icon: url("/icon-light.svg"); }
+  :root:not([data-theme]) { --app-icon: url("icon-light.svg"); }
 }
 
 .icon { display: inline-block; flex: none; background: var(--app-icon) center / contain no-repeat; }
@@ -60,9 +60,26 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .site-header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.6) blur(18px); border-bottom: 1px solid var(--line); }
 .site-header nav { display: flex; align-items: center; gap: 26px; height: 54px; font-size: 15px; }
 .site-header a:not(.button) { display: flex; align-items: center; gap: 7px; color: var(--quiet); font-weight: 600; text-decoration: none; }
-.site-header a:not(.button):hover, .site-header [aria-current] { color: var(--ink) !important; }
+.site-header a:not(.button):hover, .site-header .docs-link[aria-current] { color: var(--ink) !important; }
+/* An orange tint, so you can tell the nightly docs apart */
+.site-header.nightly { --tint: light-dark(#b85000, #ff9330); background: color-mix(in srgb, color-mix(in srgb, light-dark(#ff7a00, #ff7a14) 22%, var(--paper)) 86%, transparent); border-color: color-mix(in srgb, var(--tint) 38%, var(--line)); }
+.nightly .versions summary { border-color: color-mix(in srgb, var(--tint) 45%, transparent); color: var(--tint); }
+/* The search bar too, while there is room for one. The menus it and the version button open keep their usual colors. */
+@media (min-width: 821px) {
+  .nightly .search-open { border-color: color-mix(in srgb, var(--tint) 30%, transparent); background: color-mix(in srgb, var(--tint) 9%, var(--paper)); color: color-mix(in srgb, var(--tint) 45%, var(--quiet)); }
+  .nightly .search-open:hover { border-color: color-mix(in srgb, var(--tint) 55%, transparent); color: var(--ink); }
+  .nightly .search-open kbd { background: color-mix(in srgb, var(--tint) 18%, var(--paper)); }
+}
 /* Places to go on the left, tools and the download on the right */
-.site-header .docs-link { margin-right: auto; }
+.site-header .versions { position: relative; margin-right: auto; margin-left: -10px; }
+.versions summary { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--quiet); font-size: 13px; font-weight: 600; list-style: none; cursor: pointer; }
+.versions summary::-webkit-details-marker { display: none; }
+.versions summary:hover, .versions[open] summary { color: var(--ink); }
+.versions summary:focus-visible { border-radius: 99px; }
+.versions ul { position: absolute; top: calc(100% + 8px); left: 0; min-width: 130px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 13px; background: var(--raised); box-shadow: 0 12px 32px #0000002e; list-style: none; }
+.site-header .versions a { display: block; padding: 6px 11px; border-radius: 8px; color: var(--ink); font-size: 14px; line-height: 1.4; }
+.versions a:hover { background: color-mix(in srgb, var(--blue) 13%, transparent); }
+.site-header .versions [aria-current] { color: var(--blue) !important; }
 .site-header .brand { display: flex; align-items: center; gap: 9px; color: var(--ink) !important; font-weight: 600; }
 .theme, .motion { display: none; place-items: center; width: 32px; height: 32px; margin-inline: -7px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--quiet); cursor: pointer; }
 .theme:hover, .motion:hover { color: var(--ink); }
@@ -785,13 +802,17 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
 }
 @media (max-width: 430px) { .demo:has(#style-labels:checked) .menus { display: none; } .demo:has(#style-labels:checked) .menubar { justify-content: center; } .demo:has(#style-labels:checked) .clock { display: none; } .demo:has(#style-labels:checked) .spaces { margin: 0; } }
 /* The home page has its own download button, and the footer links to GitHub */
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   /* Only the magnifying glass fits */
   .search-open { width: auto; padding: 0; margin-inline: -2px; border: 0; background: none; }
   .search-open span, .search-open kbd { display: none; }
 }
-@media (max-width: 600px) { .site-header .button { display: none; } }
-@media (max-width: 380px) { .site-header .github { display: none !important; } }
+@media (max-width: 700px) { .site-header .button { display: none; } }
+/* Makes room for the version menu */
+.docs-link .short { display: none; }
+@media (max-width: 570px) { .site-header .github, .docs-link .long { display: none !important; } .docs-link .short { display: inline; } .site-header .versions { margin-left: -5px; } }
+/* Hides the name but still reads it out */
+@media (max-width: 410px) { .brand span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* The button in the header can still play them, which needs JavaScript */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }

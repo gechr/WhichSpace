@@ -165,6 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private var preferenceObservationTasks: [Task<Void, Never>] = []
     private var settingsCoordinator: SettingsWindowCoordinator?
     private var updaterController: SPUStandardUpdaterController!
+    private var isExplainingUnavailableSetting = false
+    /// Where the latest settings link points, until Settings can open there
+    private(set) var pendingSettingsDestination: SettingsDestination?
     private var isProbingChannel = false
     private var channelProbeFoundUpdate = false
     /// Reruns the channel probe when the current session ends
@@ -491,6 +494,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             userDriverDelegate: self
         )
         ScriptingHelpers.liveUpdaterSettings = updaterController.updater
+        schedulePendingSettings()
 
         // Create the status item and keep its icon in sync with renderer state
         statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -648,11 +652,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                     }
                 }
             case let .openSettings(pane, focus):
-                showSettingsWindow(pane: pane, focus: focus)
+                follow(SettingsDestination(pane: pane, focus: focus))
+            case let .unavailableSetting(pane, requirement):
+                follow(SettingsDestination(pane: pane, missing: requirement))
             }
         } catch {
             NSLog("AppDelegate: URL command failed - %@", error.localizedDescription)
         }
+    }
+
+    /// Opens Settings where a link points, once that is possible. The latest
+    /// link wins over any still waiting, and a later turn finds none left.
+    private func follow(_ destination: SettingsDestination) {
+        pendingSettingsDestination = destination
+        schedulePendingSettings()
+    }
+
+    /// A link that launches the app arrives before the updater exists, and
+    /// Settings built without it would show update toggles that do nothing.
+    /// Launching calls this again once the updater is running.
+    ///
+    /// A run loop block, unlike a main queue one, lets the menu bar icon keep
+    /// updating while the alert is up.
+    private func schedulePendingSettings() {
+        guard updaterController != nil, pendingSettingsDestination != nil, !isExplainingUnavailableSetting else {
+            return
+        }
+        RunLoop.main.perform { [weak self] in
+            MainActor.assumeIsolated {
+                self?.openPendingSettings()
+            }
+        }
+    }
+
+    private func openPendingSettings() {
+        guard let destination = pendingSettingsDestination else {
+            return
+        }
+        pendingSettingsDestination = nil
+        showSettingsWindow(pane: destination.pane, focus: destination.focus)
+        guard let problem = destination.problem else {
+            return
+        }
+        // Links opened while the alert is up wait for it to close
+        isExplainingUnavailableSetting = true
+        let wantsUpdate = UnavailableSettingAlert(reason: problem).runModal()
+        isExplainingUnavailableSetting = false
+        if wantsUpdate {
+            actionHandler.checkForUpdates()
+        }
+        schedulePendingSettings()
     }
 
     // MARK: - Observation

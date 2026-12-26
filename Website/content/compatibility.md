@@ -49,12 +49,14 @@ On macOS 27.3 and later, both actions need [system-wide access](permissions.md) 
 
 ## Reorder Spaces {#reorder-spaces macos="27+"}
 
-Turn on <app-ui to="menubar/show-all-spaces">Show every Space</app-ui> to [drag Spaces in the menu bar](mouse.md#reorder-spaces). You need at least two visible Desktops on the same Display. A full-screen app or Split View on that Display prevents reordering, even if its icon is hidden.
+Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui> to [drag Spaces in the menu bar](mouse.md#reorder-spaces). You need at least two visible Desktops on the same Display. A full-screen app or Split View on that Display prevents reordering, even if its icon is hidden.
 
 Each Display has its own group. Dragging past the divider stops at the edge of the original group.
 
 ## Mission Control labels {#mission-control macos="27+"}
 
-[Menu bar labels](appearance.md#labels) work on every supported version. On macOS 27 and later, they also appear in Mission Control. To see the macOS titles there instead, turn off <app-ui to="extras/mission-control-labels">Show labels in Mission Control</app-ui>.
+[Menu bar labels](appearance.md#labels) work on every supported version. On macOS 27 and later, they also appear in Mission Control.
+
+<app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
 
 A Space without a [custom label, symbol or emoji](appearance.md#mission-control) shows its number instead.

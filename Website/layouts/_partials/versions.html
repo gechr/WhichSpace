@@ -1,0 +1,13 @@
+{{- /* Links to this page in the stable and nightly docs, or to the start of the docs if the other version has no such page */ -}}
+{{- $path := cond (eq .Kind "404") "" (strings.TrimPrefix (relURL "") .RelPermalink) -}}
+{{- $other := $path -}}
+{{- with .File }}{{ with site.Params.otherPages }}{{ if not (in (split . " ") $.File.LogicalName) }}{{ $other = "docs/" }}{{ end }}{{ end }}{{ end -}}
+{{- $root := strings.TrimSuffix "nightly/" (relURL "") -}}
+{{- $nightly := eq site.Params.channel "nightly" -}}
+<details class="versions">
+  <summary><span class="sr">Version: </span>{{ cond $nightly "Nightly" "Stable" }}<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg></summary>
+  <ul{{ if eq $other $path }} data-same-page{{ end }}>
+    <li><a href="{{ $root }}{{ cond $nightly $other $path }}"{{ if not $nightly }} aria-current="true"{{ end }}>Stable</a></li>
+    <li><a href="{{ $root }}nightly/{{ cond $nightly $path $other }}"{{ if $nightly }} aria-current="true"{{ end }}>Nightly</a></li>
+  </ul>
+</details>

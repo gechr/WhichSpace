@@ -11,6 +11,9 @@
     {{- if ne .Kind "404" }}
     <link rel="canonical" href="{{ .Permalink }}">
     {{- end }}
+    {{- if eq site.Params.channel "nightly" }}
+    <meta name="robots" content="noindex">
+    {{- end }}
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ .Description }}">
@@ -35,9 +38,9 @@
     <script type="application/ld+json">{{ $app | jsonify | safeJS }}</script>
     {{- end }}
     {{- /* Google Search and older browsers can't use the SVG. The size keeps Chrome from choosing the .ico over it. */}}
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
+    <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
     {{- /* Runs before the first paint, so a saved theme never flashes the other one */}}
     <script>
       (() => {
@@ -67,10 +70,11 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header{{ if eq site.Params.channel "nightly" }} nightly{{ end }}">
       <nav class="wrap" aria-label="Main">
-        <a class="brand" href="/">{{ partial "icon.html" 24 }}WhichSpace</a>
-        <a class="docs-link" href="/docs/"{{ if .IsPage }} aria-current="true"{{ end }}>Documentation</a>
+        <a class="brand" href="{{ "" | relURL }}">{{ partial "icon.html" 24 }}<span>WhichSpace</span></a>
+        <a class="docs-link" href="{{ "docs/" | relURL }}"{{ if .IsPage }} aria-current="true"{{ end }}><span class="long">Documentation</span><span class="short">Docs</span></a>
+        {{ partial "versions.html" . }}
         <button class="search-open" type="button" aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
           <span>Search</span>
@@ -102,8 +106,8 @@
       <div class="wrap">
         <p>WhichSpace is free, open source and <a href="{{ site.Params.repository }}/blob/main/LICENSE">MIT licensed</a>.</p>
         <nav aria-label="Footer">
-          <a href="/docs/">Documentation</a>
-          <a href="/permissions/">Permissions</a>
+          <a href="{{ "docs/" | relURL }}">Documentation</a>
+          <a href="{{ "permissions/" | relURL }}">Permissions</a>
           <a href="{{ site.Params.repository }}/releases">Release notes</a>
           <a href="{{ site.Params.repository }}/issues/new/choose">Report a problem</a>
         </nav>

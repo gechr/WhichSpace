@@ -40,7 +40,7 @@ Two more clicks always work, whatever you choose above:
 
 {{< mouse-demo reorder >}}
 
-Turn on <app-ui to="menubar/show-all-spaces">Show every Space</app-ui>, then drag a Space left or right in the menu bar. The other icons slide aside to show where it will land. Release to change the order in Mission Control, or drag down out of the menu bar to cancel.
+Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui>, then drag a Space left or right in the menu bar. The other icons slide aside to show where it will land. Release to change the order in Mission Control, or drag down out of the menu bar to cancel.
 
 Each Display has its own group. Dragging past either end stops at the first or last Space in that group. You can't move a Space to another Display or reorder a group that includes a full-screen app or Split View.
 
@@ -52,11 +52,13 @@ On macOS 27.0-27.2, turn on WhichSpace under [Device Control and Data Access](co
 
 Middle-click works well for this, as it's hard to press by accident:
 
-1. In WhichSpace settings, go to <app-ui to="mouse/click">Mouse → Click</app-ui>
-2. Set <app-ui to="mouse/middle-click">Middle-click</app-ui> to <app-ui>Close Space</app-ui>
+1. In WhichSpace settings, go to <app-ui to="mouse/middle-click">Mouse → Click → Middle-click</app-ui>
+2. Choose <app-ui>Close Space</app-ui>
 3. Middle-click any Space in the menu bar to close it
 
-Windows on that Space move to another one. If there are any, WhichSpace asks before closing it. To skip the question, turn off <app-ui to="mouse/confirm-close-space">Confirm closing Spaces</app-ui>
+Windows on that Space move to another one. If there are any, WhichSpace asks before closing it.
+
+<app-ui to="mouse/confirm-close-space">Mouse → Behavior → Confirm closing Spaces</app-ui> controls whether it asks.
 
 You can't close the Space you're on, the last Desktop on a Display, or a full-screen app's Space.
 
@@ -67,7 +69,7 @@ You can't close the Space you're on, the last Desktop on a Display, or a full-sc
 
 {{< mouse-demo scroll >}}
 
-Turn on <app-ui to="mouse/vertical-scroll">Vertical</app-ui>, <app-ui to="mouse/horizontal-scroll">Horizontal</app-ui> or both under <app-ui to="mouse/scroll">Mouse → Scroll</app-ui>, then scroll over the menu bar icon to switch Spaces.
+Turn on <app-ui to="mouse/vertical-scroll">Mouse → Scroll → Vertical</app-ui>, <app-ui to="mouse/horizontal-scroll">Mouse → Scroll → Horizontal</app-ui> or both, then scroll over the menu bar icon to switch Spaces.
 
 <div class="actions purple">
 

@@ -90,14 +90,26 @@ enum AppInfo {
     static let website = "https://whichspace.app"
 
     static var documentationURL: URL? {
-        URL(string: "\(website)/docs/")
+        guideURL("docs", for: version)
+    }
+
+    /// A page of the guides that match the given build. Nightlies have their
+    /// own copy, which covers what no release has yet.
+    static func guideURL(_ page: String, for version: String) -> URL? {
+        URL(string: "\(website)/\(isNightlyOrDevelopment(version) ? "nightly/" : "")\(page)/")
+    }
+
+    /// Whether the version is a nightly or a development build. Both carry a
+    /// suffix after the number of the release they build on.
+    static func isNightlyOrDevelopment(_ version: String) -> Bool {
+        version.contains("-")
     }
 
     static var permissionGuideURL: URL? {
         guard SpaceControlPermission.current == .protectionOverride else {
             return nil
         }
-        return URL(string: "\(website)/permissions/")
+        return guideURL("permissions", for: version)
     }
 
     /// Release page for the running build, or the release list when the stamp
@@ -396,6 +408,10 @@ enum Localization {
     static let alertDuplicateShortcutDetail = String(localized: "alert_duplicate_shortcut_detail")
     static let alertExportFailed = String(localized: "alert_export_failed")
     static let alertImportFailed = String(localized: "alert_import_failed")
+    static let alertSettingNewerVersion = String(localized: "alert_setting_newer_version")
+    static let alertSettingRequiresMacOS = String(localized: "alert_setting_requires_macos")
+    static let alertSettingRequiresVersion = String(localized: "alert_setting_requires_version")
+    static let alertSettingUnavailable = String(localized: "alert_setting_unavailable")
     static let alertSpaceSwipeGestureDetail = String(localized: "alert_space_swipe_gesture_detail")
     static let alertSpaceSwipeGestureTitle = String(localized: "alert_space_swipe_gesture_title")
     static let bannerAccessibilityDetail: String = {
@@ -419,6 +435,7 @@ enum Localization {
     static let buttonResetAll = String(localized: "button_reset_all")
     static let buttonSwap = String(localized: "button_swap")
     static let buttonTurnOn = String(localized: "button_turn_on")
+    static let buttonUpdate = String(localized: "button_update")
     static let buttonUseClassicSwitching = String(localized: "button_use_classic_switching")
     static let colorBlack = String(localized: "color_black")
     static let colorBlue = String(localized: "color_blue")

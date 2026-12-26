@@ -401,13 +401,34 @@ final class AppDelegateActionsTests: XCTestCase {
         XCTAssertEqual(prompt.count, 1)
     }
 
+    // MARK: - Settings Links
+
+    /// The updater never starts in a test, which is also the state a link
+    /// finds when it launches the app.
+    func testSettingsLinksWaitForUpdaterAndLatestWins() throws {
+        let localSut = makeDelegate(trusted: true)
+        let known = try XCTUnwrap(URL(string: "whichspace://settings/general"))
+        let unknown = try XCTUnwrap(URL(string: "whichspace://settings/mouse?highlight=not-a-setting"))
+        let malformed = try XCTUnwrap(URL(string: "whichspace://settings?highlight=not%20a%20setting"))
+
+        localSut.application(NSApp, open: [unknown, known])
+        XCTAssertEqual(localSut.pendingSettingsDestination, SettingsDestination(pane: .general))
+
+        localSut.application(NSApp, open: [unknown, malformed])
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        XCTAssertEqual(
+            localSut.pendingSettingsDestination,
+            SettingsDestination(pane: .mouse, missing: SettingRequirement())
+        )
+    }
+
     // MARK: - Accessibility Request
 
     func testPermissionGuideMatchesBundledAlertAndWebsite() throws {
         let alert = ActionHandler.makeAccessibilityPermissionAlert()
         if #available(macOS 27.3, *) {
             let guide = try XCTUnwrap(AppInfo.permissionGuideURL)
-            XCTAssertEqual(guide.absoluteString, AppInfo.website + "/permissions/")
+            XCTAssertEqual(guide, AppInfo.guideURL("permissions", for: AppInfo.version))
             let root = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
                 .deletingLastPathComponent()

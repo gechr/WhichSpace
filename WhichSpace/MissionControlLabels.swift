@@ -114,8 +114,10 @@ final class MissionControlLabels {
 
     /// Before macOS 27 the previews have no windows, which leaves nothing to
     /// follow while they move.
+    nonisolated static let minimumMacOS = 27
+
     nonisolated static var isSupported: Bool {
-        ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
+        ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= minimumMacOS
     }
 
     /// Listens for Mission Control. The setting is read on each event, so

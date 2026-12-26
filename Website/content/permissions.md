@@ -83,4 +83,4 @@ No. [Existing access carries over](https://developer.apple.com/documentation/mac
 
 ## How do I turn access off?
 
-In <mac-ui>System & App Protection Override</mac-ui>, select <mac-ui class="dialog">WhichSpace.app</mac-ui> and click `-`
+In <mac-ui>System & App Protection Override</mac-ui>, select <mac-ui class="dialog">WhichSpace.app</mac-ui> and click `–`

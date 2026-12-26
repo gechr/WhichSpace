@@ -17,4 +17,4 @@ Pick one of the sounds that come with macOS, or add your own.
 
 1. Create the `~/Library/Sounds` directory (if it doesn't already exist)
 2. Copy your sound file into the directory
-3. The sound will appear under <app-ui>User</app-ui> in the <app-ui to="spaces/sound">Sound</app-ui> menu
+3. The sound will appear under <app-ui>User</app-ui> in the <app-ui to="spaces/sound">Spaces → Sound</app-ui> menu

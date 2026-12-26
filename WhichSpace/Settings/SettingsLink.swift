@@ -28,6 +28,11 @@ enum SettingsPaneID: String, CaseIterable {
         self != .extras || ExtrasPane.isAvailable
     }
 
+    /// The macOS version the pane needs, when later than the app's own minimum.
+    var minimumMacOS: Int? {
+        self == .extras ? MissionControlLabels.minimumMacOS : nil
+    }
+
     /// The SF Symbol above the pane's name in the toolbar.
     var symbolName: String {
         switch self {
@@ -207,6 +212,68 @@ enum SettingsAnchor: String, CaseIterable {
             .extras
         }
     }
+}
+
+// MARK: - SettingRequirement
+
+/// What a linked setting needs, as `macos=27&version=1.7.0` in the link. It
+/// lets a copy too old to know the setting say what would make it appear.
+struct SettingRequirement: Equatable {
+    var macOS: Int?
+    var version: String?
+
+    /// Why the setting cannot be shown on this system.
+    ///
+    /// A nightly is numbered after the release it builds on, so 1.6.0-nightly.950
+    /// may hold what ships in 1.7.0. A newer nightly could be all it takes, so
+    /// no version is named to anyone running one, or a development build.
+    func unmet(macOS currentMacOS: Int, version currentVersion: String) -> UnavailableSetting {
+        if let macOS, macOS > currentMacOS {
+            return .needsMacOS(macOS)
+        }
+        if let version, !AppInfo.isNightlyOrDevelopment(currentVersion),
+           currentVersion.compare(version, options: .numeric) == .orderedAscending
+        {
+            return .needsVersion(version)
+        }
+        return .unknown
+    }
+}
+
+/// Where a settings link leads on this system, and what to explain there.
+struct SettingsDestination: Equatable {
+    let pane: SettingsPaneID?
+    let focus: SettingsFocus?
+    let problem: UnavailableSetting?
+
+    /// - Parameter requirement: What the link says the setting needs, when
+    ///   this version does not know the setting.
+    init(
+        pane: SettingsPaneID?,
+        focus: SettingsFocus? = nil,
+        missing requirement: SettingRequirement? = nil,
+        macOS: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+        version: String = AppInfo.version
+    ) {
+        // What this version knows about its own pane beats what the link says
+        if let minimum = pane?.minimumMacOS, minimum > macOS {
+            self.pane = nil
+            self.focus = nil
+            problem = .needsMacOS(minimum)
+        } else {
+            self.pane = pane
+            self.focus = focus
+            problem = requirement?.unmet(macOS: macOS, version: version)
+        }
+    }
+}
+
+/// Why a settings link leads nowhere.
+enum UnavailableSetting: Equatable {
+    case needsMacOS(Int)
+    case needsVersion(String)
+    /// Most likely added in a later version, but the link does not say which
+    case unknown
 }
 
 // MARK: - SettingsFocus

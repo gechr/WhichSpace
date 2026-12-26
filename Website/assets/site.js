@@ -29,6 +29,24 @@ systemDark.addEventListener("change", () => {
   if (!saved) showTheme(systemTheme());
 });
 
+// Version menu. Switching keeps the section you are on.
+const versions = document.querySelector(".versions");
+versions.addEventListener("toggle", () => {
+  for (const link of versions.querySelectorAll("[data-same-page] a, a[aria-current]")) link.hash = location.hash;
+});
+document.addEventListener("click", (event) => {
+  // Choosing the version you are on may only scroll, so that closes the menu too
+  if (!versions.contains(event.target) || event.target.closest(".versions a")) versions.open = false;
+});
+versions.addEventListener("focusout", ({ relatedTarget }) => {
+  if (relatedTarget && !versions.contains(relatedTarget)) versions.open = false;
+});
+versions.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !versions.open) return;
+  versions.open = false;
+  versions.querySelector("summary").focus();
+});
+
 // Freezes every animation where it is, on this page and the next
 const motionButton = document.querySelector(".motion");
 if (motionButton) {

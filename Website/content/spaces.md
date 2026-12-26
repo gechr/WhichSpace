@@ -9,16 +9,16 @@ searchWords: [monitor, screen, virtual desktop, workspace]
 
 ## Show only the active Space, or every Space
 
-With <app-ui to="menubar/show-all-spaces">Show every Space</app-ui> on, each Space gets its own icon in the menu bar. With it off, you see only the one you're on.
+<app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui> gives each Space its own icon in the menu bar. With it off, you see only the one you're on.
 
 {{< modes-demo >}}
 
 > [!TIP]
-> Set how dim inactive Spaces are with the <app-ui to="menubar/dim-inactive-spaces">Inactive Space opacity</app-ui> slider
+> <app-ui to="menubar/dim-inactive-spaces">Menu Bar → Spaces → Inactive Space opacity</app-ui> sets how dim inactive Spaces are.
 
 ## Hide empty Spaces
 
-With <app-ui to="menubar/hide-empty-spaces">Hide empty Spaces</app-ui> on, a Space with no open windows disappears from the menu bar. It comes back when you open a window there.
+<app-ui to="menubar/hide-empty-spaces">Menu Bar → Spaces → Hide empty Spaces</app-ui> removes a Space from the menu bar when it has no open windows. It comes back when you open a window there.
 
 {{< empty-demo >}}
 
@@ -38,7 +38,7 @@ You can also [drag Spaces to reorder them](mouse.md#reorder-spaces), [scroll thr
 
 ## Include Spaces from other Displays
 
-Show Spaces from every Display, or just the current one, with <app-ui to="menubar/show-all-displays">Show Spaces from other Displays</app-ui>
+<app-ui to="menubar/show-all-displays">Menu Bar → Spaces → Show Spaces from other Displays</app-ui> adds the Spaces on your other Displays. With it off, you see only the current Display's.
 
 {{< displays-demo >}}
 
@@ -46,14 +46,14 @@ Show Spaces from every Display, or just the current one, with <app-ui to="menuba
 > macOS allows an app only one menu bar item, mirrored on every Display, so WhichSpace cannot show a different number on each Display. This setting draws every Display's Spaces into that one item.
 
 > [!TIP]
-> A vertical separator is shown between Displays - change it with <app-ui to="menubar/separator-style">Separator style</app-ui>
+> <app-ui to="menubar/separator-style">Menu Bar → Spaces → Separator style</app-ui> changes the vertical separator between Displays.
 
 > [!TIP]
-> Full-screen apps are shown as their app icon (or `F`) - hide them with <app-ui to="menubar/hide-fullscreen-apps">Hide full-screen applications</app-ui>
+> <app-ui to="menubar/hide-fullscreen-apps">Menu Bar → Spaces → Hide full-screen applications</app-ui> hides full-screen apps, which are otherwise shown as their app icon (or `F`).
 
 ## Choose how Displays are numbered
 
-With more than one Display, <app-ui to="menubar/local-space-numbers">Numbering</app-ui> offers three ways to number your Spaces:
+With more than one Display, <app-ui to="menubar/local-space-numbers">Menu Bar → Appearance → Numbering</app-ui> offers three ways to number your Spaces:
 
 - <mac-ui class="dialog">Across Displays</mac-ui> carries on from one Display to the next
 - <mac-ui class="dialog">Screen order</mac-ui> does the same, but counts Displays in the order macOS lists them - try it if your numbers don't match <mac-ui>Mission Control</mac-ui>

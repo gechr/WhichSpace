@@ -212,15 +212,132 @@ struct URLCommandsTests {
 
     @Test("unsupported settings URLs are rejected")
     func unsupportedSettingsURLsAreRejected() {
-        #expect(parse("whichspace://settings/nowhere") == nil)
         #expect(parse("whichspace://settings/general/extra") == nil)
-        #expect(parse("whichspace://settings?highlight=nothing") == nil)
-        #expect(parse("whichspace://settings?navigate=nothing") == nil)
+        #expect(parse("whichspace://settings?highlight=") == nil)
+        #expect(parse("whichspace://settings?unknown=icon-size") == nil)
         // The pane does not hold that setting, so neither reading is right
         #expect(parse("whichspace://settings/general?highlight=icon-size") == nil)
         #expect(parse("whichspace://settings/general?navigate=icon-size") == nil)
         // The two forms ask for opposite treatment of the same row
         #expect(parse("whichspace://settings?highlight=icon-size&navigate=icon-size") == nil)
+    }
+
+    @Test("a pane or setting this version does not know is reported")
+    func unknownSettingsAreReported() {
+        let none = SettingRequirement()
+        #expect(parse("whichspace://settings/nowhere") == .unavailableSetting(pane: nil, requirement: none))
+        #expect(
+            parse("whichspace://settings/nowhere?highlight=nothing")
+                == .unavailableSetting(pane: nil, requirement: none)
+        )
+        #expect(parse("whichspace://settings?navigate=nothing") == .unavailableSetting(pane: nil, requirement: none))
+        #expect(
+            parse("whichspace://settings/mouse?highlight=nothing&macos=27&version=1.7.0")
+                == .unavailableSetting(pane: .mouse, requirement: SettingRequirement(macOS: 27, version: "1.7.0"))
+        )
+    }
+
+    @Test("a known setting opens whatever the link says it needs")
+    func knownSettingIgnoresRequirement() {
+        #expect(
+            parse("whichspace://settings/menubar?highlight=icon-size&macos=99&version=99.0")
+                == .openSettings(pane: .menuBar, focus: .highlight(.iconSize))
+        )
+        // The setting has moved to a pane this version does not have
+        #expect(
+            parse("whichspace://settings/nowhere?highlight=icon-size")
+                == .openSettings(pane: .menuBar, focus: .highlight(.iconSize))
+        )
+    }
+
+    @Test(
+        "malformed requirements are rejected",
+        arguments: [
+            "macos=27&MACOS=28",
+            "version=1.7.0&Version=1.8.0",
+            "macos=",
+            "macos=old",
+            "macos=0",
+            "version=",
+            "version=v1.7.0",
+            "version=1.7.0%20or%20call%20us",
+        ]
+    )
+    func malformedRequirementsAreRejected(query: String) {
+        #expect(parse("whichspace://settings?highlight=nothing&\(query)") == nil)
+    }
+
+    @Test(
+        "text that could not name a setting is rejected",
+        arguments: [
+            "settings?highlight=%20",
+            "settings?highlight=bad%2Fname",
+            "settings?highlight=-a",
+            "settings/bad%20pane",
+        ]
+    )
+    func malformedNamesAreRejected(path: String) {
+        #expect(parse("whichspace://\(path)") == nil)
+    }
+
+    @Test("a pane this macOS cannot show names the macOS it needs, whatever the link says")
+    func hiddenPaneNamesItsOwnRequirement() {
+        let expected = UnavailableSetting.needsMacOS(27)
+        let hints = [nil, SettingRequirement(), SettingRequirement(version: "9.0"), SettingRequirement(macOS: 99)]
+        for hint in hints {
+            let destination = SettingsDestination(
+                pane: .extras, focus: .highlight(.missionControlLabels), missing: hint, macOS: 26, version: "1.7.0"
+            )
+            #expect(destination.problem == expected)
+            #expect(destination.pane == nil)
+            #expect(destination.focus == nil)
+        }
+    }
+
+    @Test("a setting opens without explanation where it is available")
+    func availableSettingHasNoProblem() {
+        let focus = SettingsFocus.highlight(.missionControlLabels)
+        let destination = SettingsDestination(pane: .extras, focus: focus, macOS: 27, version: "1.7.0")
+        #expect(destination.pane == .extras)
+        #expect(destination.focus == focus)
+        #expect(destination.problem == nil)
+    }
+
+    @Test("an unknown setting opens its pane and explains what is missing")
+    func unknownSettingOpensItsPane() {
+        let destination = SettingsDestination(
+            pane: .extras, missing: SettingRequirement(version: "2.0.0"), macOS: 27, version: "1.7.0"
+        )
+        #expect(destination.pane == .extras)
+        #expect(destination.problem == .needsVersion("2.0.0"))
+    }
+
+    @Test("the unmet requirement names macOS first, then the app version")
+    func unmetRequirement() {
+        let both = SettingRequirement(macOS: 27, version: "1.7.0")
+        #expect(both.unmet(macOS: 26, version: "1.6.0") == .needsMacOS(27))
+        #expect(both.unmet(macOS: 27, version: "1.6.0") == .needsVersion("1.7.0"))
+        #expect(SettingRequirement(version: "1.10.0").unmet(macOS: 27, version: "1.9.0") == .needsVersion("1.10.0"))
+        // New enough for the link, so the version it names is no help
+        #expect(both.unmet(macOS: 27, version: "1.7.0") == .unknown)
+        #expect(SettingRequirement().unmet(macOS: 27, version: "1.6.0") == .unknown)
+    }
+
+    @Test(
+        "a nightly or development build is not told to wait for a release",
+        arguments: ["1.6.0-nightly.950", "1.6.0-tip.950", "1.7.0-nightly.990", "1.6.0-5-gc6e45f5-dirty"]
+    )
+    func unmetRequirementOnNightly(version: String) {
+        let both = SettingRequirement(macOS: 27, version: "1.7.0")
+        #expect(both.unmet(macOS: 27, version: version) == .unknown)
+        #expect(both.unmet(macOS: 26, version: version) == .needsMacOS(27))
+    }
+
+    @Test("only an app update is offered from the alert")
+    func alertOffersUpdate() {
+        #expect(UnavailableSettingAlert(reason: .needsVersion("1.7.0")).offersUpdate)
+        #expect(UnavailableSettingAlert(reason: .unknown).offersUpdate)
+        #expect(!UnavailableSettingAlert(reason: .needsMacOS(27)).offersUpdate)
     }
 
     // MARK: - Space appearance

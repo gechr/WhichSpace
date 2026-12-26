@@ -25,13 +25,13 @@ Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</
 
 <img src="/images/PickerSymbol.png" width="560" alt="The symbol picker">
 
-The same section has every <app-ui to="spaces/emoji">Emoji</app-ui>, with a choice of skin tones.
+<app-ui to="spaces/emoji">Spaces → Glyph → Emoji</app-ui> has every emoji, with a choice of skin tones.
 
 <img src="/images/PickerEmoji.png" width="560" alt="The emoji picker, with a choice of skin tones">
 
 ## Badges
 
-A badge is a single small character beside the Space number - add one under <app-ui to="spaces/badge">Spaces → Badge</app-ui>
+<app-ui to="spaces/badge">Spaces → Badge</app-ui> adds a single small character beside the Space number.
 
 {{< badge-examples >}}
 
@@ -42,7 +42,7 @@ A badge is a single small character beside the Space number - add one under <app
 
 ## Labels
 
-Call a Space "Work" or "Mail" instead of 1 or 2 - type its name under <app-ui to="spaces/space-label">Spaces → Label</app-ui>
+<app-ui to="spaces/space-label">Spaces → Label</app-ui> lets you call a Space "Work" or "Mail" instead of 1 or 2.
 
 <img src="/images/SectionLabel.png" width="560" alt="Label settings">
 
@@ -56,7 +56,9 @@ Call a Space "Work" or "Mail" instead of 1 or 2 - type its name under <app-ui to
 
 ## Labels in Mission Control {#mission-control macos="27+"}
 
-Mission Control shows your labels in place of the Desktop titles. To see the macOS titles again, turn off <app-ui to="extras/mission-control-labels">Show labels in Mission Control</app-ui>.
+Mission Control shows your labels in place of the Desktop titles.
+
+<app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
 
 Each label looks the way it does in the menu bar, with the same colors, symbols, emojis, badges and fonts. A Space without a label, symbol or emoji shows its number, as it does in the menu bar.
 
@@ -67,12 +69,12 @@ Check [which permission your macOS version needs](compatibility.md#permissions).
 
 ## Size
 
-If the icons take up too much room, or are hard to read, change their size and padding under <app-ui to="menubar/icon-size">Menu Bar → Appearance</app-ui>
+<app-ui to="menubar/icon-size">Menu Bar → Appearance</app-ui> changes the size and padding of the icons, if they take up too much room or are hard to read.
 
 {{< size-demo >}}
 
 ## Fonts
 
-Set the typeface for one Space, or for all of them, under <app-ui to="spaces/font">Spaces → Font</app-ui>
+<app-ui to="spaces/font">Spaces → Font</app-ui> sets the typeface, for one Space or for all of them.
 
 {{< font-demo >}}

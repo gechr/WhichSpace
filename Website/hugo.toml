@@ -5,6 +5,9 @@ disableKinds = ["taxonomy", "term", "rss"]
 enableRobotsTXT = true
 
 [params]
+# The docs workflow builds the site twice, and sets these each time
+channel = "stable" # Or "nightly"
+otherPages = "" # The content files in the other version. Empty means the same ones as here.
 repository = "https://github.com/gechr/WhichSpace"
 download = "https://github.com/gechr/WhichSpace/releases/latest/download/WhichSpace.zip"
 
