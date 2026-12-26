@@ -21,9 +21,9 @@ concurrency:
 
 env:
   # clover: provider=github id=hugo repository=gohugoio/hugo source=releases
-  HUGO_VERSION: "0.173.0"
+  HUGO_VERSION: "0.173.1"
   # clover: from=hugo value=sha256 pattern=hugo_<version>_linux-amd64.tar.gz
-  HUGO_SHA256: "9fbb26f0856f77526827852818a34afd336b7739cbb48a9780177741dd596f22"
+  HUGO_SHA256: "0cc7262712d5e0da6a391c2d50d5aad54c49a7a42cb5e26c34a0ff7621eb3ab7"
 
 jobs:
   publish:

@@ -1,4 +1,4 @@
-// Theme and pause buttons, demo clock, copy buttons and search. Everything else on the site works without JavaScript.
+// Theme and pause buttons, demo clock and dragging, copy buttons and search. Everything else on the site works without JavaScript.
 const root = document.documentElement;
 const themeButton = document.querySelector(".theme");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -170,6 +170,102 @@ if (clock) {
   new ResizeObserver(() => {
     if (clock.offsetWidth) demo.style.setProperty("--clock", `${clock.offsetWidth}px`);
   }).observe(clock);
+}
+
+// Drag a Space in the demo's menu bar to reorder it. The rules are the app's own, from SpaceReorder.swift.
+const spaces = document.querySelector(".demo .spaces");
+if (spaces) {
+  const THRESHOLD = 6;
+  // How far the pointer can drift out of the menu bar before the drag cancels
+  const SLACK = 20;
+  let justDragged = false;
+  let pending;
+
+  // The hint above the menu bar has done its job. The page checks the date when it opens, and shows it again after a week.
+  const hideHint = () => {
+    spaces.closest(".demo").classList.add("interacted");
+    try {
+      localStorage.setItem("interacted", Date.now());
+    } catch {}
+  };
+
+  spaces.addEventListener("pointerdown", (down) => {
+    const held = down.target.closest(".tile");
+    if (!held || down.button || !down.isPrimary || down.metaKey || down.ctrlKey || down.altKey || down.shiftKey) return;
+    // A mouse and a finger can both be down, but only one of them drags
+    if (spaces.classList.contains("dragging")) return;
+    pending?.abort();
+    const tiles = [...spaces.querySelectorAll(".tile")];
+    const slots = tiles.map((tile) => tile.getBoundingClientRect());
+    const bar = spaces.closest(".menubar").getBoundingClientRect();
+    const gap = slots[1].left - slots[0].right;
+    const from = tiles.indexOf(held);
+    const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+    const listeners = new AbortController();
+    pending = listeners;
+    // Pressing a Space takes the focus away before the drop can give it back
+    const focused = spaces.contains(document.activeElement) && document.activeElement;
+    const { signal } = listeners;
+    let dragging = false;
+    let to = from;
+
+    const move = ({ clientX, clientY }) => {
+      const offset = clientX - down.clientX;
+      if (!dragging) {
+        if (Math.abs(offset) < THRESHOLD) return;
+        dragging = true;
+        hideHint();
+        spaces.setPointerCapture(down.pointerId);
+        spaces.classList.add("dragging");
+        held.classList.add("held");
+      }
+      const inMenuBar = clientY >= bar.top - SLACK && clientY <= bar.bottom + SLACK;
+      // Past either end still means the first or last Space
+      to = inMenuBar ? Math.max(0, slots.findLastIndex((slot) => clientX >= slot.left - gap / 2)) : from;
+      tiles.forEach((tile, i) => {
+        const aside = i > from && i <= to ? -1 : i < from && i >= to ? 1 : 0;
+        tile.style.translate = `${aside * (slots[from].width + gap)}px`;
+      });
+      held.style.translate = `${clamp(offset, slots[0].left - slots[from].left, slots.at(-1).right - slots[from].right)}px`;
+    };
+
+    const finish = (target) => {
+      listeners.abort();
+      if (!dragging) return;
+      const { left } = held.getBoundingClientRect();
+      spaces.classList.remove("dragging");
+      held.classList.remove("held");
+      for (const tile of tiles) tile.style.translate = "";
+      if (target !== from) {
+        if (target > from) tiles[target].after(held);
+        else tiles[target].before(held);
+        // Numbers count from the left. Everything else stays with its Space.
+        [...spaces.querySelectorAll(".tile")].forEach((tile, i) => {
+          tile.querySelector(".number").textContent = i + 1;
+          tile.querySelector("input").setAttribute("aria-label", `Space ${i + 1}, ${tile.querySelector(".label").textContent}`);
+        });
+      }
+      if (focused) focused.focus({ preventScroll: true });
+      if (root.dataset.motion !== "paused") {
+        held.animate({ translate: [`${left - held.getBoundingClientRect().left}px`, "0px"] }, { duration: 140, easing: "ease-out" });
+      }
+      // Letting go also counts as a click, which would switch Space
+      justDragged = true;
+      setTimeout(() => (justDragged = false));
+    };
+
+    document.addEventListener("pointermove", (event) => event.pointerId === down.pointerId && move(event), { signal });
+    document.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== down.pointerId) return;
+      // Letting go counts where it happens, which can be past the last move
+      if (dragging) move(event);
+      finish(to);
+    }, { signal });
+    document.addEventListener("pointercancel", (event) => event.pointerId === down.pointerId && finish(from), { signal });
+  });
+
+  // Arrow keys count as clicks too
+  spaces.addEventListener("click", (event) => (justDragged ? event.preventDefault() : hideHint()), { capture: true });
 }
 
 // Search. The index is fetched the first time it opens.

@@ -57,11 +57,10 @@
         // Until it plays, each demo shows the frame that explains it best
         if (motion === "paused") document.documentElement.dataset.still = "";
         {{- if .IsHome }}
-        // The "click me" hint shows at most once a day
+        // The "click or drag" hint shows until the visitor does either, then stays away for a week
         try {
-          const shown = Number(localStorage.getItem("seen"));
-          if (Date.now() - shown < 86_400_000) document.documentElement.dataset.seen = "";
-          else localStorage.setItem("seen", Date.now());
+          const interacted = Number(localStorage.getItem("interacted"));
+          if (Date.now() - interacted < 7 * 86_400_000) document.documentElement.dataset.interacted = "";
         } catch {}
         {{- end }}
       })();

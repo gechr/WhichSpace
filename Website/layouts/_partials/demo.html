@@ -1,14 +1,15 @@
-{{- /* A working menu bar. Radio buttons and :has() drive it, so it needs no JavaScript. */ -}}
+{{- /* A working menu bar. Radio buttons and :has() drive it, so only dragging needs JavaScript. */ -}}
 {{- $spaces := slice
   (dict "name" "Mail" "emoji" "📬")
   (dict "name" "Code" "emoji" "🛠️")
   (dict "name" "Music" "emoji" "🎧")
   (dict "name" "Chat" "emoji" "💬")
 }}
+{{- $symbols := partialCached "space-symbols.html" . }}
 <section class="demo wrap" aria-label="Try it">
   {{ partial "hills.html" . }}
   <div class="hint" aria-hidden="true">
-    <span>click me!</span>
+    <span>click or drag</span>
     <svg width="46" height="46" viewBox="0 0 46 46"><path d="M3 15C17 3 39 7 36 41M27.5 32.5 36 42l7.5-10"/></svg>
   </div>
   <div class="screen">
@@ -24,6 +25,7 @@
           <span class="number" aria-hidden="true">{{ $n }}</span>
           <span class="label" aria-hidden="true">{{ $s.name }}</span>
           <span class="emoji" aria-hidden="true">{{ $s.emoji }}</span>
+          <svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ index $symbols $i | safeHTML }}</svg>
         </label>
         {{- end }}
       </fieldset>
@@ -46,7 +48,7 @@
   </div>
   <fieldset class="styles">
     <legend>Show Spaces as</legend>
-    {{- range $i, $s := slice "Numbers" "Labels" "Emoji" "Colors" }}
+    {{- range $i, $s := slice "Symbols" "Numbers" "Labels" "Emoji" "Colors" }}
     <label><input type="radio" name="style" id="style-{{ lower $s }}"{{ if eq $i 0 }} checked{{ end }}><span>{{ $s }}</span></label>
     {{- end }}
   </fieldset>

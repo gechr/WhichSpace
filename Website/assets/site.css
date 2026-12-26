@@ -10,6 +10,7 @@
   --purple: light-dark(#8238bd, #cf97ff);
   --green: light-dark(#1b7a41, #67d391);
   --pink: light-dark(#b8245f, #ff8fb8);
+  --yellow: light-dark(#8a6200, #ffd54a);
   --accent: var(--blue);
   --app-icon: url("icon.svg"); /* Navy on light and white on dark, so it stands out */
   --dim: 0.35; /* Inactive Spaces, as in the app */
@@ -29,8 +30,9 @@
 
 /* The page takes its accent from the Space chosen in the demo */
 :root:has(#space-1:checked) { --accent: var(--orange); }
+:root:has(#space-2:checked) { --accent: var(--green); }
 :root:has(#space-3:checked) { --accent: var(--purple); }
-:root:has(#space-4:checked) { --accent: var(--green); }
+:root:has(#space-4:checked) { --accent: var(--yellow); }
 
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
@@ -140,12 +142,14 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 
 /* Demo */
 .demo { position: relative; display: grid; gap: 22px; justify-items: center; }
-/* --clock is the width of the menu bar clock, which decides where the Spaces sit */
-.hint { position: absolute; top: 18px; right: calc(65px + var(--clock, 57px)); display: flex; align-items: flex-start; gap: 5px; translate: 0 -100%; color: var(--accent); font: 700 30px/1 "Bradley Hand", "Segoe Print", cursive; -webkit-text-stroke: 0.9px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; transition: opacity 200ms 99999s; }
-.hint svg { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-[data-seen] .hint { display: none; }
-/* Goes once a Space is picked. The long delay above stops it coming back. */
-.demo:has(#space-2:not(:checked)) .hint { opacity: 0; transition-delay: 0s; }
+/* The arrow points at the first Space. --clock is the width of the menu bar clock, which decides where the Spaces sit, and --shift allows for how wide each style is. */
+.hint { position: absolute; top: 18px; right: max(-12px, var(--clock, 57px) + var(--shift, -68px)); display: flex; align-items: flex-start; gap: 5px; translate: 0 -100%; color: var(--blue); font: 700 30px/1 "Bradley Hand", "Segoe Print", cursive; -webkit-text-stroke: 0.9px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; transition: opacity 200ms 99999s; }
+.demo:has(#style-symbols:checked) .hint { --shift: 97px; }
+.demo:has(#style-labels:checked) .hint { --shift: 21px; }
+.hint svg { order: -1; scale: -1 1; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+[data-interacted] .hint { display: none; }
+/* Goes once a Space is clicked or dragged. Without JavaScript, picking another one hides it, and the long delay above stops it coming back. */
+.demo:is(.interacted, :has(#space-2:not(:checked))) .hint { opacity: 0; transition-delay: 0s; }
 @keyframes nudge { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
 .screen { position: relative; width: 100%; aspect-ratio: 16 / 8.6; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 40px 80px -36px light-dark(#0006, #000); background: #222; }
 .menubar { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; height: 40px; padding: 0 16px; color: #fff; background: #0000003d; backdrop-filter: blur(20px) saturate(1.4); font-size: 14px; }
@@ -153,24 +157,29 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .app { display: none; }
 .clock { font-variant-numeric: tabular-nums; white-space: pre; }
 .spaces { display: flex; gap: 6px; margin-right: 18px; }
-.tile { position: relative; display: grid; place-items: center; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 6px; background: #fff; color: #1b1c1e; font-weight: 700; font-size: 14px; line-height: 1; opacity: var(--dim); cursor: pointer; transition: opacity 200ms; }
+.tile { position: relative; display: grid; place-items: center; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 6px; background: #fff; color: #1b1c1e; font-weight: 700; font-size: 14px; line-height: 1; opacity: var(--dim); cursor: pointer; transition: opacity 200ms; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 .tile::after { content: ""; position: absolute; inset: -8px -3px; }
-.tile:hover { opacity: 0.75; }
+.tile:is(:hover, .held) { opacity: 0.75; }
 .tile:has(:checked) { opacity: 1; }
 .tile:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 .tile input, .styles input { position: absolute; opacity: 0; pointer-events: none; }
-.tile .label, .tile .emoji { display: none; }
+.tile :is(.label, .emoji, .symbol) { display: none; }
+/* Neighbors slide aside as they do in the app, and the Space being dragged follows the pointer */
+.dragging, .dragging .tile { cursor: grabbing; }
+.dragging .tile:not(.held) { transition: opacity 200ms, translate 140ms cubic-bezier(0.3333, 1, 0.6667, 1); }
+.tile.held { z-index: 1; }
 
-.demo:has(#style-labels:checked) .number, .demo:has(#style-emoji:checked) .number { display: none; }
-.demo:has(#style-labels:checked) .label, .demo:has(#style-emoji:checked) .emoji { display: block; }
-.demo:has(#style-labels:checked) .tile { padding: 0 8px; }
+.demo:has(:is(#style-symbols, #style-labels, #style-emoji):checked) .number { display: none; }
+.demo:has(:is(#style-symbols, #style-labels):checked) .label, .demo:has(#style-emoji:checked) .emoji, .demo:has(#style-symbols:checked) .symbol { display: block; }
+.demo:has(#style-symbols:checked) .tile { grid-auto-flow: column; gap: 5px; }
+.tile .symbol { order: -1; width: 16px; height: 16px; }
+.demo:has(:is(#style-symbols, #style-labels):checked) .tile { padding: 0 8px; }
 .demo:has(#style-emoji:checked) .tile { background: none; padding: 0; font-size: 19px; }
-.demo:has(#style-colors:checked) .tile { color: #fff; }
-.demo:has(#style-colors:checked) .tile:has(:checked) { opacity: 1; }
-.demo:has(#style-colors:checked) .tile-1 { background: #e0561b; }
-.demo:has(#style-colors:checked) .tile-2 { background: #1a74e8; }
-.demo:has(#style-colors:checked) .tile-3 { background: #9646d6; }
-.demo:has(#style-colors:checked) .tile-4 { background: #218c4c; }
+.demo:has(:is(#style-symbols, #style-colors):checked) .tile { color: #000; }
+.demo:has(:is(#style-symbols, #style-colors):checked) .tile-1 { background: #ff7a45; }
+.demo:has(:is(#style-symbols, #style-colors):checked) .tile-2 { background: #3fbf74; }
+.demo:has(:is(#style-symbols, #style-colors):checked) .tile-3 { background: #b47bf2; }
+.demo:has(:is(#style-symbols, #style-colors):checked) .tile-4 { background: #ffd54a; }
 
 /* No transition: WhichSpace switches without the slide */
 .desktops { display: flex; height: 100%; }
@@ -880,7 +889,7 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
   .styles legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .styles span { padding: 6px 13px; }
 }
-@media (max-width: 430px) { .demo:has(#style-labels:checked) .menus { display: none; } .demo:has(#style-labels:checked) .menubar { justify-content: center; } .demo:has(#style-labels:checked) .clock { display: none; } .demo:has(#style-labels:checked) .spaces { margin: 0; } }
+@media (max-width: 430px) { .demo:has(:is(#style-symbols, #style-labels):checked) .menus { display: none; } .demo:has(:is(#style-symbols, #style-labels):checked) .menubar { justify-content: center; } .demo:has(:is(#style-symbols, #style-labels):checked) .clock { display: none; } .demo:has(:is(#style-symbols, #style-labels):checked) .spaces { margin: 0; } .demo:has(#style-symbols:checked) .tile { gap: 3px; padding: 0 5px; font-size: 13px; } .tile .symbol { width: 14px; height: 14px; } .styles span { padding: 6px 8px; font-size: 13px; } .hint { --shift: -40px; font-size: 23px; } .demo:has(#style-symbols:checked) .hint { right: calc(50% - 69px); } .demo:has(#style-labels:checked) .hint { right: calc(50% - 85px); } }
 /* The home page has its own download button, and the footer links to GitHub */
 @media (max-width: 820px) {
   /* Only the magnifying glass fits */
