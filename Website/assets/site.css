@@ -85,6 +85,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .theme:hover, .motion:hover { color: var(--ink); }
 [data-theme] :is(.theme, .motion) { display: grid; }
 [data-motion="playing"] .play, [data-motion="paused"] .pause { display: none; }
+/* A page that opens paused shows the frame each demo picks with --still. Playing starts from the beginning. */
+[data-still] *, [data-still] ::before, [data-still] ::after { animation-delay: var(--still, 0s) !important; }
 /* The "Copied!" box still has to appear */
 [data-motion="paused"] :not(.toast), [data-motion="paused"] ::before, [data-motion="paused"] ::after { animation-play-state: paused !important; }
 [data-theme="light"] .sunny, [data-theme="dark"] .moon { display: none; }
@@ -121,8 +123,6 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .site-footer p { margin: 0; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .site-footer a { color: inherit; }
-
-main:has(.closing) + .site-footer { margin-top: 0; }
 
 /* Hero */
 .hero { padding: 84px 0 52px; text-align: center; }
@@ -236,7 +236,7 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 /* Features */
 .feature { --gap: 150px; position: relative; display: grid; grid-template-columns: 5fr 6fr; gap: 40px 80px; align-items: center; margin-top: var(--gap); }
 /* The faint rule from the download block, midway between sections */
-.feature::before, .closing::before { content: ""; position: absolute; top: calc(var(--gap) / -2); inset-inline: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent); }
+.feature::before { content: ""; position: absolute; top: calc(var(--gap) / -2); inset-inline: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent); }
 .feature.stacked { grid-template-columns: 1fr; }
 @media (min-width: 801px) { .feature.reversed { grid-template-columns: 6fr 5fr; } .feature.reversed > div:first-child { order: 1; } }
 .feature.stacked > div:first-child { max-width: 38em; }
@@ -247,11 +247,9 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .feature p a + a { margin-left: 18px; }
 .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .samples .code { display: grid; grid-template-columns: minmax(0, 1fr); }
-.closing { --gap: 150px; position: relative; margin-top: var(--gap); margin-bottom: calc(var(--gap) / 2); }
-.closing .callout { max-width: 700px; margin: 0 auto; }
 
 /* macOS slide next to an instant switch. */
-.race { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.race { --still: -2.419s; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .race figure { margin: 0; }
 .race figcaption { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
 .race figcaption svg { color: light-dark(#d1342c, #ff6b61); }
@@ -262,6 +260,11 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .slide .strip-of-spaces { animation-name: slide; animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
 .instant .strip-of-spaces { animation-name: instant; animation-timing-function: step-end; }
 .race .desktop b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: clamp(56px, 9vw, 104px); font-weight: 700; text-shadow: 0 2px 24px #0006; }
+/* Halfway through the slide, with an arrow to say so. The numbers are too far apart for both to fit. */
+[data-still] .slide .desktop-2 b { translate: 25%; } [data-still] .slide .desktop-3 b { translate: -25%; }
+[data-still] .slide .track-view { position: relative; }
+/* An arrow for stills of something on the move */
+[data-still] :is(.slide .track-view, .window-demo .trio)::after, [data-still] .move .trio::before { content: ""; position: absolute; z-index: 1; top: 50%; left: var(--at, 50%); width: var(--arrow, clamp(30px, 5vw, 54px)); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #101216d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 56% no-repeat; box-shadow: 0 0 0 2px #ffffff40, 0 6px 18px #0006; }
 @keyframes slide {
   0%, 12% { transform: none; }
   22%, 37% { transform: translateX(-100%); }
@@ -278,6 +281,7 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 }
 /* Clicks land when the panels switch: at 12%, 37%, 62% and 87% */
 .race-bar { --tile: clamp(34px, 5vw, 44px); --step: calc(var(--tile) + 9px); grid-column: 1 / -1; position: relative; width: fit-content; margin: 0 auto 4px; }
+.prose > .race-bar { --still: -0.8s; }
 .race-bar .icon-row { gap: 9px; margin: 0; }
 .race-bar b { animation: 6s step-end infinite; }
 .race-bar .on-1 { animation-name: race-1; } .race-bar .on-2 { animation-name: race-2; } .race-bar .on-3 { animation-name: race-3; } .race-bar .on-4 { animation-name: race-4; }
@@ -303,9 +307,11 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .mouse-demo { --tile: 44px; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 26px 50px -30px light-dark(#0009, #000); }
 .mouse-demo * { animation-duration: 8s; animation-iteration-count: infinite; }
 .mouse-demo .views { display: flex; height: 100%; }
+/* Clear of the menu bar, which would cut it in half */
+.mouse-demo .sun { top: max(var(--y), 86px); }
 .mouse-demo .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 14px; height: 74px; padding-right: 20px; background: #00000042; backdrop-filter: blur(20px) saturate(1.4); }
 .mouse-demo .row { position: relative; display: flex; margin-right: 6px; }
-.mouse-demo b { display: grid; place-items: center; width: var(--tile); height: var(--tile); margin-left: 9px; overflow: hidden; border-radius: 10px; background: #fff; color: #1b1c1e; font-size: 23px; opacity: var(--dim); }
+.mouse-demo :where(.row) b { display: grid; place-items: center; width: var(--tile); height: var(--tile); margin-left: 9px; overflow: hidden; border-radius: 10px; background: #fff; color: #1b1c1e; font-size: 23px; opacity: var(--dim); }
 .mouse-demo .space-1 { opacity: 1; }
 .pointer { position: absolute; right: calc(var(--tile) / 2 - 30px); top: calc(var(--tile) / 2 - 2px); }
 .pointer svg { display: block; filter: drop-shadow(0 3px 5px #0007); }
@@ -314,14 +320,15 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .mouse i { position: absolute; left: calc(50% - 2.5px); top: 6px; width: 5px; height: 11px; border-radius: 2px; background: #fff; }
 
 /* Sized from the demo's own width, so the names always fit */
-.close, .reorder { container-type: inline-size; }
-:is(.close, .reorder) .bar { --w: clamp(49px, 15.8cqw, 86px); }
-.mouse-demo:is(.close, .reorder) b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
-:is(.close, .reorder) b svg { flex: none; width: 1.15em; height: 1.15em; }
+:is(.close, .reorder, .overview) { container-type: inline-size; }
+:is(.close, .reorder, .overview) .bar { --w: clamp(49px, 15.8cqw, 86px); }
+.mouse-demo:is(.close, .reorder, .overview) :where(.row) b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
+:is(.close, .reorder, .overview) :where(.row) b svg { flex: none; width: 1.15em; height: 1.15em; }
 .close .pointer { right: calc(var(--w) / 2 - 30px); }
 @container (max-width: 430px) { :is(.close, .reorder) .bar > svg:first-of-type { display: none; } }
 @container (max-width: 320px) { :is(.close, .reorder) .bar > svg { display: none; } }
 .mouse-demo:is(.close, .reorder) .space-1 { opacity: 1; }
+.mouse-demo.close { --still: -1.2s; }
 /* The last two close from the same spot, as the row slides along under the pointer */
 .close .space-2 { animation-name: close-1st; } .close .space-4 { animation-name: close-2nd; } .close .space-3 { animation-name: close-3rd; }
 .close .pointer { animation-name: hop; animation-timing-function: linear; }
@@ -338,12 +345,13 @@ main:has(.closing) + .site-footer { margin-top: 0; }
    pointer after 6 points, and a neighbour slides over 140 ms, easing out, once the
    pointer enters its slot. The keyframes for the icon and the pointer share a path. */
 .reorder .bar { --step: calc(var(--w) + 9px); }
-.mouse-demo.reorder b { background: var(--color); color: #000; }
-.mouse-demo.reorder * { animation-delay: -1.98s; animation-timing-function: linear; }
+.mouse-demo:is(.reorder, .overview) :where(.row) b { background: var(--color); color: #000; }
+.mouse-demo.reorder { --still: -1.98s; }
+.mouse-demo.reorder * { animation-timing-function: linear; }
 .reorder .space-2 { position: relative; z-index: 1; animation-name: reorder-held; }
 .reorder .space-3 { animation-name: reorder-3; } .reorder .space-4 { animation-name: reorder-4; }
 .reorder .pointer { right: calc(var(--w) * 0.34 - 27px); top: calc(var(--tile) * 0.75 - 2px); z-index: 2; transform: translate(calc(-2 * var(--step)), 0px); animation-name: reorder-pointer; }
-.mouse-demo.reorder .mouse.left i { animation: reorder-press 8s linear -1.98s infinite; }
+.mouse-demo.reorder .mouse.left i { animation: reorder-press 8s linear infinite; }
 /* A smaller caption, clear of the pointer */
 @container (max-width: 430px) {
   .reorder .button-hint { right: 12px; bottom: 12px; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 11px; font-size: 14px; }
@@ -383,13 +391,56 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 @keyframes single-3 { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes single-4 { 0% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }
 
+/* Mission Control, on a 10 second loop. Opens at 10% and 60%, with a click on a preview at 27% and 77%.
+   Without animation it stays open. Sized from the demo's own width, with the previews 21cqw apart. */
+.mouse-demo.overview { --still: -2.4s; }
+.mouse-demo.overview * { animation-duration: 10s; animation-timing-function: ease-in-out; }
+.overview .views { animation-name: overview-views; }
+/* Centred in the room below the menu bar, then below the previews, which are about 22cqw tall */
+.overview :is(.views, .previews) { --half-bar: 37px; }
+.overview .window { top: calc(50% + var(--half-bar)); height: 56%; }
+.overview .views .window { transform: translateY(calc(11cqw - var(--half-bar))) scale(0.76); animation-name: overview-window; }
+.overview .bar { opacity: 0; animation-name: overview-bar; }
+.overview .row { margin-right: 0; }
+.mouse-demo.overview .row .on-1 { opacity: 1; animation-name: overview-1; animation-timing-function: step-end; }
+.overview .row .on-3 { animation-name: overview-3; animation-timing-function: step-end; }
+.previews { position: absolute; inset: 0 0 auto; display: flex; justify-content: center; gap: 3cqw; padding: 3.5cqw 0 2.4cqw; background: #ffffff4d; backdrop-filter: blur(20px) saturate(1.3); animation-name: overview-previews; }
+.previews figure { display: grid; justify-items: center; gap: 1.5cqw; width: 18cqw; margin: 0; }
+.preview { width: 18cqw; height: 10.125cqw; overflow: hidden; border-radius: 3px; }
+.preview .desktop { width: 100cqw; height: 56.25cqw; transform: scale(0.18); transform-origin: 0 0; }
+.previews figcaption { display: flex; align-items: center; gap: 0.3em; padding: 0.22em 0.6em; border-radius: 0.4em; background: var(--color); color: #000; font-size: clamp(9px, 2.7cqw, 15px); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.previews figcaption svg { width: 1.1em; height: 1.1em; }
+.preview { outline: 0 solid #4da0ff; outline-offset: 1px; }
+.preview-1 .preview { outline-width: 3px; animation-name: overview-current-1; animation-timing-function: step-end; }
+.preview-3 .preview { animation-name: overview-current-3; animation-timing-function: step-end; }
+.overview .pointer { left: -3px; right: auto; top: -2px; transform: translate(62cqw, 10cqw); animation-name: overview-pointer; }
+.tap { position: absolute; left: -19px; top: -20px; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation-name: overview-tap; }
+@container (max-width: 430px) {
+  .overview .bar { --tile: 30px; height: 50px; padding-right: 12px; }
+  .overview .pointer { left: -2px; top: -1px; } .overview .pointer svg { width: 20px; height: auto; }
+  .overview :is(.views, .previews) { --half-bar: 25px; }
+  .overview .window { padding: 26px 14px 10px; } .overview .window::before { left: 10px; top: 9px; width: 7px; height: 7px; box-shadow: 11px 0 #febc2e, 22px 0 #28c840; }
+  .overview .views .bars { height: 30px; } .overview .views .track i { margin: 8px 0 12px; }
+  .tap { left: -14px; top: -14px; width: 32px; height: 32px; }
+}
+@keyframes overview-views { 0%, 28% { transform: none; } 33%, 78% { transform: translateX(-200%); } 83%, 100% { transform: none; } }
+@keyframes overview-window { 0%, 10%, 33%, 60%, 83%, 100% { transform: none; } 15%, 28%, 65%, 78% { transform: translateY(calc(11cqw - var(--half-bar))) scale(0.76); } }
+@keyframes overview-bar { 0%, 10%, 33%, 60%, 83%, 100% { opacity: 1; } 13%, 29%, 63%, 79% { opacity: 0; } }
+@keyframes overview-previews { 0%, 10%, 33%, 60%, 83%, 100% { transform: translateY(-102%); } 15%, 28%, 65%, 78% { transform: none; } }
+@keyframes overview-1 { 0% { opacity: 1; } 28% { opacity: var(--dim); } 78%, 100% { opacity: 1; } }
+@keyframes overview-3 { 0% { opacity: var(--dim); } 28% { opacity: 1; } 78%, 100% { opacity: var(--dim); } }
+@keyframes overview-current-1 { 0% { outline-width: 3px; } 28% { outline-width: 0; } 78%, 100% { outline-width: 3px; } }
+@keyframes overview-current-3 { 0% { outline-width: 0; } 28% { outline-width: 3px; } 78%, 100% { outline-width: 0; } }
+@keyframes overview-pointer { 0%, 14% { transform: translate(64cqw, 42cqw); } 23%, 65% { transform: translate(62cqw, 10cqw); } 74%, 86% { transform: translate(20cqw, 10cqw); } 96%, 100% { transform: translate(64cqw, 42cqw); } }
+@keyframes overview-tap { 0%, 26% { opacity: 0; transform: scale(0.3); } 27% { opacity: 1; transform: scale(0.4); } 32% { opacity: 0; transform: scale(1.3); } 32.01%, 76% { opacity: 0; transform: scale(0.3); } 77% { opacity: 1; transform: scale(0.4); } 82%, 100% { opacity: 0; transform: scale(1.3); } }
+
 /* Keyboard shortcuts, pressed at 12%, 37%, 62% and 87%. Each one flashes up as
    the Space changes, so it never names a Space before you get there. The last two carry the window over
    the edge into the next Space. WhichSpace moves it at once, but that is hard to follow. */
 .mouse-demo.keys b { background: var(--color); color: #000; opacity: var(--dim); }
 .mouse-demo.keys .on-1 { opacity: 1; }
-/* Starts just after a press, so a paused demo shows a shortcut and what it did */
-.mouse-demo.keys * { animation-delay: -5.7s; }
+/* Just after a press, so it shows a shortcut and what it did */
+.mouse-demo.keys { --still: -5.7s; }
 .keys .views, .keys b, .keys .window { animation-timing-function: step-end; }
 .keys .views { animation-name: keys-views; } .keys .window { animation-name: keys-window; }
 .keys .on-1 { animation-name: keys-1; } .keys .on-2 { animation-name: keys-2; } .keys .on-3 { animation-name: keys-3; }
@@ -542,6 +593,7 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 @keyframes sizes { 0% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 7% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 19% { --size: 60; --size-text: 60; --padding: 100; --padding-text: 100; } 25% { --size: 60; --size-text: 60; --padding: 100; --padding-text: 100; } 41% { --size: 120; --size-text: 120; --padding: 100; --padding-text: 100; } 47% { --size: 120; --size-text: 120; --padding: 100; --padding-text: 100; } 55% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 62% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 72% { --size: 100; --size-text: 100; --padding: 0; --padding-text: 0; } 77% { --size: 100; --size-text: 100; --padding: 0; --padding-text: 0; } 90% { --size: 100; --size-text: 100; --padding: 200; --padding-text: 200; } 94% { --size: 100; --size-text: 100; --padding: 200; --padding-text: 200; } 100% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } }
 
 /* Color settings, on a 12 second loop. "Swap" is pressed at 66%. */
+.color-demo { --still: -4.8s; }
 .color-demo .icon-row { --tile: 42px; gap: 9px; margin: 0 0 18px; }
 .color-demo .icon-row b { background: #b3b3b3; opacity: var(--dim); }
 .color-demo .icon-row b:first-child { background: #000; color: #fff; opacity: 1; animation: color-tile 12s step-end infinite; }
@@ -598,7 +650,7 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .prose .race .race-bar { margin: 0 auto 4px; }
 
 /* A Space that comes and goes with its window, on a 10 second loop */
-.empty-demo { --tile: 40px; max-width: 560px; }
+.empty-demo { --still: -4s; --tile: 40px; max-width: 560px; }
 .empty-demo .icon-row { gap: 0; margin: 0 0 16px; }
 .empty-demo .icon-row b { overflow: hidden; } .empty-demo .icon-row b + b { margin-left: 9px; }
 .empty-demo .icon-row .on-3 { animation: empty-tile 10s ease-in-out infinite; }
@@ -613,6 +665,32 @@ main:has(.closing) + .site-footer { margin-top: 0; }
 .thumb-3 .window { animation: empty-window 10s ease-in-out infinite; }
 @keyframes empty-window { 0%, 20% { opacity: 1; scale: 1; } 23%, 60% { opacity: 0; scale: 0.85; } 63%, 100% { opacity: 1; scale: 1; } }
 @keyframes empty-tile { 0%, 23% { width: var(--tile); margin-left: 9px; opacity: var(--dim); } 28%, 63% { width: 0; margin-left: 0; opacity: 0; } 68%, 100% { width: var(--tile); margin-left: 9px; opacity: var(--dim); } }
+
+/* Send and Move */
+.window-demo { --still: -6.5s; --tile: 34px; max-width: 580px; margin: 18px 0 26px; }
+.window-demo .icon-row { width: fit-content; gap: 9px; margin: 0 auto 14px; }
+.window-demo * { animation: 10s ease-in-out infinite; }
+.trio { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.trio .desktop { aspect-ratio: 16 / 10; border-radius: 8px; box-shadow: 0 0 0 1px light-dark(#0002, #fff2); }
+.trio .sun { box-shadow: none; }
+.trio { --arrow: clamp(24px, 4vw, 34px); }
+.trio::before, .send .trio::after { --at: calc(33.333% - 2px); } .move .trio::after { --at: calc(66.667% + 2px); }
+.trio .window { left: calc(83.333% + 4px); top: 52%; width: 20.5%; height: 58%; padding: 4.4% 2.6% 0; border-radius: 5px; box-shadow: 0 0 0 1px #0002, 0 6px 14px -4px #0009; animation-name: carry-window; }
+.trio .window::before { left: 7%; top: 9%; width: 4px; height: 4px; box-shadow: 7px 0 #febc2e, 14px 0 #28c840; }
+.trio .window p { gap: 4px; margin: 0 0 6px; } .trio .window p i { height: 3px; }
+.send .trio .window { left: 50%; animation-name: carry-send; }
+.window-demo.send .on-1, .window-demo.move .on-3 { opacity: 1; } .window-demo.move .on-1 { opacity: var(--dim); }
+.window-demo .desktop-2, .send .desktop-3, .move .desktop-1 { filter: brightness(0.5); }
+.move .on-1 { animation-name: carry-tile-1; } .move .on-2 { animation-name: carry-tile-2; } .move .on-3 { animation-name: carry-tile-3; }
+.move .desktop-1 { animation-name: carry-space-1; } .move .desktop-2 { animation-name: carry-space-2; } .move .desktop-3 { animation-name: carry-space-3; }
+@keyframes carry-send { 0%, 14% { left: calc(16.667% - 4px); opacity: 1; } 22%, 85% { left: 50%; opacity: 1; } 88% { left: 50%; opacity: 0; } 88.01%, 92% { left: calc(16.667% - 4px); opacity: 0; } 95%, 100% { left: calc(16.667% - 4px); opacity: 1; } }
+@keyframes carry-window { 0%, 14% { left: calc(16.667% - 4px); opacity: 1; } 22%, 44% { left: 50%; } 52%, 85% { left: calc(83.333% + 4px); opacity: 1; } 88% { left: calc(83.333% + 4px); opacity: 0; } 88.01%, 92% { left: calc(16.667% - 4px); opacity: 0; } 95%, 100% { left: calc(16.667% - 4px); opacity: 1; } }
+@keyframes carry-tile-1 { 0%, 17% { opacity: 1; } 19%, 88% { opacity: var(--dim); } 92%, 100% { opacity: 1; } }
+@keyframes carry-tile-2 { 0%, 17% { opacity: var(--dim); } 19%, 47% { opacity: 1; } 49%, 100% { opacity: var(--dim); } }
+@keyframes carry-tile-3 { 0%, 47% { opacity: var(--dim); } 49%, 88% { opacity: 1; } 92%, 100% { opacity: var(--dim); } }
+@keyframes carry-space-1 { 0%, 17% { filter: none; } 19%, 88% { filter: brightness(0.5); } 92%, 100% { filter: none; } }
+@keyframes carry-space-2 { 0%, 17% { filter: brightness(0.5); } 19%, 47% { filter: none; } 49%, 100% { filter: brightness(0.5); } }
+@keyframes carry-space-3 { 0%, 47% { filter: brightness(0.5); } 49%, 88% { filter: none; } 92%, 100% { filter: brightness(0.5); } }
 
 /* Both ways to number two displays, in step with each other */
 .numbering-demo { --tile: 34px; display: flex; flex-wrap: wrap; gap: 20px 24px; }
@@ -780,7 +858,7 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
   .window { width: 84%; height: 58%; }
   .race { gap: 12px; }
   .feature, .samples { grid-template-columns: minmax(0, 1fr); }
-  .feature, .closing { --gap: 104px; }
+  .feature { --gap: 104px; }
   .docs { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
   .docs-nav { overflow-x: auto; margin-inline: -24px; padding-inline: 24px; border-bottom: 1px solid var(--line); }
   .docs-nav ul { position: static; display: flex; gap: 20px; padding-bottom: 10px; white-space: nowrap; }

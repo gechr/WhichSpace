@@ -35,6 +35,17 @@
 
   <section class="feature reversed wrap">
     <div>
+      <h2>See your labels in Mission Control</h2>
+      <p class="needs"><span class="macos-version">macOS 27+</span></p>
+      <p>Your own labels, colors, symbols and emojis take the place of the Desktop titles, so you can pick a Space by name.</p>
+      <p>They look just like they do in your menu bar.</p>
+      <p><a href="{{ "appearance/#mission-control" | relURL }}">How the labels work</a></p>
+    </div>
+    {{ partial "mission-demo.html" . }}
+  </section>
+
+  <section class="feature wrap">
+    <div>
       <h2>Reorder Spaces</h2>
       <p class="needs"><span class="macos-version">macOS 27+</span></p>
       <p>Drag Spaces left or right in your menu bar to put them in the order you want.</p>
@@ -44,7 +55,7 @@
     {{ partial "mouse-demo.html" "reorder" }}
   </section>
 
-  <section class="feature wrap">
+  <section class="feature reversed wrap">
     <div>
       <h2>Scroll through your Spaces</h2>
       <p>Point at the menu bar icon and scroll to move from Space to Space, with an optional tap of haptic feedback each time.</p>
@@ -54,7 +65,7 @@
     {{ partial "mouse-demo.html" "scroll" }}
   </section>
 
-  <section class="feature reversed wrap">
+  <section class="feature wrap">
     <div>
       <h2>Close Spaces from your menu bar</h2>
       <p>Middle-click the ones you've finished with, without digging through Mission Control.</p>
@@ -64,7 +75,7 @@
     {{ partial "mouse-demo.html" "close" }}
   </section>
 
-  <section class="feature wrap">
+  <section class="feature reversed wrap">
     <div>
       <h2>All your Displays in one icon</h2>
       <p>Show the active Space, every Space on this Display, or every Space on all of them.</p>
@@ -74,7 +85,7 @@
     {{ partial "displays-demo.html" . }}
   </section>
 
-  <section class="feature reversed wrap">
+  <section class="feature wrap">
     <div>
       <h2>Or just the Space you're on</h2>
       <p>Keep your menu bar tidy with a single icon. It changes as you switch, so you always know where you are.</p>
@@ -83,7 +94,7 @@
     {{ partial "mouse-demo.html" "single" }}
   </section>
 
-  <section class="feature wrap">
+  <section class="feature reversed wrap">
     <div>
       <h2>Tell them apart at a glance</h2>
       <p>Pick from 16 icon shapes, then add colors, a label, a symbol, an emoji or a badge.</p>
@@ -103,14 +114,6 @@
       <div class="code">{{ transform.Highlight "tell application \"WhichSpace\"\n    switch to space number 3\n    set label of current space to \"Work\"\n    move front window right\nend tell" "applescript" }}</div>
       <div class="code">{{ transform.Highlight "# Switch, label and badge in one step\nopen \"whichspace://switch/3?label=Work&badge=A\"\n\n# Send the front window to Space 3\nopen \"whichspace://send/3\"" "bash" }}</div>
     </div>
-  </section>
-
-  <section class="closing wrap">
-    <aside class="callout tip">
-      <p class="callout-title">{{ partial "alert-icon.html" "tip" }}Tip</p>
-      <p><strong>Viewing your Space needs no permissions.</strong></p>
-      <p>macOS asks for access only if you want WhichSpace to switch, reorder or close Spaces, or move windows. <a href="{{ "permissions/" | relURL }}">What that access means on macOS 27.3 and later</a></p>
-    </aside>
   </section>
 </main>
 {{ end }}

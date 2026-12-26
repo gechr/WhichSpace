@@ -1,0 +1,10 @@
+{{- /* Takes "send" or "move". The window goes from Space 1 to Space 2, and "move" goes on to Space 3. The lit Space is the one you are on. */ -}}
+<div class="window-demo {{ .Get 0 }}" aria-hidden="true">
+  <div class="icon-row">{{ range seq 3 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}</div>
+  <div class="trio">
+    {{- range seq 3 }}
+    <div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg></div>
+    {{- end }}
+    <div class="window editor">{{ range seq 4 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+  </div>
+</div>

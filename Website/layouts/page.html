@@ -20,7 +20,7 @@
     {{- end }}
     {{- /* Wraps the arrows in paths like "Mouse → Click", so the CSS can style them */}}
     {{- /* The landscape the demos share */ -}}
-    {{- if or (.HasShortcode "mouse-demo") (.HasShortcode "displays-demo") (.HasShortcode "empty-demo") (.HasShortcode "race-demo") }}{{ partial "hills.html" . }}{{ end }}
+    {{- if or (.HasShortcode "mouse-demo") (.HasShortcode "mission-demo") (.HasShortcode "window-demo") (.HasShortcode "displays-demo") (.HasShortcode "empty-demo") (.HasShortcode "race-demo") }}{{ partial "hills.html" . }}{{ end }}
     {{- $content := .Content | replaceRE "→" `<span class="arrow">→</span>` }}
     {{- /* macOS names get an Apple logo. A dialog button has none: <mac-ui class="dialog">, or "dialog warning" for a red one. */}}
     {{- $apple := printf "<mac-ui>%s" (partial "apple.html" 13 | strings.TrimSpace) }}

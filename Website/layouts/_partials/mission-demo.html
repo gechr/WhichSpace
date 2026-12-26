@@ -1,0 +1,29 @@
+{{- /* Opens Mission Control, picks a Space by its label, then goes back the same way.
+       The previews are the desktops themselves, scaled down. */ -}}
+{{- $names := slice "Mail" "Code" "Music" "Chat" }}
+{{- $symbols := partialCached "space-symbols.html" . }}
+{{- define "_partials/mission-desktop.html" }}
+<div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg>
+  {{- if eq . 1 }}<div class="window mail"><div class="pane">{{ range seq 4 }}<p><b></b><i></i></p>{{ end }}</div><div class="body"><b></b>{{ range seq 5 }}<i></i>{{ end }}</div></div>
+  {{- else if eq . 2 }}<div class="window editor">{{ range seq 8 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+  {{- else if eq . 3 }}<div class="window music"><div class="cover"></div><div class="track"><b></b><i></i><div class="bars">{{ range seq 24 }}<u></u>{{ end }}</div></div></div>
+  {{- else }}<div class="window chat"><p></p><p class="me"></p><p></p><p class="me"></p></div>{{ end }}
+</div>
+{{- end }}
+<div class="mouse-demo overview" aria-hidden="true">
+  <div class="views">{{ range seq 4 }}{{ partialCached "mission-desktop.html" . . }}{{ end }}</div>
+  <div class="bar">
+    <div class="row">
+      {{- range $i, $name := $names }}<b class="on-{{ add $i 1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>{{ $name }}</b>{{ end -}}
+    </div>
+  </div>
+  <div class="previews">
+    {{- range $i, $name := $names }}{{ $n := add $i 1 }}
+    <figure class="preview-{{ $n }}">
+      <div class="preview">{{ partialCached "mission-desktop.html" $n $n }}</div>
+      <figcaption class="on-{{ $n }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{{ index $symbols $i | safeHTML }}</svg>{{ $name }}</figcaption>
+    </figure>
+    {{- end }}
+  </div>
+  <span class="pointer"><i class="tap"></i><svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 2v27l6.5-6 4.3 10.5 5.2-2.2L14.7 21H24Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+</div>

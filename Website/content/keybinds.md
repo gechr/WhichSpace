@@ -27,7 +27,13 @@ To set one, click <app-ui class="pill dim">Record Shortcut</app-ui> beside an ac
 
 ## Window {macos="14, 26.4+"}
 
-<app-ui>Send</app-ui> leaves you on the current Space, while <app-ui>Move</app-ui> follows the window there.
+<app-ui>Send</app-ui> leaves you on the current Space:
+
+{{< window-demo send >}}
+
+While <app-ui>Move</app-ui> follows the window there:
+
+{{< window-demo move >}}
 
 <div class="actions purple">
 

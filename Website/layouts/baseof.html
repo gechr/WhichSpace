@@ -52,7 +52,10 @@
         let motion;
         try { motion = localStorage.getItem("motion"); } catch {}
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.documentElement.dataset.motion = motion || (still ? "paused" : "playing");
+        motion ||= still ? "paused" : "playing";
+        document.documentElement.dataset.motion = motion;
+        // Until it plays, each demo shows the frame that explains it best
+        if (motion === "paused") document.documentElement.dataset.still = "";
         {{- if .IsHome }}
         // The "click me" hint shows at most once a day
         try {
@@ -85,7 +88,7 @@
           <span class="sr">GitHub (opens in a new tab)</span>
         </a>
         {{- $moves := .IsHome }}
-        {{- range slice "mouse-demo" "displays-demo" "click-demo" "modes-demo" "size-demo" "color-demo" "font-demo" "empty-demo" "numbering-demo" "race-demo" }}
+        {{- range slice "mouse-demo" "mission-demo" "window-demo" "displays-demo" "click-demo" "modes-demo" "size-demo" "color-demo" "font-demo" "empty-demo" "numbering-demo" "race-demo" }}
         {{- if $.HasShortcode . }}{{ $moves = true }}{{ end }}
         {{- end }}
         {{- if $moves }}

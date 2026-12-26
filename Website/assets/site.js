@@ -54,6 +54,7 @@ if (motionButton) {
   const systemMotion = () => (lessMotion.matches ? "paused" : "playing");
   const showMotion = (motion) => {
     root.dataset.motion = motion;
+    if (motion === "playing") delete root.dataset.still;
     const label = motion === "paused" ? "Play animations" : "Pause animations";
     motionButton.setAttribute("aria-label", label);
     motionButton.title = label;

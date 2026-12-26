@@ -60,6 +60,8 @@ Mission Control shows your labels in place of the Desktop titles.
 
 <app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
 
+{{< mission-demo >}}
+
 Each label looks the way it does in the menu bar, with the same colors, symbols, emojis, badges and fonts. A Space without a label, symbol or emoji shows its number, as it does in the menu bar.
 
 Check [which permission your macOS version needs](compatibility.md#permissions).
