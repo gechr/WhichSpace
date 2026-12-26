@@ -80,6 +80,15 @@ if (motionButton) {
   });
 }
 
+// Pauses each demo while it is out of view. Whole demos only, so the parts of one stay in step.
+const demoSelector = ".demo, .race, .race-bar, [class$='-demo'], [class*='-demo ']";
+const demoObserver = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) target.toggleAttribute("data-offscreen", !isIntersecting);
+});
+for (const demo of document.querySelectorAll(demoSelector)) {
+  if (!demo.parentElement.closest(demoSelector)) demoObserver.observe(demo);
+}
+
 if (navigator.clipboard) {
   const addCopyButton = (host, source) => {
     const button = document.createElement("button");
@@ -176,8 +185,9 @@ if (clock) {
 const spaces = document.querySelector(".demo .spaces");
 if (spaces) {
   const THRESHOLD = 6;
-  // How far the pointer can drift out of the menu bar before the drag cancels
+  // How far the pointer can drift out of the menu bar before the drag cancels. A finger drifts further than a mouse.
   const SLACK = 20;
+  const TOUCH_SLACK = 100;
   let justDragged = false;
   let pending;
 
@@ -190,6 +200,7 @@ if (spaces) {
   };
 
   spaces.addEventListener("pointerdown", (down) => {
+    justDragged = false;
     const held = down.target.closest(".tile");
     if (!held || down.button || !down.isPrimary || down.metaKey || down.ctrlKey || down.altKey || down.shiftKey) return;
     // A mouse and a finger can both be down, but only one of them drags
@@ -200,6 +211,10 @@ if (spaces) {
     const bar = spaces.closest(".menubar").getBoundingClientRect();
     const gap = slots[1].left - slots[0].right;
     const from = tiles.indexOf(held);
+    const slack = down.pointerType === "touch" ? TOUCH_SLACK : SLACK;
+    // How far the Space can travel before it reaches either end
+    const farLeft = slots[0].left - slots[from].left;
+    const farRight = slots.at(-1).right - slots[from].right;
     const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
     const listeners = new AbortController();
     pending = listeners;
@@ -219,14 +234,18 @@ if (spaces) {
         spaces.classList.add("dragging");
         held.classList.add("held");
       }
-      const inMenuBar = clientY >= bar.top - SLACK && clientY <= bar.bottom + SLACK;
+      const inMenuBar = clientY >= bar.top - slack && clientY <= bar.bottom + slack;
       // Past either end still means the first or last Space
-      to = inMenuBar ? Math.max(0, slots.findLastIndex((slot) => clientX >= slot.left - gap / 2)) : from;
+      if (!inMenuBar) to = from;
+      // It can reach an end before the pointer does, if it was picked up by its edge
+      else if (offset <= farLeft) to = 0;
+      else if (offset >= farRight) to = slots.length - 1;
+      else to = Math.max(0, slots.findLastIndex((slot) => clientX >= slot.left - gap / 2));
       tiles.forEach((tile, i) => {
         const aside = i > from && i <= to ? -1 : i < from && i >= to ? 1 : 0;
         tile.style.translate = `${aside * (slots[from].width + gap)}px`;
       });
-      held.style.translate = `${clamp(offset, slots[0].left - slots[from].left, slots.at(-1).right - slots[from].right)}px`;
+      held.style.translate = `${clamp(offset, farLeft, farRight)}px`;
     };
 
     const finish = (target) => {
@@ -249,9 +268,9 @@ if (spaces) {
       if (root.dataset.motion !== "paused") {
         held.animate({ translate: [`${left - held.getBoundingClientRect().left}px`, "0px"] }, { duration: 140, easing: "ease-out" });
       }
-      // Letting go also counts as a click, which would switch Space
+      // Letting go also counts as a click, which would switch Space. Phones can send it late.
       justDragged = true;
-      setTimeout(() => (justDragged = false));
+      setTimeout(() => (justDragged = false), 400);
     };
 
     document.addEventListener("pointermove", (event) => event.pointerId === down.pointerId && move(event), { signal });

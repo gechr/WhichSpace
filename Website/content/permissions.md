@@ -49,7 +49,7 @@ No. <mac-ui>Control Your Mac, Apps and Settings</mac-ui> is the only category Wh
 
 Each <mac-ui class="dialog warning">OK</mac-ui> acknowledges one warning. The final <mac-ui class="dialog">Allow System & App Protection Override</mac-ui> button grants them all together.
 
-<img src="/images/control-warning.png" width="450" alt="The macOS warning listing what system-wide control allows">
+<img src="/images/control-warning.png" width="450" height="626" loading="lazy" alt="The macOS warning listing what system-wide control allows">
 
 Only continue if you're comfortable with [the full access Apple describes](https://support.apple.com/en-us/149699).
 
@@ -63,15 +63,15 @@ You can choose <mac-ui class="dialog">Cancel</mac-ui> and keep using the menu ba
 
 3. Click <mac-ui class="dialog">Override System Protections</mac-ui>
 
-   <img src="/images/choose-apps.png" width="450" alt="The Choose Apps screen, with the Override System Protections button">
+   <img src="/images/choose-apps.png" width="450" height="282" loading="lazy" alt="The Choose Apps screen, with the Override System Protections button">
 
 4. Click <mac-ui class="dialog warning">OK</mac-ui> beside each category, then <mac-ui class="dialog warning">Allow System & App Protection Override</mac-ui>
 
-   <img src="/images/allowed.png" width="450" alt="Every category acknowledged, ready to allow the override">
+   <img src="/images/allowed.png" width="450" height="626" loading="lazy" alt="Every category acknowledged, ready to allow the override">
 
 5. Authenticate
 
-   <img src="/images/authenticate.png" width="300" alt="The macOS password prompt">
+   <img src="/images/authenticate.png" width="300" height="389" loading="lazy" alt="The macOS password prompt">
 
 The banner in WhichSpace should disappear automatically once access is granted.
 
@@ -79,7 +79,7 @@ The banner in WhichSpace should disappear automatically once access is granted.
 
 No. [Existing access carries over](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes). The red icon beside <mac-ui>Control your entire Mac and all apps</mac-ui> is expected.
 
-<img src="/images/whichspace-access.png" width="700" alt="WhichSpace listed with full access and a red icon">
+<img src="/images/whichspace-access.png" width="700" height="117" loading="lazy" alt="WhichSpace listed with full access and a red icon">
 
 ## How do I turn access off?
 

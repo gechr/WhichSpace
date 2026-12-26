@@ -1,6 +1,6 @@
 {{- /* Color settings for Space 1, with the tile they change */ -}}
 <div class="color-demo" role="img" aria-label="A pointer choosing foreground and background colors for Space 1. The Swap button exchanges the two.">
-  <div class="icon-row">{{ range seq 4 }}<b>{{ . }}</b>{{ end }}</div>
+  <div class="icon-row"><b>{{ range slice "#fff; background: #000" "#fff; background: #528df0" "#fff; background: #b94be0" "#f3d964; background: #b94be0" "#b94be0; background: #f3d964" "#b94be0; background: #000" }}<span style="color: {{ . | safeCSS }}"></span>{{ end }}</b>{{ range seq 2 4 }}<b>{{ . }}</b>{{ end }}</div>
   <div class="panel-rows">
     {{- range slice (dict "class" "fg" "title" "Number (Foreground)" "fill" "currentColor" "back" "none") (dict "class" "bg" "title" "Number (Background)" "fill" "none" "back" "currentColor") }}
     <div class="slider-row {{ .class }}">

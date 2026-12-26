@@ -11,7 +11,7 @@ Switch Spaces or move windows with global keyboard shortcuts.
 
 To set one, click <app-ui class="dark pill dim">Record Shortcut</app-ui> beside an action under <app-ui to="keyboard">Keyboard</app-ui>, then press the keys you want.
 
-<img src="/images/SectionKeybinds.png" width="500" alt="Keyboard settings, with shortcuts to switch Spaces, send or move windows, and jump to a Desktop">
+<img src="/images/SectionKeybinds.png" width="500" height="718" alt="Keyboard settings, with shortcuts to switch Spaces, send or move windows, and jump to a Desktop">
 
 ## Switch
 

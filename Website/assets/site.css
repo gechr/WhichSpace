@@ -10,7 +10,6 @@
   --purple: light-dark(#8238bd, #cf97ff);
   --green: light-dark(#1b7a41, #67d391);
   --pink: light-dark(#b8245f, #ff8fb8);
-  --yellow: light-dark(#8a6200, #ffd54a);
   --accent: var(--blue);
   --app-icon: url("icon.svg"); /* Navy on light and white on dark, so it stands out */
   --dim: 0.35; /* Inactive Spaces, as in the app */
@@ -27,12 +26,6 @@
 }
 
 .icon { display: inline-block; flex: none; background: var(--app-icon) center / contain no-repeat; }
-
-/* The page takes its accent from the Space chosen in the demo */
-:root:has(#space-1:checked) { --accent: var(--orange); }
-:root:has(#space-2:checked) { --accent: var(--green); }
-:root:has(#space-3:checked) { --accent: var(--purple); }
-:root:has(#space-4:checked) { --accent: var(--yellow); }
 
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
@@ -91,6 +84,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 [data-still] *, [data-still] ::before, [data-still] ::after { animation-delay: var(--still, 0s) !important; }
 /* The "Copied!" box still has to appear */
 [data-motion="paused"] :not(.toast), [data-motion="paused"] ::before, [data-motion="paused"] ::after { animation-play-state: paused !important; }
+/* Demos out of view wait, which saves power */
+[data-offscreen], [data-offscreen] *, [data-offscreen] ::before, [data-offscreen] ::after { animation-play-state: paused !important; }
 [data-theme="light"] .sunny, [data-theme="dark"] .moon { display: none; }
 .search-open { display: none; align-items: center; gap: 8px; width: 216px; height: 34px; padding: 0 7px 0 11px; border: 1px solid var(--line); border-radius: 9px; background: light-dark(#f2f2f0, #1b1c1e); color: var(--quiet); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 [data-theme] .search-open { display: flex; }
@@ -127,7 +122,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .site-footer a { color: inherit; }
 
 /* Hero */
-.hero { padding: 84px 0 52px; text-align: center; }
+/* Fills the first screen below the 55px header, so the demo starts on the next one */
+.hero { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: calc(100vh - 55px); min-height: calc(100svh - 55px); box-sizing: border-box; padding: 36px 0; text-align: center; }
+.hero > .icon { width: clamp(96px, 15vh, 150px) !important; height: auto !important; aspect-ratio: 1; }
 .hero h1 { margin-top: 22px; font-size: clamp(34px, 4.8vw, 52px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.03; }
 .lede { max-width: 40em; margin: 22px auto 0; color: var(--quiet); font-size: clamp(18px, 2vw, 21px); line-height: 1.48; }
 /* Faint rules above and below the download options, fading out at each end */
@@ -141,25 +138,29 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .fine { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 18px 0 0; color: var(--quiet); font-size: 14px; }
 
 /* Demo */
-.demo { position: relative; display: grid; gap: 22px; justify-items: center; }
+/* 90% of what fits in the window with the header, hint and style picker, which take 210px. The margin keeps the hint off the first screen. */
+.demo { position: relative; display: grid; max-width: clamp(576px, (100vh - 210px) * 16 / 8.6 * 0.9, 972px); margin-top: 30px; gap: 22px; justify-items: center; }
 /* The arrow points at the first Space. --clock is the width of the menu bar clock, which decides where the Spaces sit, and --shift allows for how wide each style is. */
 .hint { position: absolute; top: 18px; right: max(-12px, var(--clock, 57px) + var(--shift, -68px)); display: flex; align-items: flex-start; gap: 5px; translate: 0 -100%; color: var(--blue); font: 700 30px/1 "Bradley Hand", "Segoe Print", cursive; -webkit-text-stroke: 0.9px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; transition: opacity 200ms 99999s; }
-.demo:has(#style-symbols:checked) .hint { --shift: 97px; }
 .demo:has(#style-labels:checked) .hint { --shift: 21px; }
 .hint svg { order: -1; scale: -1 1; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-[data-interacted] .hint { display: none; }
+[data-interacted] .hint { display: none; } [data-interacted] .demo { margin-top: 8px; }
 /* Goes once a Space is clicked or dragged. Without JavaScript, picking another one hides it, and the long delay above stops it coming back. */
 .demo:is(.interacted, :has(#space-2:not(:checked))) .hint { opacity: 0; transition-delay: 0s; }
 @keyframes nudge { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
 .screen { position: relative; width: 100%; aspect-ratio: 16 / 8.6; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 40px 80px -36px light-dark(#0006, #000); background: #222; }
 .menubar { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; height: 40px; padding: 0 16px; color: #fff; background: #0000003d; backdrop-filter: blur(20px) saturate(1.4); font-size: 14px; }
+.apple { flex: none; display: flex; color: #fff; }
+.menubar .apple { margin-right: 18px; }
 .menus { display: flex; gap: 18px; margin-right: auto; }
 .app { display: none; }
 .clock { font-variant-numeric: tabular-nums; white-space: pre; }
 .spaces { display: flex; gap: 6px; margin-right: 18px; }
 .tile { position: relative; display: grid; place-items: center; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 6px; background: #fff; color: #1b1c1e; font-weight: 700; font-size: 14px; line-height: 1; opacity: var(--dim); cursor: pointer; transition: opacity 200ms; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 .tile::after { content: ""; position: absolute; inset: -8px -3px; }
-.tile:is(:hover, .held) { opacity: 0.75; }
+.tile.held { opacity: 0.75; }
+/* Phones keep :hover on the last thing touched, which would leave it lit */
+@media (hover: hover) { .tile:hover { opacity: 0.75; } }
 .tile:has(:checked) { opacity: 1; }
 .tile:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 .tile input, .styles input { position: absolute; opacity: 0; pointer-events: none; }
@@ -170,10 +171,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .tile.held { z-index: 1; }
 
 .demo:has(:is(#style-symbols, #style-labels, #style-emoji):checked) .number { display: none; }
-.demo:has(:is(#style-symbols, #style-labels):checked) .label, .demo:has(#style-emoji:checked) .emoji, .demo:has(#style-symbols:checked) .symbol { display: block; }
-.demo:has(#style-symbols:checked) .tile { grid-auto-flow: column; gap: 5px; }
-.tile .symbol { order: -1; width: 16px; height: 16px; }
-.demo:has(:is(#style-symbols, #style-labels):checked) .tile { padding: 0 8px; }
+.demo:has(#style-labels:checked) .label, .demo:has(#style-emoji:checked) .emoji, .demo:has(#style-symbols:checked) .symbol { display: block; }
+.tile .symbol { width: 16px; height: 16px; }
+.demo:has(#style-labels:checked) .tile { padding: 0 8px; }
 .demo:has(#style-emoji:checked) .tile { background: none; padding: 0; font-size: 19px; }
 .demo:has(:is(#style-symbols, #style-colors):checked) .tile { color: #000; }
 .demo:has(:is(#style-symbols, #style-colors):checked) .tile-1 { background: #ff7a45; }
@@ -299,7 +299,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .click-ring { position: absolute; left: -22px; top: -22px; width: 44px !important; height: 44px !important; margin: 0 !important; border: 3px solid #fff; border-radius: 50% !important; background: none !important; opacity: 0; animation: click-ring 6s linear infinite; }
 .click-hint { position: absolute; left: calc(100% + 18px); top: 0; bottom: 0; display: flex; align-items: center; gap: 10px; color: var(--quiet); font-weight: 600; }
 .mouse.left { width: 25px; height: 37px; border-width: 2.2px; border-color: currentColor; overflow: hidden; }
-.mouse.left i { left: 0; top: 0; width: 50%; height: 44%; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 0; background: transparent; animation: left-press 6s linear infinite; }
+.mouse.left i { left: 0; top: 0; width: 50%; height: 44%; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 0; background: none; }
+/* The flash is a fading layer, as animating a background makes the browser restyle the page on every frame */
+.mouse.left i::before { content: ""; position: absolute; inset: 0; background: #4da0ff; opacity: 0; animation: left-press 6s linear infinite; }
 @keyframes race-1 { 0% { opacity: 1; } 12% { opacity: var(--dim); } 87% { opacity: 1; } }
 @keyframes race-2 { 0% { opacity: var(--dim); } 12% { opacity: 1; } 37% { opacity: var(--dim); } }
 @keyframes race-3 { 0% { opacity: var(--dim); } 37% { opacity: 1; } 62% { opacity: var(--dim); } }
@@ -307,7 +309,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes cursor-x { 0%, 16% { translate: var(--step); } 30%, 42% { translate: calc(2 * var(--step)); } 55%, 66% { translate: calc(3 * var(--step)); } 81%, 90% { translate: 0px; } 99%, 100% { translate: var(--step); } }
 @keyframes cursor-y { 0%, 16%, 30%, 42%, 55%, 66%, 81%, 90%, 99%, 100% { transform: none; } 23%, 48.5% { transform: translateY(10px); } 73.5% { transform: translateY(16px); } 94.5% { transform: translateY(10px); } }
 @keyframes click-ring { 0% { opacity: 0; } 11.5% { opacity: 0; transform: scale(0.3); } 12% { opacity: 1; transform: scale(0.4); } 19% { opacity: 0; transform: scale(1.3); } 36.5% { opacity: 0; transform: scale(0.3); } 37% { opacity: 1; transform: scale(0.4); } 44% { opacity: 0; transform: scale(1.3); } 61.5% { opacity: 0; transform: scale(0.3); } 62% { opacity: 1; transform: scale(0.4); } 69% { opacity: 0; transform: scale(1.3); } 86.5% { opacity: 0; transform: scale(0.3); } 87% { opacity: 1; transform: scale(0.4); } 94% { opacity: 0; transform: scale(1.3); } 100% { opacity: 0; } }
-@keyframes left-press { 0%, 10.5%, 17%, 35.5%, 42%, 60.5%, 67%, 85.5%, 92%, 100% { background: transparent; } 11.8%, 15%, 36.8%, 40%, 61.8%, 65%, 86.8%, 90% { background: #4da0ff; } }
+@keyframes left-press { 0%, 10.5%, 17%, 35.5%, 42%, 60.5%, 67%, 85.5%, 92%, 100% { opacity: 0; } 11.8%, 15%, 36.8%, 40%, 61.8%, 65%, 86.8%, 90% { opacity: 1; } }
 @media (max-width: 520px) { .click-hint { left: calc(100% + 10px); } .click-hint span + span { display: none; } }
 /* The comparison says nothing without movement */
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .race { display: none; } }
@@ -339,15 +341,20 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .mouse-demo:is(.close, .reorder) .space-1 { opacity: 1; }
 .mouse-demo.close { --still: -1.2s; }
 /* The last two close from the same spot, as the row slides along under the pointer */
-.close .space-2 { animation-name: close-1st; } .close .space-4 { animation-name: close-2nd; } .close .space-3 { animation-name: close-3rd; }
+/* A closing Space squeezes towards its right edge, and the ones on its left slide over to fill the gap */
+.close .row { --step: calc(var(--w) + 9px); } .close .row b { transform-origin: right; }
+.close .space-1 { animation-name: close-1; } .close .space-2 { animation-name: close-2; } .close .space-3 { animation-name: close-3; } .close .space-4 { animation-name: close-4; }
 .close .pointer { animation-name: hop; animation-timing-function: linear; }
 .close .mouse i { animation-name: press; }
+.close .mouse i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #4da0ff; opacity: 0; animation: press-flash 8s infinite; }
 .ring { position: absolute; right: calc(var(--w) / 2 - 22px); top: calc(var(--tile) / 2 - 22px); width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation-name: ring; }
-@keyframes close-1st { 0%, 16% { width: var(--w); margin-left: 9px; opacity: var(--dim); } 21%, 85% { width: 0; margin-left: 0; opacity: 0; } 92%, 100% { width: var(--w); margin-left: 9px; opacity: var(--dim); } }
-@keyframes close-2nd { 0%, 39% { width: var(--w); margin-left: 9px; opacity: var(--dim); } 44%, 85% { width: 0; margin-left: 0; opacity: 0; } 92%, 100% { width: var(--w); margin-left: 9px; opacity: var(--dim); } }
-@keyframes close-3rd { 0%, 62% { width: var(--w); margin-left: 9px; opacity: var(--dim); } 67%, 85% { width: 0; margin-left: 0; opacity: 0; } 92%, 100% { width: var(--w); margin-left: 9px; opacity: var(--dim); } }
+@keyframes close-1 { 0%, 16% { transform: translateX(0px); } 21%, 39% { transform: translateX(var(--step)); } 44%, 62% { transform: translateX(calc(2 * var(--step))); } 67%, 85% { transform: translateX(calc(3 * var(--step))); } 92%, 100% { transform: translateX(0px); } }
+@keyframes close-2 { 0%, 16% { transform: translateX(0px) scaleX(1); opacity: var(--dim); } 21% { transform: translateX(0px) scaleX(0); opacity: 0; } 85% { transform: translateX(calc(2 * var(--step))) scaleX(0); opacity: 0; } 92%, 100% { transform: translateX(0px) scaleX(1); opacity: var(--dim); } }
+@keyframes close-3 { 0%, 39% { transform: translateX(0px) scaleX(1); opacity: var(--dim); } 44%, 62% { transform: translateX(var(--step)) scaleX(1); opacity: var(--dim); } 67%, 85% { transform: translateX(var(--step)) scaleX(0); opacity: 0; } 92%, 100% { transform: translateX(0px) scaleX(1); opacity: var(--dim); } }
+@keyframes close-4 { 0%, 39% { transform: scaleX(1); opacity: var(--dim); } 44%, 85% { transform: scaleX(0); opacity: 0; } 92%, 100% { transform: scaleX(1); opacity: var(--dim); } }
 @keyframes ring { 0%, 13% { opacity: 0; } 13.1% { transform: translateX(calc(-2 * (var(--w) + 9px))) scale(0.3); opacity: 0; } 14.5% { opacity: 1; } 22% { transform: translateX(calc(-2 * (var(--w) + 9px))) scale(1.45); opacity: 0; } 36.1% { transform: translateX(0px) scale(0.3); opacity: 0; } 37.5% { opacity: 1; } 45% { transform: translateX(0px) scale(1.45); opacity: 0; } 59.1% { transform: translateX(0px) scale(0.3); opacity: 0; } 60.5% { opacity: 1; } 68% { transform: translateX(0px) scale(1.45); opacity: 0; } 100% { opacity: 0; } }
-@keyframes press { 0%, 12%, 19%, 35%, 42%, 58%, 65%, 100% { background: #fff; transform: none; } 14%, 17%, 37%, 40%, 60%, 63% { background: #4da0ff; transform: scale(1.7, 1.15); } }
+@keyframes press { 0%, 12%, 19%, 35%, 42%, 58%, 65%, 100% { transform: none; } 14%, 17%, 37%, 40%, 60%, 63% { transform: scale(1.7, 1.15); } }
+@keyframes press-flash { 0%, 12%, 19%, 35%, 42%, 58%, 65%, 100% { opacity: 0; } 14%, 17%, 37%, 40%, 60%, 63% { opacity: 1; } }
 @keyframes hop { 0% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 22% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 22.667% { transform: translate(calc(-1.995 * (var(--w) + 9px)), 0.109px); } 23.333% { transform: translate(calc(-1.963 * (var(--w) + 9px)), 0.872px); } 24% { transform: translate(calc(-1.875 * (var(--w) + 9px)), 2.926px); } 24.667% { transform: translate(calc(-1.704 * (var(--w) + 9px)), 6.732px); } 25.333% { transform: translate(calc(-1.421 * (var(--w) + 9px)), 11.834px); } 26% { transform: translate(calc(-1 * (var(--w) + 9px)), 15px); } 26.667% { transform: translate(calc(-0.579 * (var(--w) + 9px)), 11.834px); } 27.333% { transform: translate(calc(-0.296 * (var(--w) + 9px)), 6.732px); } 28% { transform: translate(calc(-0.125 * (var(--w) + 9px)), 2.926px); } 28.667% { transform: translate(calc(-0.037 * (var(--w) + 9px)), 0.872px); } 29.333% { transform: translate(calc(-0.005 * (var(--w) + 9px)), 0.109px); } 30% { transform: translate(calc(0 * (var(--w) + 9px)), 0px); } 80% { transform: translate(calc(0 * (var(--w) + 9px)), 0px); } 81.167% { transform: translate(calc(-0.005 * (var(--w) + 9px)), 0.109px); } 82.333% { transform: translate(calc(-0.037 * (var(--w) + 9px)), 0.872px); } 83.5% { transform: translate(calc(-0.125 * (var(--w) + 9px)), 2.926px); } 84.667% { transform: translate(calc(-0.296 * (var(--w) + 9px)), 6.732px); } 85.833% { transform: translate(calc(-0.579 * (var(--w) + 9px)), 11.834px); } 87% { transform: translate(calc(-1 * (var(--w) + 9px)), 15px); } 88.167% { transform: translate(calc(-1.421 * (var(--w) + 9px)), 11.834px); } 89.333% { transform: translate(calc(-1.704 * (var(--w) + 9px)), 6.732px); } 90.5% { transform: translate(calc(-1.875 * (var(--w) + 9px)), 2.926px); } 91.667% { transform: translate(calc(-1.963 * (var(--w) + 9px)), 0.872px); } 92.833% { transform: translate(calc(-1.995 * (var(--w) + 9px)), 0.109px); } 94% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } 100% { transform: translate(calc(-2 * (var(--w) + 9px)), 0px); } }
 
 /* Drags Code to the far end and back, as SpaceReorder.swift does: the icon joins the
@@ -360,7 +367,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .reorder .space-2 { position: relative; z-index: 1; animation-name: reorder-held; }
 .reorder .space-3 { animation-name: reorder-3; } .reorder .space-4 { animation-name: reorder-4; }
 .reorder .pointer { right: calc(var(--w) * 0.34 - 27px); top: calc(var(--tile) * 0.75 - 2px); z-index: 2; transform: translate(calc(-2 * var(--step)), 0px); animation-name: reorder-pointer; }
-.mouse-demo.reorder .mouse.left i { animation: reorder-press 8s linear infinite; }
+.mouse-demo.reorder .mouse.left i::before { animation: reorder-press 8s linear infinite; }
 /* A smaller caption, clear of the pointer */
 @container (max-width: 430px) {
   .reorder .button-hint { right: 12px; bottom: 12px; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 11px; font-size: 14px; }
@@ -370,7 +377,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes reorder-3 { 0% { transform: none; } 21.069% { transform: none; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 22.819% { transform: translateX(calc(-1 * var(--step))); } 77.431% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 79.181%, 100% { transform: none; } }
 @keyframes reorder-4 { 0% { transform: none; } 26.657% { transform: none; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 28.407% { transform: translateX(calc(-1 * var(--step))); } 71.843% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 73.593%, 100% { transform: none; } }
 @keyframes reorder-pointer { 0%, 6% { transform: translate(calc(-1 * var(--step)), 32px); animation-timing-function: ease-in-out; } 12% { transform: translate(calc(-2 * var(--step)), 0px); } 16.5% { transform: translate(calc(-2 * var(--step)), 0px); } 17.25% { transform: translate(calc(-1.99 * var(--step)), 0px); } 18% { transform: translate(calc(-1.959 * var(--step)), 0px); } 18.75% { transform: translate(calc(-1.91 * var(--step)), 0px); } 19.5% { transform: translate(calc(-1.841 * var(--step)), 0px); } 20.25% { transform: translate(calc(-1.756 * var(--step)), 0px); } 21% { transform: translate(calc(-1.655 * var(--step)), 0px); } 21.75% { transform: translate(calc(-1.541 * var(--step)), 0px); } 22.5% { transform: translate(calc(-1.415 * var(--step)), 0px); } 23.25% { transform: translate(calc(-1.282 * var(--step)), 0px); } 24% { transform: translate(calc(-1.142 * var(--step)), 0px); } 24.75% { transform: translate(calc(-1 * var(--step)), 0px); } 25.5% { transform: translate(calc(-0.858 * var(--step)), 0px); } 26.25% { transform: translate(calc(-0.718 * var(--step)), 0px); } 27% { transform: translate(calc(-0.585 * var(--step)), 0px); } 27.75% { transform: translate(calc(-0.459 * var(--step)), 0px); } 28.5% { transform: translate(calc(-0.345 * var(--step)), 0px); } 29.25% { transform: translate(calc(-0.244 * var(--step)), 0px); } 30% { transform: translate(calc(-0.159 * var(--step)), 0px); } 30.75% { transform: translate(calc(-0.09 * var(--step)), 0px); } 31.5% { transform: translate(calc(-0.041 * var(--step)), 0px); } 32.25% { transform: translate(calc(-0.01 * var(--step)), 0px); } 33% { transform: translate(calc(0 * var(--step)), 0px); } 38% { transform: translate(calc(0 * var(--step)), 0px); animation-timing-function: ease-in-out; } 44%, 55% { transform: translate(calc(-1 * var(--step)), 32px); animation-timing-function: ease-in-out; } 61% { transform: translate(calc(0 * var(--step)), 0px); } 65.5% { transform: translate(calc(0 * var(--step)), 0px); } 66.25% { transform: translate(calc(-0.01 * var(--step)), 0px); } 67% { transform: translate(calc(-0.041 * var(--step)), 0px); } 67.75% { transform: translate(calc(-0.09 * var(--step)), 0px); } 68.5% { transform: translate(calc(-0.159 * var(--step)), 0px); } 69.25% { transform: translate(calc(-0.244 * var(--step)), 0px); } 70% { transform: translate(calc(-0.345 * var(--step)), 0px); } 70.75% { transform: translate(calc(-0.459 * var(--step)), 0px); } 71.5% { transform: translate(calc(-0.585 * var(--step)), 0px); } 72.25% { transform: translate(calc(-0.718 * var(--step)), 0px); } 73% { transform: translate(calc(-0.858 * var(--step)), 0px); } 73.75% { transform: translate(calc(-1 * var(--step)), 0px); } 74.5% { transform: translate(calc(-1.142 * var(--step)), 0px); } 75.25% { transform: translate(calc(-1.282 * var(--step)), 0px); } 76% { transform: translate(calc(-1.415 * var(--step)), 0px); } 76.75% { transform: translate(calc(-1.541 * var(--step)), 0px); } 77.5% { transform: translate(calc(-1.655 * var(--step)), 0px); } 78.25% { transform: translate(calc(-1.756 * var(--step)), 0px); } 79% { transform: translate(calc(-1.841 * var(--step)), 0px); } 79.75% { transform: translate(calc(-1.91 * var(--step)), 0px); } 80.5% { transform: translate(calc(-1.959 * var(--step)), 0px); } 81.25% { transform: translate(calc(-1.99 * var(--step)), 0px); } 82% { transform: translate(calc(-2 * var(--step)), 0px); } 87% { transform: translate(calc(-2 * var(--step)), 0px); animation-timing-function: ease-in-out; } 93%, 100% { transform: translate(calc(-1 * var(--step)), 32px); } }
-@keyframes reorder-press { 0%, 13.5%, 35.5%, 62.5%, 84.5%, 100% { background: transparent; } 14%, 35%, 63%, 84% { background: #4da0ff; } }
+@keyframes reorder-press { 0%, 13.5%, 35.5%, 62.5%, 84.5%, 100% { opacity: 0; } 14%, 35%, 63%, 84% { opacity: 1; } }
 
 .scroll .views, .scroll b { animation-timing-function: step-end; }
 .scroll .views { animation-name: scroll-views; }
@@ -400,10 +407,10 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes single-3 { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes single-4 { 0% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }
 
-/* Mission Control, on a 10 second loop. Opens at 10% and 60%, with a click on a preview at 27% and 77%.
+/* Mission Control, on a 7 second loop. Opens at 0% and 50%, with a click on a preview at 22% and 72%.
    Without animation it stays open. Sized from the demo's own width, with the previews 21cqw apart. */
-.mouse-demo.overview { --still: -2.4s; }
-.mouse-demo.overview * { animation-duration: 10s; animation-timing-function: ease-in-out; }
+.mouse-demo.overview { --still: -1.4s; }
+.mouse-demo.overview * { animation-duration: 7s; animation-timing-function: ease-in-out; }
 .overview .views { animation-name: overview-views; }
 /* Centred in the room below the menu bar, then below the previews, which are about 22cqw tall */
 .overview :is(.views, .previews) { --half-bar: 37px; }
@@ -419,9 +426,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .preview .desktop { width: 100cqw; height: 56.25cqw; transform: scale(0.18); transform-origin: 0 0; }
 .previews figcaption { display: flex; align-items: center; gap: 0.3em; padding: 0.22em 0.6em; border-radius: 0.4em; background: var(--color); color: #000; font-size: clamp(9px, 2.7cqw, 15px); font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .previews figcaption svg { width: 1.1em; height: 1.1em; }
-.preview { outline: 0 solid #4da0ff; outline-offset: 1px; }
-.preview-1 .preview { outline-width: 3px; animation-name: overview-current-1; animation-timing-function: step-end; }
-.preview-3 .preview { animation-name: overview-current-3; animation-timing-function: step-end; }
+.previews figure { position: relative; }
+:is(.preview-1, .preview-3)::before { content: ""; position: absolute; inset: -4px -4px auto; height: calc(10.125cqw + 8px); box-sizing: border-box; border: 3px solid #4da0ff; border-radius: 7px; opacity: 0; animation: overview-current-3 7s step-end infinite; }
+.preview-1::before { opacity: 1; animation-name: overview-current-1; }
 .overview .pointer { left: -3px; right: auto; top: -2px; transform: translate(62cqw, 10cqw); animation-name: overview-pointer; }
 .tap { position: absolute; left: -19px; top: -20px; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation-name: overview-tap; }
 @container (max-width: 430px) {
@@ -432,16 +439,16 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
   .overview .views .bars { height: 30px; } .overview .views .track i { margin: 8px 0 12px; }
   .tap { left: -14px; top: -14px; width: 32px; height: 32px; }
 }
-@keyframes overview-views { 0%, 28% { transform: none; } 33%, 78% { transform: translateX(-200%); } 83%, 100% { transform: none; } }
-@keyframes overview-window { 0%, 10%, 33%, 60%, 83%, 100% { transform: none; } 15%, 28%, 65%, 78% { transform: translateY(calc(11cqw - var(--half-bar))) scale(0.76); } }
-@keyframes overview-bar { 0%, 10%, 33%, 60%, 83%, 100% { opacity: 1; } 13%, 29%, 63%, 79% { opacity: 0; } }
-@keyframes overview-previews { 0%, 10%, 33%, 60%, 83%, 100% { transform: translateY(-102%); } 15%, 28%, 65%, 78% { transform: none; } }
-@keyframes overview-1 { 0% { opacity: 1; } 28% { opacity: var(--dim); } 78%, 100% { opacity: 1; } }
-@keyframes overview-3 { 0% { opacity: var(--dim); } 28% { opacity: 1; } 78%, 100% { opacity: var(--dim); } }
-@keyframes overview-current-1 { 0% { outline-width: 3px; } 28% { outline-width: 0; } 78%, 100% { outline-width: 3px; } }
-@keyframes overview-current-3 { 0% { outline-width: 0; } 28% { outline-width: 3px; } 78%, 100% { outline-width: 0; } }
-@keyframes overview-pointer { 0%, 14% { transform: translate(64cqw, 42cqw); } 23%, 65% { transform: translate(62cqw, 10cqw); } 74%, 86% { transform: translate(20cqw, 10cqw); } 96%, 100% { transform: translate(64cqw, 42cqw); } }
-@keyframes overview-tap { 0%, 26% { opacity: 0; transform: scale(0.3); } 27% { opacity: 1; transform: scale(0.4); } 32% { opacity: 0; transform: scale(1.3); } 32.01%, 76% { opacity: 0; transform: scale(0.3); } 77% { opacity: 1; transform: scale(0.4); } 82%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes overview-views { 0%, 23% { transform: none; } 29.5%, 73% { transform: translateX(-200%); } 79.5%, 100% { transform: none; } }
+@keyframes overview-window { 0%, 29.5%, 50%, 79.5%, 100% { transform: none; } 8%, 23%, 58%, 73% { transform: translateY(calc(11cqw - var(--half-bar))) scale(0.76); } }
+@keyframes overview-bar { 0%, 29.5%, 50%, 79.5%, 100% { opacity: 1; } 5%, 24.5%, 55%, 74.5% { opacity: 0; } }
+@keyframes overview-previews { 0%, 29.5%, 50%, 79.5%, 100% { transform: translateY(-102%); } 8%, 23%, 58%, 73% { transform: none; } }
+@keyframes overview-1 { 0% { opacity: 1; } 23% { opacity: var(--dim); } 73%, 100% { opacity: 1; } }
+@keyframes overview-3 { 0% { opacity: var(--dim); } 23% { opacity: 1; } 73%, 100% { opacity: var(--dim); } }
+@keyframes overview-current-1 { 0% { opacity: 1; } 23% { opacity: 0; } 73%, 100% { opacity: 1; } }
+@keyframes overview-current-3 { 0% { opacity: 0; } 23% { opacity: 1; } 73%, 100% { opacity: 0; } }
+@keyframes overview-pointer { 0%, 50%, 100% { transform: translate(44cqw, 34cqw); } 18%, 25% { transform: translate(62cqw, 10cqw); } 68%, 75% { transform: translate(20cqw, 10cqw); } }
+@keyframes overview-tap { 0%, 21% { opacity: 0; transform: scale(0.3); } 22% { opacity: 1; transform: scale(0.4); } 29% { opacity: 0; transform: scale(1.3); } 29.01%, 71% { opacity: 0; transform: scale(0.3); } 72% { opacity: 1; transform: scale(0.4); } 79%, 100% { opacity: 0; transform: scale(1.3); } }
 
 /* Keyboard shortcuts, pressed at 12%, 37%, 62% and 87%. Each one flashes up as
    the Space changes, so it never names a Space before you get there. The last two carry the window over
@@ -483,7 +490,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 
 /* Seven looks in turn, on a 14 second loop */
 .looks-demo { --tile: clamp(44px, 13cqw, 62px); container-type: inline-size; }
-.looks .icon-row, .look-names span { animation: 14s ease-in-out infinite; }
+.looks .icon-row, .look-names span::after { animation: 14s ease-in-out infinite; }
 .looks { display: grid; justify-items: center; }
 .looks .icon-row { grid-area: 1 / 1; gap: clamp(7px, 2cqw, 11px); margin: 0; opacity: 0; }
 .looks .look-1 { opacity: 1; }
@@ -500,35 +507,37 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .look-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 2px; margin-top: 24px; font-size: 14px; font-weight: 500; }
 .look-names label { position: relative; cursor: pointer; }
 .look-names input { position: absolute; opacity: 0; pointer-events: none; }
-.look-names span { display: block; padding: 3px 10px; border-radius: 99px; color: var(--quiet); }
+.look-names span { position: relative; display: block; padding: 3px 10px; border-radius: 99px; color: var(--quiet); }
 .look-names label:hover span { box-shadow: 0 0 0 1px var(--line); }
 .look-names :focus-visible + span { outline: 3px solid var(--accent); }
-.look-names .name-1 { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); }
-.looks .look-1 { animation-name: look-1; } .look-names .name-1 { animation-name: name-1; } .looks .look-2 { animation-name: look-2; } .look-names .name-2 { animation-name: name-2; } .looks .look-3 { animation-name: look-3; } .look-names .name-3 { animation-name: name-3; } .looks .look-4 { animation-name: look-4; } .look-names .name-4 { animation-name: name-4; } .looks .look-5 { animation-name: look-5; } .look-names .name-5 { animation-name: name-5; } .looks .look-6 { animation-name: look-6; } .look-names .name-6 { animation-name: name-6; } .looks .look-7 { animation-name: look-7; } .look-names .name-7 { animation-name: name-7; }
+/* A highlighted copy fades in over each name. Screen readers skip it. */
+.look-names span::after { content: attr(data-name); content: attr(data-name) / ""; position: absolute; inset: 0; padding: inherit; border-radius: inherit; background: light-dark(#0000000f, #ffffff1c); color: var(--ink); opacity: 0; }
+.look-names .name-1::after { opacity: 1; }
+.looks .look-1 { animation-name: look-1; } .look-names .name-1::after { animation-name: name-1; } .looks .look-2 { animation-name: look-2; } .look-names .name-2::after { animation-name: name-2; } .looks .look-3 { animation-name: look-3; } .look-names .name-3::after { animation-name: name-3; } .looks .look-4 { animation-name: look-4; } .look-names .name-4::after { animation-name: name-4; } .looks .look-5 { animation-name: look-5; } .look-names .name-5::after { animation-name: name-5; } .looks .look-6 { animation-name: look-6; } .look-names .name-6::after { animation-name: name-6; } .looks .look-7 { animation-name: look-7; } .look-names .name-7::after { animation-name: name-7; }
 /* A picked look stays put */
-.looks-demo:has(:checked) .icon-row, .looks-demo:has(:checked) .look-names span { animation: none; }
+.looks-demo:has(:checked) .icon-row, .looks-demo:has(:checked) .look-names span::after { animation: none; }
 .looks-demo:has(:checked) .icon-row { opacity: 0; }
 .looks-demo:has(#look-1:checked) .look-1, .looks-demo:has(#look-2:checked) .look-2, .looks-demo:has(#look-3:checked) .look-3, .looks-demo:has(#look-4:checked) .look-4, .looks-demo:has(#look-5:checked) .look-5, .looks-demo:has(#look-6:checked) .look-6, .looks-demo:has(#look-7:checked) .look-7 { opacity: 1; }
-.looks-demo:has(:checked) .look-names span { background: none; color: var(--quiet); }
-.looks-demo .look-names :checked + span { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); }
+.looks-demo:has(:checked) .look-names span::after { opacity: 0; }
+.looks-demo .look-names :checked + span::after { opacity: 1; }
 @keyframes look-1 { 0%, 12.69% { opacity: 1; transform: none; } 14.29%, 98.4% { opacity: 0; transform: scale(0.94); } 100% { opacity: 1; transform: none; } }
-@keyframes name-1 { 0%, 12.69% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 14.29%, 98.4% { background: transparent; color: var(--quiet); } 100% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } }
+@keyframes name-1 { 0%, 12.69% { opacity: 1; } 14.29%, 98.4% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes look-2 { 0%, 12.69% { opacity: 0; transform: scale(0.94); } 14.29%, 26.97% { opacity: 1; transform: none; } 28.57%, 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-2 { 0%, 12.69% { background: transparent; color: var(--quiet); } 14.29%, 26.97% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 28.57%, 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-2 { 0%, 12.69% { opacity: 0; } 14.29%, 26.97% { opacity: 1; } 28.57%, 100% { opacity: 0; } }
 @keyframes look-3 { 0%, 26.97% { opacity: 0; transform: scale(0.94); } 28.57%, 41.26% { opacity: 1; transform: none; } 42.86%, 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-3 { 0%, 26.97% { background: transparent; color: var(--quiet); } 28.57%, 41.26% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 42.86%, 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-3 { 0%, 26.97% { opacity: 0; } 28.57%, 41.26% { opacity: 1; } 42.86%, 100% { opacity: 0; } }
 @keyframes look-4 { 0%, 41.26% { opacity: 0; transform: scale(0.94); } 42.86%, 55.54% { opacity: 1; transform: none; } 57.14%, 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-4 { 0%, 41.26% { background: transparent; color: var(--quiet); } 42.86%, 55.54% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 57.14%, 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-4 { 0%, 41.26% { opacity: 0; } 42.86%, 55.54% { opacity: 1; } 57.14%, 100% { opacity: 0; } }
 @keyframes look-5 { 0%, 55.54% { opacity: 0; transform: scale(0.94); } 57.14%, 69.83% { opacity: 1; transform: none; } 71.43%, 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-5 { 0%, 55.54% { background: transparent; color: var(--quiet); } 57.14%, 69.83% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 71.43%, 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-5 { 0%, 55.54% { opacity: 0; } 57.14%, 69.83% { opacity: 1; } 71.43%, 100% { opacity: 0; } }
 @keyframes look-6 { 0%, 69.83% { opacity: 0; transform: scale(0.94); } 71.43%, 84.11% { opacity: 1; transform: none; } 85.71%, 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-6 { 0%, 69.83% { background: transparent; color: var(--quiet); } 71.43%, 84.11% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 85.71%, 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-6 { 0%, 69.83% { opacity: 0; } 71.43%, 84.11% { opacity: 1; } 85.71%, 100% { opacity: 0; } }
 @keyframes look-7 { 0%, 84.11% { opacity: 0; transform: scale(0.94); } 85.71%, 98.4% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.94); } }
-@keyframes name-7 { 0%, 84.11% { background: transparent; color: var(--quiet); } 85.71%, 98.4% { background: light-dark(#0000000f, #ffffff1c); color: var(--ink); } 100% { background: transparent; color: var(--quiet); } }
+@keyframes name-7 { 0%, 84.11% { opacity: 0; } 85.71%, 98.4% { opacity: 1; } 100% { opacity: 0; } }
 
 /* A monitor and a laptop under one icon, on a 9 second loop. Each display keeps its own Space. */
 .displays-demo { --tile: clamp(30px, 7.6cqw, 42px); container-type: inline-size; }
-.icon-row { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1.6cqw, 9px); width: fit-content; margin: 0 auto 26px; padding: 11px 13px; border-radius: 14px; background: linear-gradient(100deg, #2b303b, #1f232c); box-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 20px 34px -22px light-dark(#0009, #000); }
+.icon-row { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1.6cqw, 9px); width: fit-content; margin: 0 auto 26px; padding: 11px 13px; border-radius: 14px; --bar: linear-gradient(100deg, #2b303b, #1f232c); --bar-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 20px 34px -22px light-dark(#0009, #000); background: var(--bar); box-shadow: var(--bar-shadow); }
 .icon-row b { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 23%; background: var(--color); color: #000; font-size: calc(var(--tile) * 0.54); line-height: 1; opacity: var(--dim); }
 .icon-row .on-1 { opacity: 1; }
 .on-1 { --color: #ff7a45; } .on-2 { --color: #4b9bff; } .on-3 { --color: #b47bf2; }
@@ -576,36 +585,48 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .badge-examples .top small { translate: 0 -48%; } .badge-examples .bottom small { translate: 0 48%; }
 .badge-examples figcaption { margin-top: 10px; color: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
 
-/* Size and padding sliders. The sums match the app: icons grow no taller than
-   the menu bar, and padding is a share of what's left of a 24pt slot. */
-@property --size { syntax: "<number>"; inherits: true; initial-value: 100; }
-@property --padding { syntax: "<number>"; inherits: true; initial-value: 100; }
-@property --size-text { syntax: "<integer>"; inherits: true; initial-value: 100; }
-@property --padding-text { syntax: "<integer>"; inherits: true; initial-value: 100; }
+/* Size and padding sliders. The positions match the app: icons grow no taller than
+   the menu bar, and padding is a share of what's left of a 24pt slot. Everything is laid
+   out at 100% and moved with transforms, which cost far less than changing sizes. */
 .size-demo, .color-demo, .font-demo { max-width: 560px; }
-.size-demo { animation: sizes 12s ease-in-out infinite; }
-.size-demo .icon-row { --tile: calc(40px * min(var(--size), 105) / 100); gap: max(0px, (48px * var(--size) / 100 - var(--tile)) * var(--padding) / 100); height: 64px; box-sizing: border-box; margin: 0 0 18px; }
-.size-demo .icon-row b { border-radius: 20%; opacity: 1; }
+.size-demo :is(b, i), .size-demo ::before, .size-demo ::after { animation: 12s ease-in-out infinite; }
+.size-demo .icon-row { --tile: 40px; isolation: isolate; gap: 8px; height: 64px; box-sizing: border-box; margin: 0 0 18px; background: none; box-shadow: none; }
+.size-demo .icon-row::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bar); box-shadow: var(--bar-shadow); transform-origin: left; animation-name: size-bar; }
+.size-demo .icon-row b { border-radius: 20%; opacity: 1; animation-name: size-tile; }
+.size-demo .on-1 { --n: 0; } .size-demo .on-2 { --n: 1; } .size-demo .on-3 { --n: 2; } .size-demo .on-4 { --n: 3; }
 .panel-rows { padding: 5px 16px 5px 20px; border: 5px solid #1c1c1c; border-radius: 12px; background: #242424; color: #e4e4e4; }
 .slider-row { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; padding: 10px 0; }
 .slider-row + .slider-row { border-top: 1px solid #333; }
 .slider-row > svg { margin-top: 3px; color: #a0a0a0; }
 .prose .slider-row p { margin: 0; color: #a0a0a0; font-size: 12px; line-height: 1.4; }
 .slider-row strong { display: block; color: #e4e4e4; font-size: 14px; font-weight: 500; }
-.slider { width: 136px; --at: calc((var(--size) - 60) / 60); padding-top: 3px; text-align: center; }
-.padding .slider { --at: calc(var(--padding) / 200); }
-.slider i { position: relative; display: block; height: 6px; margin: 5px 0 9px; border-radius: 3px; background: linear-gradient(90deg, #3f78f0 calc(var(--at) * 100%), #3c3c3c 0); }
-.slider i::after { content: ""; position: absolute; left: calc(var(--at) * (100% - 20px)); top: -5px; width: 20px; height: 16px; border-radius: 8px; background: #dedede; box-shadow: 0 1px 3px #0008; }
-.slider span { display: block; color: #a0a0a0; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1; }
-.slider span::before { counter-reset: value var(--size-text); content: counter(value) "%"; }
-.padding .slider span::before { counter-reset: value var(--padding-text); }
-@keyframes sizes { 0% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 7% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 19% { --size: 60; --size-text: 60; --padding: 100; --padding-text: 100; } 25% { --size: 60; --size-text: 60; --padding: 100; --padding-text: 100; } 41% { --size: 120; --size-text: 120; --padding: 100; --padding-text: 100; } 47% { --size: 120; --size-text: 120; --padding: 100; --padding-text: 100; } 55% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 62% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } 72% { --size: 100; --size-text: 100; --padding: 0; --padding-text: 0; } 77% { --size: 100; --size-text: 100; --padding: 0; --padding-text: 0; } 90% { --size: 100; --size-text: 100; --padding: 200; --padding-text: 200; } 94% { --size: 100; --size-text: 100; --padding: 200; --padding-text: 200; } 100% { --size: 100; --size-text: 100; --padding: 100; --padding-text: 100; } }
+.slider { width: 136px; padding-top: 3px; text-align: center; }
+.slider i { position: relative; display: block; height: 6px; margin: 5px 0 9px; border-radius: 3px; background: #3c3c3c; }
+.slider i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #3f78f0; transform: scaleX(0.66667); transform-origin: left; animation-name: size-fill; }
+.slider i::after { content: ""; position: absolute; left: 0; top: -5px; width: 20px; height: 16px; border-radius: 8px; background: #dedede; box-shadow: 0 1px 3px #0008; transform: translateX(77.333px); animation-name: size-thumb; }
+.padding .slider i::before { transform: scaleX(0.5); animation-name: padding-fill; } .padding .slider i::after { transform: translateX(58px); animation-name: padding-thumb; }
+.slider span { display: block; height: 12px; contain: strict; color: #a0a0a0; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1; }
+/* A strip with every fifth percentage */
+.slider span::before { content: attr(data-steps); display: block; white-space: pre; transform: translateY(-96px); animation-name: size-percent; animation-timing-function: step-end; }
+.padding .slider span::before { transform: translateY(-240px); animation-name: padding-percent; }
+/* Icons stop growing at 105%, so the way up and down has an extra stop there. Its two easings are the halves of ease-in-out. */
+@keyframes size-tile { 0%, 7% { transform: translateX(calc(0px + 0px * var(--n))) scale(1); } 19% { transform: translateX(calc(-8px - 19.2px * var(--n))) scale(0.6); } 25% { transform: translateX(calc(-8px - 19.2px * var(--n))) scale(0.6); animation-timing-function: cubic-bezier(0.4328, 0, 0.685, 0.6051); } 35.4607% { transform: translateX(calc(1px + 2.4px * var(--n))) scale(1.05); animation-timing-function: cubic-bezier(0.2882, 0.574, 0.6041, 1); } 41% { transform: translateX(calc(1px + 9.6px * var(--n))) scale(1.05); } 47% { transform: translateX(calc(1px + 9.6px * var(--n))) scale(1.05); animation-timing-function: cubic-bezier(0.4328, 0, 0.685, 0.6051); } 52.2304% { transform: translateX(calc(1px + 2.4px * var(--n))) scale(1.05); animation-timing-function: cubic-bezier(0.2882, 0.574, 0.6041, 1); } 55%, 62% { transform: translateX(calc(0px + 0px * var(--n))) scale(1); } 72%, 77% { transform: translateX(calc(0px - 8px * var(--n))) scale(1); } 90%, 94% { transform: translateX(calc(0px + 8px * var(--n))) scale(1); } 100% { transform: translateX(calc(0px + 0px * var(--n))) scale(1); } }
+@keyframes size-bar { 0%, 7% { transform: scaleX(1.00000); } 19% { transform: scaleX(0.64952); } 25% { transform: scaleX(0.64952); animation-timing-function: cubic-bezier(0.4328, 0, 0.685, 0.6051); } 35.4607% { transform: scaleX(1.04381); animation-timing-function: cubic-bezier(0.2882, 0.574, 0.6041, 1); } 41% { transform: scaleX(1.14667); } 47% { transform: scaleX(1.14667); animation-timing-function: cubic-bezier(0.4328, 0, 0.685, 0.6051); } 52.2304% { transform: scaleX(1.04381); animation-timing-function: cubic-bezier(0.2882, 0.574, 0.6041, 1); } 55%, 62% { transform: scaleX(1.00000); } 72%, 77% { transform: scaleX(0.88571); } 90%, 94% { transform: scaleX(1.11429); } 100% { transform: scaleX(1.00000); } }
+@keyframes size-fill { 0%, 7%, 55%, 100% { transform: scaleX(0.66667); } 19%, 25% { transform: scaleX(0); } 41%, 47% { transform: scaleX(1); } }
+@keyframes size-thumb { 0%, 7%, 55%, 100% { transform: translateX(77.333px); } 19%, 25% { transform: translateX(0px); } 41%, 47% { transform: translateX(116px); } }
+@keyframes size-percent { 0% { transform: translateY(-96px); } 9.11% { transform: translateY(-84px); } 10.6% { transform: translateY(-72px); } 11.65% { transform: translateY(-60px); } 12.56% { transform: translateY(-48px); } 13.44% { transform: translateY(-36px); } 14.35% { transform: translateY(-24px); } 15.4% { transform: translateY(-12px); } 16.89% { transform: translateY(0px); } 27.31% { transform: translateY(-12px); } 28.94% { transform: translateY(-24px); } 30.06% { transform: translateY(-36px); } 30.99% { transform: translateY(-48px); } 31.82% { transform: translateY(-60px); } 32.61% { transform: translateY(-72px); } 33.39% { transform: translateY(-84px); } 34.18% { transform: translateY(-96px); } 35.01% { transform: translateY(-108px); } 35.94% { transform: translateY(-120px); } 37.06% { transform: translateY(-132px); } 38.69% { transform: translateY(-144px); } 48.97% { transform: translateY(-132px); } 50.41% { transform: translateY(-120px); } 51.59% { transform: translateY(-108px); } 53.03% { transform: translateY(-96px); } 100% { transform: translateY(-96px); } }
+@keyframes padding-fill { 0%, 62%, 100% { transform: scaleX(0.5); } 72%, 77% { transform: scaleX(0); } 90%, 94% { transform: scaleX(1); } }
+@keyframes padding-thumb { 0%, 62%, 100% { transform: translateX(58px); } 72%, 77% { transform: translateX(0px); } 90%, 94% { transform: translateX(116px); } }
+@keyframes padding-percent { 0% { transform: translateY(-240px); } 63.12% { transform: translateY(-228px); } 63.92% { transform: translateY(-216px); } 64.46% { transform: translateY(-204px); } 64.9% { transform: translateY(-192px); } 65.28% { transform: translateY(-180px); } 65.63% { transform: translateY(-168px); } 65.96% { transform: translateY(-156px); } 66.26% { transform: translateY(-144px); } 66.56% { transform: translateY(-132px); } 66.85% { transform: translateY(-120px); } 67.15% { transform: translateY(-108px); } 67.44% { transform: translateY(-96px); } 67.74% { transform: translateY(-84px); } 68.04% { transform: translateY(-72px); } 68.37% { transform: translateY(-60px); } 68.72% { transform: translateY(-48px); } 69.1% { transform: translateY(-36px); } 69.54% { transform: translateY(-24px); } 70.08% { transform: translateY(-12px); } 70.88% { transform: translateY(0px); } 78.04% { transform: translateY(-12px); } 78.78% { transform: translateY(-24px); } 79.28% { transform: translateY(-36px); } 79.69% { transform: translateY(-48px); } 80.04% { transform: translateY(-60px); } 80.35% { transform: translateY(-72px); } 80.64% { transform: translateY(-84px); } 80.9% { transform: translateY(-96px); } 81.15% { transform: translateY(-108px); } 81.39% { transform: translateY(-120px); } 81.61% { transform: translateY(-132px); } 81.83% { transform: translateY(-144px); } 82.04% { transform: translateY(-156px); } 82.25% { transform: translateY(-168px); } 82.45% { transform: translateY(-180px); } 82.64% { transform: translateY(-192px); } 82.84% { transform: translateY(-204px); } 83.03% { transform: translateY(-216px); } 83.22% { transform: translateY(-228px); } 83.41% { transform: translateY(-240px); } 83.59% { transform: translateY(-252px); } 83.78% { transform: translateY(-264px); } 83.97% { transform: translateY(-276px); } 84.16% { transform: translateY(-288px); } 84.36% { transform: translateY(-300px); } 84.55% { transform: translateY(-312px); } 84.75% { transform: translateY(-324px); } 84.96% { transform: translateY(-336px); } 85.17% { transform: translateY(-348px); } 85.39% { transform: translateY(-360px); } 85.61% { transform: translateY(-372px); } 85.85% { transform: translateY(-384px); } 86.1% { transform: translateY(-396px); } 86.36% { transform: translateY(-408px); } 86.65% { transform: translateY(-420px); } 86.96% { transform: translateY(-432px); } 87.31% { transform: translateY(-444px); } 87.72% { transform: translateY(-456px); } 88.22% { transform: translateY(-468px); } 88.96% { transform: translateY(-480px); } 94.67% { transform: translateY(-468px); } 95.15% { transform: translateY(-456px); } 95.48% { transform: translateY(-444px); } 95.74% { transform: translateY(-432px); } 95.97% { transform: translateY(-420px); } 96.18% { transform: translateY(-408px); } 96.37% { transform: translateY(-396px); } 96.56% { transform: translateY(-384px); } 96.74% { transform: translateY(-372px); } 96.91% { transform: translateY(-360px); } 97.09% { transform: translateY(-348px); } 97.26% { transform: translateY(-336px); } 97.44% { transform: translateY(-324px); } 97.63% { transform: translateY(-312px); } 97.82% { transform: translateY(-300px); } 98.03% { transform: translateY(-288px); } 98.26% { transform: translateY(-276px); } 98.52% { transform: translateY(-264px); } 98.85% { transform: translateY(-252px); } 99.33% { transform: translateY(-240px); } 100% { transform: translateY(-240px); } }
 
 /* Color settings, on an 8 second loop. Clicks land at 13%, 28%, 45%, 63% ("Swap"), 80% and 96%. */
 .color-demo { --still: -2.4s; }
 .color-demo .icon-row { --tile: 42px; gap: 9px; margin: 0 0 18px; }
 .color-demo .icon-row b { background: #b3b3b3; opacity: var(--dim); }
-.color-demo .icon-row b:first-child { background: #000; color: #fff; opacity: 1; animation: color-tile 8s step-end infinite; }
+/* Every look of the first tile is in a strip, which moves one along at each click */
+.color-demo .icon-row b:first-child { display: block; overflow: hidden; background: none; opacity: 1; }
+.color-demo .icon-row span { display: grid; place-items: center; width: 100%; height: var(--tile); animation: color-tile 8s step-end infinite; }
+.color-demo .icon-row span::before { content: "1"; }
 .swatches { position: relative; display: flex; gap: 6px; align-self: center; }
 .swatches i { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #ffffff30; border-radius: 50%; }
 .swatches .none { background: linear-gradient(135deg, transparent 46%, #d95b50 46% 54%, transparent 54%); }
@@ -613,16 +634,17 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .swatches span { position: absolute; left: -3px; top: -3px; width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid #3f78f0; border-radius: 50%; animation: 8s step-end infinite; }
 .fg .swatches span { translate: 44px; animation-name: color-fg; } .bg .swatches span { translate: 22px; animation-name: color-bg; }
 .push { align-self: center; padding: 5px 13px; border-radius: 7px; background: #383838; color: #e4e4e4; font-size: 13px; font-weight: 600; line-height: 1.3; }
-.color-demo .push { animation: color-swap 8s linear infinite; }
+.color-demo .push { position: relative; isolation: isolate; }
+.color-demo .push::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #3f78f0; opacity: 0; animation: color-swap 8s linear infinite; }
 /* Swatches are 22px apart, and "Swap" is centered under the purple one. --bg and --swap are the drops from the first row. */
 .color-demo .panel-rows { --bg: 40.5px; --swap: 89.5px; position: relative; }
 .color-demo .pointer { right: 24px; top: 25px; width: 0; height: 0; transform: translate(-154px, 0px); animation: color-pointer 8s ease-in-out infinite; }
 .color-demo .pointer svg { position: absolute; left: -2px; top: -1px; }
 .color-demo .tap { left: -15px; top: -15px; width: 30px; height: 30px; box-sizing: border-box; border-width: 2.5px; animation: color-tap 8s linear infinite; }
-@keyframes color-tile { 0% { color: #fff; background: #000; } 13% { color: #fff; background: #528df0; } 28% { color: #fff; background: #b94be0; } 45% { color: #f3d964; background: #b94be0; } 63% { color: #b94be0; background: #f3d964; } 80% { color: #b94be0; background: #000; } 96%, 100% { color: #fff; background: #000; } }
+@keyframes color-tile { 0% { transform: none; } 13% { transform: translateY(-100%); } 28% { transform: translateY(-200%); } 45% { transform: translateY(-300%); } 63% { transform: translateY(-400%); } 80% { transform: translateY(-500%); } 96%, 100% { transform: none; } }
 @keyframes color-fg { 0% { translate: 44px; } 45% { translate: 110px; } 63% { translate: 176px; } 96%, 100% { translate: 44px; } }
 @keyframes color-bg { 0% { translate: 22px; } 13% { translate: 154px; } 28% { translate: 176px; } 63% { translate: 110px; } 80%, 100% { translate: 22px; } }
-@keyframes color-swap { 0%, 62.5%, 68%, 100% { background: #383838; } 63%, 66% { background: #3f78f0; } }
+@keyframes color-swap { 0%, 62.5%, 68%, 100% { opacity: 0; } 63%, 66% { opacity: 1; } }
 @keyframes color-pointer { 0% { transform: translate(-154px, 0px); } 10%, 17% { transform: translate(-44px, var(--bg)); } 25%, 32% { transform: translate(-22px, var(--bg)); } 42%, 49% { transform: translate(-88px, 0px); } 60%, 67% { transform: translate(-22px, var(--swap)); } 77%, 84% { transform: translate(-176px, var(--bg)); } 93%, 100% { transform: translate(-154px, 0px); } }
 @keyframes color-tap { 0% { opacity: 0; } 12.9% { opacity: 0; transform: scale(0.3); } 13% { opacity: 1; transform: scale(0.4); } 19% { opacity: 0; transform: scale(1.3); } 27.9% { opacity: 0; transform: scale(0.3); } 28% { opacity: 1; transform: scale(0.4); } 34% { opacity: 0; transform: scale(1.3); } 44.9% { opacity: 0; transform: scale(0.3); } 45% { opacity: 1; transform: scale(0.4); } 51% { opacity: 0; transform: scale(1.3); } 62.9% { opacity: 0; transform: scale(0.3); } 63% { opacity: 1; transform: scale(0.4); } 69% { opacity: 0; transform: scale(1.3); } 79.9% { opacity: 0; transform: scale(0.3); } 80% { opacity: 1; transform: scale(0.4); } 86% { opacity: 0; transform: scale(1.3); } 95.9% { opacity: 0; transform: scale(0.3); } 96% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.3); } }
 
@@ -871,7 +893,7 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
 .missing h1 { font-size: clamp(36px, 5vw, 56px); }
 
 @media (max-width: 800px) {
-  .hero { padding-top: 56px; }
+  .demo { max-width: none; }
   .screen { aspect-ratio: 4 / 4.2; }
   .menus span { display: none; }
   .window { width: 84%; height: 58%; }
@@ -891,13 +913,18 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
   .brew { padding: 8px 8px 8px 14px; }
   .brew code { font-size: 3.2vw; }
   .brew .copy { min-width: 68px; padding: 5px 8px; font-size: 13px; }
-  .menubar { padding: 0 12px; }
-  .date { display: none; }
-  .spaces { margin-right: 12px; }
   .styles legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .styles span { padding: 6px 13px; }
 }
-@media (max-width: 430px) { .demo:has(:is(#style-symbols, #style-labels):checked) .menus { display: none; } .demo:has(:is(#style-symbols, #style-labels):checked) .menubar { justify-content: center; } .demo:has(:is(#style-symbols, #style-labels):checked) .clock { display: none; } .demo:has(:is(#style-symbols, #style-labels):checked) .spaces { margin: 0; } .demo:has(#style-symbols:checked) .tile { gap: 3px; padding: 0 5px; font-size: 13px; } .tile .symbol { width: 14px; height: 14px; } .styles span { padding: 6px 8px; font-size: 13px; } .hint { --shift: -40px; font-size: 23px; } .demo:has(#style-symbols:checked) .hint { right: calc(50% - 69px); } .demo:has(#style-labels:checked) .hint { right: calc(50% - 85px); } }
+/* The demo's menu bar only has room for the Spaces and the time */
+@media (max-width: 600px) {
+  .menubar { padding: 0 12px; } .menubar .apple { margin-right: auto; }
+  .menus, .date { display: none; }
+  .spaces { margin-right: 12px; }
+  .hint { --shift: -43px; font-size: 23px; } .demo:has(#style-labels:checked) .hint { --shift: 53px; }
+}
+@media (max-width: 430px) { .styles span { padding: 6px 8px; font-size: 13px; } }
+@media (max-width: 374px) { .demo:has(#style-labels:checked) .clock { display: none; } .demo:has(#style-labels:checked) .spaces { margin: 0; } .demo:has(#style-labels:checked) .hint { right: 39px; } }
 /* The home page has its own download button, and the footer links to GitHub */
 @media (max-width: 820px) {
   /* Only the magnifying glass fits */
