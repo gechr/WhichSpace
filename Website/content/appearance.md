@@ -42,7 +42,7 @@ Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</
 
 ## Labels
 
-<app-ui to="spaces/space-label">Spaces → Label</app-ui> lets you call a Space "Work" or "Mail" instead of 1 or 2.
+<app-ui to="spaces/space-label">Spaces → Label</app-ui> replaces the number of a Space with any text you like, e.g. "Work" or "Mail".
 
 <img src="/images/SectionLabel.png" width="560" alt="Label settings">
 

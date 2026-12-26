@@ -1,5 +1,5 @@
 {{- /* Color settings for Space 1, with the tile they change */ -}}
-<div class="color-demo" role="img" aria-label="Choosing foreground and background colors for Space 1. The Swap button exchanges the two.">
+<div class="color-demo" role="img" aria-label="A pointer choosing foreground and background colors for Space 1. The Swap button exchanges the two.">
   <div class="icon-row">{{ range seq 4 }}<b>{{ . }}</b>{{ end }}</div>
   <div class="panel-rows">
     {{- range slice (dict "class" "fg" "title" "Number (Foreground)" "fill" "currentColor" "back" "none") (dict "class" "bg" "title" "Number (Background)" "fill" "none" "back" "currentColor") }}
@@ -14,5 +14,6 @@
       <p><strong>Invert color</strong>Swap the foreground and background color</p>
       <div class="push">Swap</div>
     </div>
+    <span class="pointer"><i class="tap"></i><svg width="21" height="27" viewBox="0 0 30 38"><path d="M3 2v27l6.5-6 4.3 10.5 5.2-2.2L14.7 21H24Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
   </div>
 </div>
