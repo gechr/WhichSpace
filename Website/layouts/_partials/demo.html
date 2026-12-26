@@ -1,11 +1,5 @@
 {{- /* A working menu bar. Radio buttons and :has() drive it, so only dragging needs JavaScript. */ -}}
-{{- $spaces := slice
-  (dict "name" "Mail" "emoji" "📬")
-  (dict "name" "Code" "emoji" "💻")
-  (dict "name" "Music" "emoji" "🎧")
-  (dict "name" "Chat" "emoji" "💬")
-}}
-{{- $symbols := partialCached "space-symbols.html" . }}
+{{- $spaces := slice "Mail" "Code" "Music" "Chat" }}
 <section class="demo wrap" aria-label="Try it">
   {{ partial "hills.html" . }}
   <div class="hint" aria-hidden="true">
@@ -16,17 +10,14 @@
     <div class="menubar">
       <span class="apple">{{ partial "apple.html" 16 }}</span>
       <span class="menus" aria-hidden="true">
-        {{- range $i, $s := $spaces }}<b class="app app-{{ add $i 1 }}">{{ $s.name }}</b>{{ end -}}
+        {{- range $i, $name := $spaces }}<b class="app app-{{ add $i 1 }}">{{ $name }}</b>{{ end -}}
         <span>File</span><span>Edit</span><span>View</span><span>Window</span></span>
       <fieldset class="spaces">
         <legend class="sr">Switch Space</legend>
-        {{- range $i, $s := $spaces }}{{ $n := add $i 1 }}
+        {{- range $i, $name := $spaces }}{{ $n := add $i 1 }}
         <label class="tile tile-{{ $n }}">
-          <input type="radio" name="space" id="space-{{ $n }}" aria-label="Space {{ $n }}, {{ $s.name }}"{{ if eq $n 2 }} checked{{ end }}>
-          <span class="number" aria-hidden="true">{{ $n }}</span>
-          <span class="label" aria-hidden="true">{{ $s.name }}</span>
-          <span class="emoji" aria-hidden="true">{{ $s.emoji }}</span>
-          <svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ index $symbols $i | safeHTML }}</svg>
+          <input type="radio" name="space" id="space-{{ $n }}" autocomplete="off" aria-label="Space {{ $n }}, {{ $name }}"{{ if eq $n 2 }} checked{{ end }}>
+          <span aria-hidden="true"><span class="number">{{ $n }}</span><span class="label">{{ $name }}</span></span>
         </label>
         {{- end }}
       </fieldset>
@@ -34,10 +25,10 @@
     </div>
     <div class="desktops" aria-hidden="true">
       <div class="desktop desktop-1"><i class="sun"></i><svg><use href="#hills"/></svg>
-        <div class="window mail"><div class="pane">{{ range seq 5 }}<p><b></b><i></i></p>{{ end }}</div><div class="body"><b></b>{{ range seq 6 }}<i></i>{{ end }}</div></div>
+        <div class="window mail"><div class="pane">{{ range seq 9 }}<p><b></b><i></i></p>{{ end }}</div><div class="body"><b></b>{{ range seq 14 }}<i></i>{{ end }}</div></div>
       </div>
       <div class="desktop desktop-2"><i class="sun"></i><svg><use href="#hills"/></svg>
-        <div class="window editor">{{ range seq 13 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+        <div class="window editor">{{ range seq 18 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
       </div>
       <div class="desktop desktop-3"><i class="sun"></i><svg><use href="#hills"/></svg>
         <div class="window music"><div class="cover"></div><div class="track"><b></b><i></i><div class="bars">{{ range seq 24 }}<u></u>{{ end }}</div></div></div>
@@ -47,10 +38,4 @@
       </div>
     </div>
   </div>
-  <fieldset class="styles">
-    <legend>Show Spaces as</legend>
-    {{- range $i, $s := slice "Numbers" "Labels" "Symbols" "Emoji" "Colors" }}
-    <label><input type="radio" name="style" id="style-{{ lower $s }}"{{ if eq $i 0 }} checked{{ end }}><span>{{ $s }}</span></label>
-    {{- end }}
-  </fieldset>
 </section>

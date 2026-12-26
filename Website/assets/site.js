@@ -191,13 +191,8 @@ if (spaces) {
   let justDragged = false;
   let pending;
 
-  // The hint above the menu bar has done its job. The page checks the date when it opens, and shows it again after a week.
-  const hideHint = () => {
-    spaces.closest(".demo").classList.add("interacted");
-    try {
-      localStorage.setItem("interacted", Date.now());
-    } catch {}
-  };
+  // The hint above the menu bar has done its job
+  const hideHint = () => spaces.closest(".demo").classList.add("interacted");
 
   spaces.addEventListener("pointerdown", (down) => {
     justDragged = false;
