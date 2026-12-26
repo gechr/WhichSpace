@@ -31,13 +31,53 @@ extension DisplaySpaceProvider {
     }
 }
 
+// MARK: - Space Content Windows
+
+/// Picks the windows that count as a Space's content.
+enum SpaceContentWindows {
+    private static let systemBundleIDs = ["com.apple.WindowManager", "com.apple.dock"]
+
+    /// The processes that draw Mission Control. On macOS 27 WindowManager
+    /// puts a layer-0 title or thumbnail backdrop on every Desktop while
+    /// Mission Control is open, so an empty Desktop has a window too.
+    static var systemPIDs: Set<pid_t> {
+        Set(systemBundleIDs.flatMap {
+            NSRunningApplication.runningApplications(withBundleIdentifier: $0).map(\.processIdentifier)
+        })
+    }
+
+    /// Regular layer-0 windows, front to back. Windows of 5x5 or smaller are
+    /// likely utility or overlay windows.
+    static func qualifying(
+        in windowList: [[String: Any]],
+        excluding excludedPIDs: Set<pid_t> = systemPIDs
+    ) -> [(id: Int, pid: pid_t)] {
+        windowList.compactMap { window in
+            guard window[kCGWindowLayer as String] as? Int == 0,
+                  let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let width = bounds["Width"] as? Double,
+                  let height = bounds["Height"] as? Double,
+                  width > 5, height > 5,
+                  let id = window[kCGWindowNumber as String] as? Int,
+                  let pid = window[kCGWindowOwnerPID as String] as? pid_t,
+                  !excludedPIDs.contains(pid)
+            else {
+                return nil
+            }
+            return (id, pid)
+        }
+    }
+}
+
 // MARK: - Fullscreen Space Owners
 
 enum FullscreenSpaceOwners {
     /// Settings and picker windows can briefly belong to another app's
-    /// fullscreen Space. Exclude every running copy, including debug builds.
+    /// fullscreen Space. Exclude every running copy, including debug builds,
+    /// and the processes that draw Mission Control.
     static var excludedPIDs: Set<pid_t> {
-        var pids: Set<pid_t> = [ProcessInfo.processInfo.processIdentifier]
+        var pids = SpaceContentWindows.systemPIDs
+        pids.insert(ProcessInfo.processInfo.processIdentifier)
         if let bundleID = Bundle.main.bundleIdentifier {
             let copies = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
             pids.formUnion(copies.map(\.processIdentifier))
@@ -305,29 +345,7 @@ struct CGSDisplaySpaceProvider: DisplaySpaceProvider {
             return .unknown
         }
 
-        // Collect all qualifying window IDs
-        var windowIDs: [Int] = []
-
-        for window in windowList {
-            // Filter to regular windows (layer 0) - skip menu bar, dock, etc.
-            guard let layer = window[kCGWindowLayer as String] as? Int, layer == 0 else {
-                continue
-            }
-
-            // Skip windows that are too small (likely utility/overlay windows)
-            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
-                  let width = bounds["Width"] as? Double,
-                  let height = bounds["Height"] as? Double,
-                  width > 5, height > 5
-            else {
-                continue
-            }
-
-            if let windowNumber = window[kCGWindowNumber as String] as? Int {
-                windowIDs.append(windowNumber)
-            }
-        }
-
+        let windowIDs = SpaceContentWindows.qualifying(in: windowList).map(\.id)
         let occupantIDs = spaceOccupantWindowIDs(windowIDs)
         guard !occupantIDs.isEmpty else {
             return .known([])
@@ -394,23 +412,11 @@ struct CGSDisplaySpaceProvider: DisplaySpaceProvider {
 
         var windowsByPID: [pid_t: [Int]] = [:]
         var orderedPIDs: [pid_t] = []
-        for window in windowList {
-            // Same qualification as spacesWithWindows: regular layer-0
-            // windows larger than 5x5
-            guard let layer = window[kCGWindowLayer as String] as? Int, layer == 0,
-                  let bounds = window[kCGWindowBounds as String] as? [String: Any],
-                  let width = bounds["Width"] as? Double,
-                  let height = bounds["Height"] as? Double,
-                  width > 5, height > 5,
-                  let windowNumber = window[kCGWindowNumber as String] as? Int,
-                  let ownerPID = window[kCGWindowOwnerPID as String] as? pid_t
-            else {
-                continue
+        for window in SpaceContentWindows.qualifying(in: windowList) {
+            if windowsByPID[window.pid] == nil {
+                orderedPIDs.append(window.pid)
             }
-            if windowsByPID[ownerPID] == nil {
-                orderedPIDs.append(ownerPID)
-            }
-            windowsByPID[ownerPID, default: []].append(windowNumber)
+            windowsByPID[window.pid, default: []].append(window.id)
         }
 
         let occupantIDs = Set(spaceOccupantWindowIDs(Array(windowsByPID.values.joined())))

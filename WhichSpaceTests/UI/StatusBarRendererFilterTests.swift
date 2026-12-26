@@ -614,6 +614,49 @@ struct SpacePickerTests {
         #expect(FullscreenSpaceOwners.candidates(in: [transition, panel], runningAppPIDs: runningApps).isEmpty)
     }
 
+    @Test("Mission Control's own windows are not Space content")
+    func missionControlWindowsAreNotContent() {
+        func window(_ id: Int, pid: pid_t, layer: Int = 0, width: Double = 173, height: Double = 30) -> [String: Any] {
+            [
+                kCGWindowLayer as String: layer,
+                kCGWindowNumber as String: id,
+                kCGWindowOwnerPID as String: pid,
+                kCGWindowBounds as String: ["Width": width, "Height": height],
+            ]
+        }
+        let windows = [
+            window(1, pid: 82),
+            window(2, pid: 67),
+            window(3, pid: 82, width: 553, height: 367),
+            window(4, pid: 67, layer: 3),
+            window(5, pid: 67, width: 5),
+            window(6, pid: 68),
+        ]
+        let content = SpaceContentWindows.qualifying(in: windows, excluding: [82])
+        #expect(content.map(\.id) == [2, 6])
+        #expect(content.map(\.pid) == [67, 68])
+    }
+
+    @Test(
+        "scans skip the processes that draw Mission Control",
+        arguments: ["com.apple.WindowManager", "com.apple.dock"]
+    )
+    func missionControlProcessesAreExcluded(bundleID: String) {
+        let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
+        // Neither process is guaranteed on a CI runner
+        guard let pid = app?.processIdentifier else {
+            return
+        }
+        let window: [String: Any] = [
+            kCGWindowLayer as String: 0,
+            kCGWindowNumber as String: 1,
+            kCGWindowOwnerPID as String: pid,
+            kCGWindowBounds as String: ["Width": 173.0, "Height": 30.0],
+        ]
+        #expect(SpaceContentWindows.qualifying(in: [window]).isEmpty)
+        #expect(FullscreenSpaceOwners.candidates(in: [window], runningAppPIDs: [pid]).isEmpty)
+    }
+
     private let store: DefaultsStore
     private let testSuite: TestSuite
     private let stub: CGSStub
