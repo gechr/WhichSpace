@@ -56,7 +56,7 @@ You can also [drag Spaces to reorder them](mouse.md#reorder-spaces), [scroll thr
 With more than one Display, <app-ui to="menubar/local-space-numbers">Menu Bar → Appearance → Numbering</app-ui> offers three ways to number your Spaces:
 
 - <mac-ui class="dialog">Across Displays</mac-ui> carries on from one Display to the next
-- <mac-ui class="dialog">Screen order</mac-ui> does the same, but counts Displays in the order macOS lists them - try it if your numbers don't match <mac-ui>Mission Control</mac-ui>
+- <mac-ui class="dialog">Screen order</mac-ui> does the same, but counts Displays in the order macOS lists them - try it if your numbers don't match [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac)
 - <mac-ui class="dialog">Per Display</mac-ui> starts again at 1 on each Display
 
 In this example, each color is the same Space:

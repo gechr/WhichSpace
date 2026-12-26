@@ -31,6 +31,6 @@ WhichSpace sends macOS the same signal as a very fast swipe on the trackpad, too
 
 ## Classic switching
 
-<app-ui to="mouse/classic-switching">Mouse → Behavior → Classic switching</app-ui> brings back the animation, if you prefer it or have problems with instant switching. It uses the Mission Control keyboard shortcuts instead, which are slower.
+<app-ui to="mouse/classic-switching">Mouse → Behavior → Classic switching</app-ui> brings back the animation, if you prefer it or have problems with instant switching. It uses the [Mission Control](https://support.apple.com/guide/mac-help/mh35798/mac) keyboard shortcuts instead, which are slower.
 
 WhichSpace also uses classic switching while you are dragging a window, so that the window comes with you.

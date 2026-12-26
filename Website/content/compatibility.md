@@ -31,7 +31,7 @@ The same limits apply when you use [keyboard shortcuts](keybinds.md), [Shortcuts
 
 ## Permissions {#permissions}
 
-You can view and customize Spaces in the menu bar without granting access. To switch, close or reorder Spaces, or show labels in Mission Control, give WhichSpace access under <mac-ui>System Settings → Privacy & Security</mac-ui>.
+You can view and customize Spaces in the menu bar without granting access. To switch, close or reorder Spaces, or show labels in [Mission Control](https://support.apple.com/guide/mac-help/mh35798/mac), give WhichSpace access under <mac-ui>System Settings → Privacy & Security</mac-ui>.
 
 - **Up to macOS 26**, open <mac-ui>Accessibility</mac-ui> and turn on WhichSpace.
 - **From macOS 27.0 up to 27.2**, open <mac-ui>Device Control and Data Access</mac-ui> and turn on WhichSpace.
@@ -49,7 +49,7 @@ On macOS 27.3 and later, both actions need [system-wide access](permissions.md) 
 
 ## Reorder Spaces {#reorder-spaces macos="27+"}
 
-Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui> to [drag Spaces in the menu bar](mouse.md#reorder-spaces). You need at least two visible Desktops on the same Display. A full-screen app or Split View on that Display prevents reordering, even if its icon is hidden.
+Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui> to [drag Spaces in the menu bar](mouse.md#reorder-spaces). You need at least two visible Desktops on the same Display. A full-screen app or [Split View](https://support.apple.com/guide/mac-help/mchl4fbe2921/mac) on that Display prevents reordering, even if its icon is hidden.
 
 Each Display has its own group. Dragging past the divider stops at the edge of the original group.
 

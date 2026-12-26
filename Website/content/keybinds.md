@@ -61,7 +61,7 @@ While <app-ui>Move</app-ui> follows the window there:
 
 ## Full-Screen Spaces
 
-In <app-ui to="keyboard">Keyboard → Full-Screen Spaces</app-ui>, assign a shortcut to an open full-screen window or Split View pair on any Display.
+In <app-ui to="keyboard">Keyboard → Full-Screen Spaces</app-ui>, assign a shortcut to an open full-screen window or [Split View](https://support.apple.com/guide/mac-help/mchl4fbe2921/mac) pair on any Display.
 
 - **If you reorder the Space**, the shortcut follows it.
 - **If you close the Space**, other apps can use the shortcut again.
