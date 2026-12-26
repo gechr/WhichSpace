@@ -13,7 +13,7 @@ Spaces are the virtual desktops in macOS, and it slides from one to the next eve
 
 ## How to use it
 
-There is nothing to turn on. Instant switching is the default, however you switch:
+Instant switching is enabled by default. It works however you switch:
 
 - Click a Space in the menu bar, or [scroll over the icon](mouse.md#scrolling)
 - Press a [keyboard shortcut](keybinds.md)

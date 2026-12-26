@@ -10,7 +10,12 @@ searchWords: [matrix, requirements, supported, unsupported, versions, minimum, m
 
 WhichSpace requires **macOS 14 (Sonoma) or later**. Check your version in <mac-ui>About This Mac</mac-ui>.
 
-On every supported version you can [show Spaces across Displays](spaces.md), [customize menu bar icons and labels](appearance.md), [switch Spaces](switching.md) and [close a Desktop](mouse.md#close-a-space).
+On every supported version you can:
+
+- [Show Spaces across Displays](spaces.md)
+- [Customize menu bar icons and labels](appearance.md)
+- [Switch Spaces](switching.md)
+- [Close a Desktop](mouse.md#close-a-space)
 
 ## Features by version {#matrix}
 

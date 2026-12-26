@@ -9,7 +9,7 @@ searchWords: [audio, noise]
 
 Give each Space its own sound under <app-ui to="spaces/sound">Spaces → Sound</app-ui>, and you'll hear where you've landed without looking. You can also set one sound for every switch.
 
-<img src="/images/SectionSound.png" width="500" alt="Sound settings">
+<img src="/images/SectionSound.png" width="500" height="101" alt="Sound settings">
 
 Pick one of the sounds that come with macOS, or add your own.
 

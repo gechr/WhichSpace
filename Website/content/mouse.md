@@ -44,7 +44,9 @@ Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every 
 
 Each Display has its own group. Dragging past either end stops at the first or last Space in that group. You can't move a Space to another Display or reorder a group that includes a full-screen app or [Split View](https://support.apple.com/guide/mac-help/mchl4fbe2921/mac).
 
-On macOS 27.0-27.2, turn on WhichSpace under [Device Control and Data Access](compatibility.md#permissions). On macOS 27.3 and later, reordering requires [system-wide access](permissions.md).
+On macOS versions from 27.0 to 27.2, turn on WhichSpace under [Device Control and Data Access](compatibility.md#permissions).
+
+On macOS 27.3 and later, reordering requires [system-wide access](permissions.md).
 
 ## Close a Space
 
@@ -69,7 +71,7 @@ You can't close the Space you're on, the last Desktop on a Display, or a full-sc
 
 {{< mouse-demo scroll >}}
 
-Turn on <app-ui to="mouse/vertical-scroll">Mouse → Scroll → Vertical</app-ui>, <app-ui to="mouse/horizontal-scroll">Mouse → Scroll → Horizontal</app-ui> or both, then scroll over the menu bar icon to switch Spaces.
+To switch Spaces by scrolling over the menu bar icon, turn on <app-ui to="mouse/vertical-scroll">Mouse → Scroll → Vertical</app-ui> and/or <app-ui to="mouse/horizontal-scroll">Mouse → Scroll → Horizontal</app-ui>
 
 <div class="actions purple">
 

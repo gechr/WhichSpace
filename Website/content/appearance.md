@@ -17,17 +17,17 @@ searchWords: [theme, style, customise, look, rename, name]
 
 Pick one of 16 shapes under <app-ui to="spaces/number-style">Spaces → Number</app-ui>. Each Space can have its own, or they can all match.
 
-<img src="/images/SectionNumber.png" width="560" alt="Sixteen icon shapes, including square, circle, hexagon, pill and triangle">
+<img src="/images/SectionNumber.png" width="560" height="273" loading="lazy" alt="Sixteen icon shapes, including square, circle, hexagon, pill and triangle">
 
 ## Symbols
 
 Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</app-ui>
 
-<img src="/images/PickerSymbol.png" width="560" alt="The symbol picker">
+<img src="/images/PickerSymbol.png" width="560" height="309" loading="lazy" alt="The symbol picker">
 
 <app-ui to="spaces/emoji">Spaces → Glyph → Emoji</app-ui> has every emoji, with a choice of skin tones.
 
-<img src="/images/PickerEmoji.png" width="560" alt="The emoji picker, with a choice of skin tones">
+<img src="/images/PickerEmoji.png" width="560" height="369" loading="lazy" alt="The emoji picker, with a choice of skin tones">
 
 ## Badges
 
@@ -35,7 +35,7 @@ Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</
 
 {{< badge-examples >}}
 
-<img src="/images/SectionBadge.png" width="560" alt="Badge settings">
+<img src="/images/SectionBadge.png" width="560" height="139" loading="lazy" alt="Badge settings">
 
 > [!TIP]
 > Use `#` as the badge character to insert the current Space number.
@@ -44,7 +44,7 @@ Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</
 
 <app-ui to="spaces/space-label">Spaces → Label</app-ui> replaces the number of a Space with any text you like, e.g. "Work" or "Mail".
 
-<img src="/images/SectionLabel.png" width="560" alt="Label settings">
+<img src="/images/SectionLabel.png" width="560" height="220" loading="lazy" alt="Label settings">
 
 > [!TIP]
 > Use `{#}` in a label to insert the current Space number, e.g. `{#} - Work` → `3 - Work`.

@@ -1,7 +1,7 @@
 {{- /* A working menu bar. Radio buttons and :has() drive it, so only dragging needs JavaScript. */ -}}
 {{- $spaces := slice
   (dict "name" "Mail" "emoji" "📬")
-  (dict "name" "Code" "emoji" "🛠️")
+  (dict "name" "Code" "emoji" "💻")
   (dict "name" "Music" "emoji" "🎧")
   (dict "name" "Chat" "emoji" "💬")
 }}
@@ -14,6 +14,7 @@
   </div>
   <div class="screen">
     <div class="menubar">
+      <span class="apple">{{ partial "apple.html" 16 }}</span>
       <span class="menus" aria-hidden="true">
         {{- range $i, $s := $spaces }}<b class="app app-{{ add $i 1 }}">{{ $s.name }}</b>{{ end -}}
         <span>File</span><span>Edit</span><span>View</span><span>Window</span></span>
@@ -48,7 +49,7 @@
   </div>
   <fieldset class="styles">
     <legend>Show Spaces as</legend>
-    {{- range $i, $s := slice "Symbols" "Numbers" "Labels" "Emoji" "Colors" }}
+    {{- range $i, $s := slice "Numbers" "Labels" "Symbols" "Emoji" "Colors" }}
     <label><input type="radio" name="style" id="style-{{ lower $s }}"{{ if eq $i 0 }} checked{{ end }}><span>{{ $s }}</span></label>
     {{- end }}
   </fieldset>

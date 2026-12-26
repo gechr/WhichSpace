@@ -1,7 +1,7 @@
 {{- /* The same four Spaces, styled in turn. Picking a look stops on it, which
        needs no JavaScript. */ -}}
 {{- $names := slice "Mail" "Code" "Music" "Chat" }}
-{{- $emoji := slice "📬" "🛠️" "🎧" "💬" }}
+{{- $emoji := slice "📬" "💻" "🎧" "💬" }}
 {{- $badges := slice "A" "B" "C" "D" }}
 {{- $symbols := partialCached "space-symbols.html" . }}
 {{- $looks := slice "Numbers" "Colors" "Shapes" "Labels" "Symbols" "Emoji" "Badges" }}
@@ -23,7 +23,7 @@
   <fieldset class="look-names">
     <legend class="sr">Icon style</legend>
     {{- range $l, $look := $looks }}
-    <label><input type="radio" name="look" id="look-{{ add $l 1 }}"><span class="name-{{ add $l 1 }}">{{ $look }}</span></label>
+    <label><input type="radio" name="look" id="look-{{ add $l 1 }}"><span class="name-{{ add $l 1 }}" data-name="{{ $look }}">{{ $look }}</span></label>
     {{- end }}
   </fieldset>
 </div>
