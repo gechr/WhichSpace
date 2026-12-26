@@ -900,6 +900,7 @@ struct SpacePickerTests {
             activeSpaceID: 100
         )
         var resolvedPIDs: [pid_t] = []
+        appState.renderer.appOwnerResolver = \.self
         appState.renderer.appIconResolver = { pid in
             resolvedPIDs.append(pid)
             return NSImage()
@@ -919,6 +920,7 @@ struct SpacePickerTests {
         store.spacePickerMaxAppIcons = 2
         stub.windowOwnerPIDsMap = [100: [1, 2, 3, 4, 5]]
         let appState = makeAppState(spaces: [(id: 100, isFullscreen: false)], activeSpaceID: 100)
+        appState.renderer.appOwnerResolver = \.self
         appState.renderer.appIconResolver = { _ in NSImage() }
 
         let entries = appState.spacePickerEntries()
@@ -932,12 +934,59 @@ struct SpacePickerTests {
         store.spacePickerMaxAppIcons = 2
         stub.windowOwnerPIDsMap = [100: [1, 2, 3]]
         let appState = makeAppState(spaces: [(id: 100, isFullscreen: false)], activeSpaceID: 100)
+        appState.renderer.appOwnerResolver = \.self
         appState.renderer.appIconResolver = { pid in pid == 1 ? nil : NSImage() }
 
         let entries = appState.spacePickerEntries()
 
         #expect(entries[0].appIcons.count == 2)
         #expect(entries[0].overflowCount == 0)
+    }
+
+    @Test("a helper's windows show its main app once per Space")
+    func helperWindowsShowMainApp() {
+        store.spacePickerMaxAppIcons = 2
+        // 12 is a helper of 11, and 22 owns the frontmost window on Space 100
+        stub.windowOwnerPIDsMap = [100: [22, 12, 11], 101: [12]]
+        let appState = makeAppState(
+            spaces: [
+                (id: 100, isFullscreen: false),
+                (id: 101, isFullscreen: false),
+            ],
+            activeSpaceID: 100
+        )
+        var resolvedPIDs: [pid_t] = []
+        appState.renderer.appOwnerResolver = { pid in pid == 12 ? 11 : pid }
+        appState.renderer.appIconResolver = { pid in
+            resolvedPIDs.append(pid)
+            return NSImage()
+        }
+
+        let entries = appState.spacePickerEntries()
+
+        #expect(resolvedPIDs == [22, 11, 11])
+        #expect(entries[0].appIcons.count == 2)
+        #expect(entries[0].overflowCount == 0)
+        #expect(entries[1].appIcons.count == 1)
+    }
+
+    @Test("a helper matches the most specific bundle ID it extends")
+    func helperMainBundleID() {
+        let helper = "com.example.app.helper"
+
+        #expect(StatusBarRenderer.mainBundleID(forHelper: helper, among: ["com.example.app"]) == "com.example.app")
+        #expect(
+            StatusBarRenderer.mainBundleID(forHelper: helper, among: ["com.example", "com.example.app", "com"])
+                == "com.example.app"
+        )
+        // Case is ignored, and the candidate keeps its own spelling
+        #expect(
+            StatusBarRenderer.mainBundleID(forHelper: helper, among: ["com.example", "com.example.App"])
+                == "com.example.App"
+        )
+        // A shared prefix has to end at a component boundary
+        #expect(StatusBarRenderer.mainBundleID(forHelper: helper, among: ["com.example.ap", helper]) == nil)
+        #expect(StatusBarRenderer.mainBundleID(forHelper: helper, among: []) == nil)
     }
 
     @Test("a cap of zero and name mode both skip the window scan")

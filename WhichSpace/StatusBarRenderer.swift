@@ -99,6 +99,39 @@ final class StatusBarRenderer {
         return StatusBarRenderer.pickerAppIcon(for: app)
     }
 
+    /// Resolves a window owner to the process whose icon represents it;
+    /// replaced in tests for the same reason as `appIconResolver`. Some apps
+    /// draw their windows from a helper process, which resolves to the main
+    /// app when that is running. Any other process resolves to itself.
+    var appOwnerResolver: (pid_t) -> pid_t = { pid in
+        guard let owner = NSRunningApplication(processIdentifier: pid),
+              owner.activationPolicy != .regular,
+              let helperID = owner.bundleIdentifier
+        else {
+            return pid
+        }
+        let regularApps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
+        let mainID = StatusBarRenderer.mainBundleID(
+            forHelper: helperID,
+            among: regularApps.compactMap(\.bundleIdentifier)
+        )
+        guard let mainID, let mainApp = regularApps.first(where: { $0.bundleIdentifier == mainID }) else {
+            return pid
+        }
+        return mainApp.processIdentifier
+    }
+
+    /// The most specific bundle ID that the helper's own extends by at least
+    /// one component, e.g. `com.example.app` for `com.example.app.helper`.
+    /// This is a naming heuristic, chosen because a helper can be installed
+    /// outside its main app's bundle. Bundle IDs are case-insensitive.
+    static func mainBundleID(forHelper helperID: String, among bundleIDs: [String]) -> String? {
+        let helperID = helperID.lowercased()
+        return bundleIDs
+            .filter { helperID.hasPrefix($0.lowercased() + ".") }
+            .max { $0.count < $1.count }
+    }
+
     /// Original fullscreen artwork, independently injectable from the
     /// normalized app icons shown in the Space picker.
     var fullscreenAppIconResolver: (pid_t) -> NSImage? = { pid in
@@ -340,7 +373,12 @@ final class StatusBarRenderer {
         let desktopCount = appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.regularSpaceCount }
         let shortcutKeys = Array("1234567890abcdef")
         return renderedIcons.map { rendered in
-            let icons = (ownersBySpace[rendered.slot.spaceID] ?? []).compactMap(appIconResolver)
+            // An app and its helper can both own windows on the same Space
+            var seen: Set<pid_t> = []
+            let icons = (ownersBySpace[rendered.slot.spaceID] ?? [])
+                .map(appOwnerResolver)
+                .filter { seen.insert($0).inserted }
+                .compactMap(appIconResolver)
             let (shown, overflow) = Self.capped(icons, limit: cap)
             return SpacePickerEntry(
                 icon: rendered.icon,
