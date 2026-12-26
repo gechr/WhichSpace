@@ -23,6 +23,8 @@ RUN_APP          := $(RUN_DERIVED_DATA)/Build/Products/Debug/WhichSpace.app
 # Dev version stamp from git describe, e.g. 1.2.0-18-g6d9e2c7-dirty
 RUN_VERSION ?= $(patsubst v%,%,$(shell git describe --tags --dirty --match 'v[0-9]*' 2>/dev/null || echo v0.0.0-dev))
 
+SHFMT := shfmt -ci -i 2
+
 .PHONY: all
 all: clean fmt lint test
 
@@ -37,6 +39,11 @@ build:
 		$(ICON_FLAGS) \
 		MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET)
 
+.PHONY: check
+check:
+	@$(SHFMT) -d scripts
+	@swiftformat --lint .
+
 .PHONY: clean
 clean:
 	@xcodebuild clean \
@@ -44,10 +51,6 @@ clean:
 		-scheme WhichSpace \
 		-configuration $(BUILD_CONFIGURATION) \
 		-destination 'platform=macOS'
-
-.PHONY: check
-check:
-	@swiftformat --lint .
 
 .PHONY: fix
 fix: fmt
@@ -57,13 +60,23 @@ fix: fmt
 fmt:
 	@clover format
 	@rumdl fmt --quiet
+	@$(SHFMT) -w scripts
 	@swiftformat .
 
 .PHONY: lint
-lint:
+lint: lint-scripts
 	@swiftlint lint --strict
 	@swiftformat --lint .
 	@xmllint --noout --nonet --valid WhichSpace/WhichSpace.sdef
+
+# CI only installs the Swift linters
+.PHONY: lint-scripts
+lint-scripts:
+	@if command -v shellcheck >/dev/null && command -v shfmt >/dev/null; then \
+		shellcheck scripts/*.sh && $(SHFMT) -d scripts; \
+	else \
+		echo 'Skipping scripts (shellcheck and shfmt are not installed)'; \
+	fi
 
 .PHONY: run
 run:
@@ -85,6 +98,7 @@ test:
 .PHONY: update
 update:
 	@clover run
+	@scripts/vendor-minisearch.sh
 	@swift package update
 
 .PHONY: website

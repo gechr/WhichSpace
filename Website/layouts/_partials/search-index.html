@@ -2,15 +2,16 @@
 {{- $entries := slice -}}
 {{- range where site.RegularPages.ByWeight "Params.guides" "ne" true -}}
   {{- $page := . -}}
-  {{- $html := .Content -}}
+  {{- /* Demos are only pictures, so their numbers and labels stay out */ -}}
+  {{- $html := .RawContent | replaceRE `(?m)^\{\{<.*?>\}\}$` "" | .RenderString (dict "display" "block") -}}
   {{- /* The Yes and No cells make little sense without the column headings. */ -}}
   {{- $html = $html | replaceRE `(?s)<div class="compatibility" [^>]*aria-label="([^"]+)"[^>]*>.*?</div>` "$1. " -}}
-  {{- /* Leaves out what is not worth finding: demos, table headers, the titles on notes, and version pills */ -}}
-  {{- range slice `(?s)<div class="window-demo .*?</div>\s*</div>\s*</div>` `(?s)<div class="mouse-demo overview".*?<span class="pointer">.*?</span>\s*</div>` `(?s)<div class="mouse-demo .*?<div class="button-hint">.*?</div>\s*</div>` `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` `<span class="macos-version">.*?</span>` -}}
+  {{- /* Leaves out what is not worth finding: table headers, the titles on notes, and version pills */ -}}
+  {{- range slice `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` `<span class="macos-version">.*?</span>` -}}
     {{- $html = $html | replaceRE . "" -}}
   {{- end -}}
-  {{- /* Keeps list items and table cells apart once the tags are gone */ -}}
-  {{- $html = $html | replaceRE `</(li|tr)>\s*<(li|tr)>` "</$1> · <$2>" | replaceRE `</td>\s*<td>` "</td> - <td>" -}}
+  {{- /* Keeps paragraphs, list items and table cells apart once the tags are gone */ -}}
+  {{- $html = $html | replaceRE `</p>\s*</li>` "</li>" | replaceRE `([^.:!?\s>])((?:</(?:app-ui|mac-ui|a|code|em|strong)>)*)</p>` "$1$2.</p>" | replaceRE `</(li|tr)>\s*<(li|tr)>` "</$1> · <$2>" | replaceRE `</td>\s*<td>` "</td> - <td>" -}}
   {{- range $i, $part := split $html "<h2 " -}}
     {{- $url := $page.RelPermalink -}}
     {{- $heading := "" -}}
@@ -23,7 +24,7 @@
       {{- $words = delimit (slice $page.Title $page.Description (delimit ($page.Params.searchWords | default slice) " ")) " " -}}
     {{- end -}}
     {{- $text := $part | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
-    {{- $entries = $entries | append (dict "url" $url "page" $page.LinkTitle "heading" $heading "words" $words "rank" ($page.Params.searchRank | default 1) "text" ($text | default $page.Description)) -}}
+    {{- $entries = $entries | append (dict "url" $url "page" $page.LinkTitle "icon" $page.Params.icon "heading" $heading "words" $words "rank" ($page.Params.searchRank | default 1) "text" ($text | default $page.Description)) -}}
   {{- end -}}
 {{- end -}}
 {{- $file := $entries | jsonify | resources.FromString "search.json" | fingerprint -}}

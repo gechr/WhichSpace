@@ -107,11 +107,16 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @media (hover: none) { .for-keys { display: none; } .for-touch { display: inline; } }
 .search ul { margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .search ul:empty { display: none; }
-.search li { scroll-margin: 8px; }
-.search li a { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: baseline; padding: 10px 12px; border-radius: 11px; color: var(--quiet); font-size: 14.5px; line-height: 1.45; text-decoration: none; }
-.search li strong { color: var(--ink); font-size: 16px; font-weight: 600; }
-.search li small { font-size: 13px; }
-.search li span { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.search li { scroll-margin: 8px; } .search li + li { margin-top: 2px; }
+.search li a { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 11px 12px; border-radius: 11px; color: var(--quiet); font-size: 14px; line-height: 1.45; text-decoration: none; }
+/* The icon of the guide a result is in */
+.search li svg { grid-row: 1 / 3; align-self: start; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border-radius: 9px; background: light-dark(#f0f0ee, #292b2e); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.search [aria-selected="true"] svg { background: color-mix(in srgb, var(--blue) 20%, transparent); color: var(--blue); }
+.search li strong { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.search li small { padding: 2px 9px; border: 1px solid var(--line); border-radius: 99px; background: light-dark(#f7f7f5, #232528); color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.search li span { grid-column: 2 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+/* On phones the guide goes under the title, which then has the full width */
+@media (max-width: 520px) { .search li svg { grid-row: 1 / 4; } .search li small { grid-area: 2 / 2; justify-self: start; } .search li strong { grid-column: 2 / -1; } }
 .search [aria-selected="true"] a { background: color-mix(in srgb, var(--blue) 13%, transparent); }
 .search mark { background: none; color: var(--blue); font-weight: 600; }
 .search-status:not(.sr) { margin: 0; padding: 26px 20px; color: var(--quiet); text-align: center; overflow-wrap: anywhere; }
