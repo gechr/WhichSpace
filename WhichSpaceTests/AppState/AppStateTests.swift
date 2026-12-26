@@ -574,6 +574,41 @@ struct AppStateTests {
         #expect(ratio < 0.75)
     }
 
+    @Test("a highlighted Space sits between dimmed and current", arguments: [false, true])
+    func highlightedSpaceOpacity(showAllDisplays: Bool) throws {
+        store.showAllSpaces = true
+        store.showAllDisplays = showAllDisplays
+        store.inactiveSpaceOpacity = Layout.defaultInactiveSpaceOpacity
+        stub.activeDisplayIdentifier = "Main"
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: "Main",
+                spaces: [100, 101, 102].map { (id: $0, isFullscreen: false) },
+                activeSpaceID: 100
+            ),
+        ]
+        let sut = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+        let base = sut.statusBarIcon
+        let icon = sut.statusBarIcon(highlighting: 102)
+        let bitmap = try #require(icon.bitmapRepresentation())
+        let segmentWidth = bitmap.pixelsWide / 3
+        let alphas = (0 ..< 3).map { index in
+            bitmap.sampleMaxAlpha(inRect: CGRect(
+                x: index * segmentWidth, y: 0, width: segmentWidth, height: bitmap.pixelsHigh
+            ))
+        }
+
+        #expect(alphas[1] / alphas[0] < 0.45)
+        #expect(alphas[2] / alphas[0] > 0.65)
+        #expect(alphas[2] / alphas[0] < 0.85)
+        #expect(icon.size == base.size)
+        #expect(icon.isTemplate == base.isTemplate)
+        // Neither icon displaces the other from the cache
+        #expect(sut.statusBarIcon === base)
+        #expect(sut.statusBarIcon(highlighting: 102) === icon)
+        #expect(sut.statusBarIcon(highlighting: nil) === base)
+    }
+
     @Test("combined mode: only the current Space is undimmed across displays")
     func combinedMode_onlyCurrentSpaceIsUndimmedAcrossDisplays() throws {
         store.showAllDisplays = true

@@ -1165,6 +1165,13 @@ final class AppState {
         renderer.statusBarIcon(level: shrinkLevel)
     }
 
+    func statusBarIcon(highlighting spaceID: Int?) -> NSImage {
+        guard let spaceID else {
+            return statusBarIcon
+        }
+        return renderer.statusBarIcon(level: shrinkLevel, highlighting: spaceID)
+    }
+
     /// Returns the layout of visible icons in the status bar for the current mode
     func statusBarLayout() -> StatusBarLayout {
         renderer.statusBarLayout(level: shrinkLevel)

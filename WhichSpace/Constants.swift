@@ -165,6 +165,9 @@ enum Layout {
     /// Inactive Space icon opacity (percentage)
     static let defaultInactiveSpaceOpacity = 35.0
     static let inactiveSpaceOpacityRange = 5.0 ... 100.0
+    /// How far a Space under the pointer brightens, from its dimmed opacity
+    /// (0) towards that of the current Space (1)
+    static let highlightStrength = 0.6
 
     /// Size scale (percentage)
     /// Slider default, leaving the icon at the base sizes below

@@ -107,7 +107,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private var missionControlLabels: MissionControlLabels?
     private var scrollMonitor: Any?
     private var globalScrollMonitor: Any?
-    private var statusBarItem: NSStatusItem!
+    var statusBarItem: NSStatusItem!
+    private var spaceHover: SpaceHover?
+    /// Hit testing renders every slot, so the layout is kept for as long as
+    /// the icon it describes
+    private var hoverLayout: (icon: NSImage, layout: StatusBarLayout)?
     private var spaceReorder: SpaceReorder?
     private var spaceReorderPermissionTask: Task<Void, Never>?
     private var toolTipRestore: Task<Void, Never>?
@@ -441,6 +445,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
 
     func applicationWillTerminate(_: Notification) {
         toolTipRestore?.cancel()
+        spaceHover?.stop()
         spaceReorder?.stop()
         DockWindowDrag.shared?.end()
         SpaceSwitcher.restoreForwardedHotKeys()
@@ -1053,7 +1058,79 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                 _ = self?.handleStatusInteraction(event)
             }
         }
+        startSpaceHover()
         updateStatusBarIcon()
+    }
+
+    // MARK: - Hover
+
+    private func startSpaceHover() {
+        spaceHover?.stop()
+        spaceHover = nil
+        guard let button = statusBarItem?.button else {
+            return
+        }
+        let hover = SpaceHover { [weak self] point in
+            self?.switchableSpaceID(atScreenPoint: point)
+        } onChange: { [weak self] in
+            self?.redrawHighlight()
+        }
+        // The window is as tall as the menu bar, and the button is not
+        hover.start(on: button.window?.contentView ?? button)
+        spaceHover = hover
+    }
+
+    /// The Space a left click at `point` would switch to right now. Nil when
+    /// the click would do anything else, so a highlight never promises a
+    /// switch that will not happen.
+    private func switchableSpaceID(atScreenPoint point: CGPoint) -> Int? {
+        guard let button = statusBarItem?.button, let window = button.window,
+              let screen = window.screen, statusBarItem.menu == nil, NSApp.modalWindow == nil,
+              spaceReorder?.isDragging != true, spaceReorder?.verifying != true,
+              clickSwitchesSpaces
+        else {
+            return nil
+        }
+        // A press that began on a Space switches to the one it ends on. One that
+        // began elsewhere, such as dragging a window, never does.
+        guard NSEvent.pressedMouseButtons == 0 || spaceHover?.spaceID != nil else {
+            return nil
+        }
+        let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+        guard ReorderHitArea(icon: frame, screen: screen.frame).contains(point) else {
+            return nil
+        }
+        let icon = appState.statusBarIcon
+        if hoverLayout?.icon !== icon {
+            hoverLayout = (icon, appState.statusBarLayout())
+        }
+        return hoverLayout?.layout.slot(at: point.x - frame.minX)?.spaceID
+    }
+
+    /// Whether a left click on a Space's icon switches to it without asking
+    /// for anything first.
+    var clickSwitchesSpaces: Bool {
+        store.leftClickAction == .switchSpace && store.clickToSwitchSpacesChoice == true
+            && appState.clicksSelectIndividualSpaces && isCapabilityTrusted() && isProcessTrusted()
+    }
+
+    /// Swaps in the highlighted icon without a full refresh: its size and
+    /// contents are otherwise those of the icon already installed. A drag in
+    /// progress keeps its preview.
+    func redrawHighlight() {
+        guard let button = statusBarItem?.button else {
+            return
+        }
+        let icon = appState.statusBarIcon(highlighting: spaceHover?.spaceID)
+        // The icon can have a new size whose refresh is still on its way.
+        // Installing it here would make that refresh look unnecessary.
+        guard icon.size.width == statusBarItem.length else {
+            updateStatusBarIcon()
+            return
+        }
+        button.image = spaceReorder?.preview(icon) ?? icon
+        button.display()
+        CATransaction.flush()
     }
 
     /// Without permission, creating the event tap can raise the system prompt,
@@ -1792,6 +1869,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         guard let statusBarItem, let button = statusBarItem.button else {
             return
         }
+        spaceHover?.clear()
         menu.delegate = self
         statusBarItem.menu = menu
         button.performClick(nil)
@@ -1822,7 +1900,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // change of Space, and the announced label has to follow the Space
         updateStatusBarAccessibilityLabel()
         observeMenuBarAppearance()
-        var icon = appState.statusBarIcon
+        var icon = appState.statusBarIcon(highlighting: spaceHover?.spaceID)
         icon = spaceReorder?.preview(icon) ?? icon
         let imageChanged = statusBarItem.button?.image !== icon
         let wasVisible = statusBarItem.isVisible

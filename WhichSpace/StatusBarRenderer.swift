@@ -174,6 +174,8 @@ final class StatusBarRenderer {
 
     private var cachedIcon: NSImage?
     private var cachedIconKey: IconCacheKey?
+    /// The icon with one Space brightened, valid while its base icon is current
+    private var cachedHighlight: (base: NSImage, spaceID: Int, icon: NSImage)?
     private var cachedFullIconWidth: Double?
     private var cachedFullIconWidthKey: IconCacheKey?
 
@@ -203,6 +205,21 @@ final class StatusBarRenderer {
         let icon = generateStatusBarIcon(isDark: key.isMenuBarDark, level: level)
         cachedIcon = icon
         cachedIconKey = key
+        return icon
+    }
+
+    /// The status bar icon with an inactive Space brightened while the pointer
+    /// is over it. Kept apart from the main cache, so moving the pointer never
+    /// counts as a change to the icon itself.
+    func statusBarIcon(level: IconShrinkLevel, highlighting spaceID: Int) -> NSImage {
+        let base = statusBarIcon(level: level)
+        if let cachedHighlight, cachedHighlight.base === base, cachedHighlight.spaceID == spaceID {
+            return cachedHighlight.icon
+        }
+        let icon = generateStatusBarIcon(
+            isDark: appState.menuBarDarkModeEnabled, level: level, highlighting: spaceID
+        )
+        cachedHighlight = (base, spaceID, icon)
         return icon
     }
 
@@ -466,6 +483,7 @@ final class StatusBarRenderer {
     func invalidateIconCache() {
         cachedIcon = nil
         cachedIconKey = nil
+        cachedHighlight = nil
         cachedFullIconWidth = nil
         cachedFullIconWidthKey = nil
     }
@@ -574,16 +592,18 @@ final class StatusBarRenderer {
     /// Picks the rendering for the mode the user chose, narrowed by how far
     /// the icon has had to shrink. Padding and size go first, followed by
     /// custom labels, inactive Spaces and other displays.
-    private func generateStatusBarIcon(isDark: Bool, level: IconShrinkLevel) -> NSImage {
+    private func generateStatusBarIcon(
+        isDark: Bool, level: IconShrinkLevel, highlighting spaceID: Int? = nil
+    ) -> NSImage {
         // Show all displays mode takes precedence (shows spaces from all displays with separators)
         let selection = appState.menuBarDisplays
         if !selection.displays.isEmpty, selection.isFallback || (showAllDisplays && level.showsOtherDisplays) {
-            return generateCrossDisplayIcon(selection, darkMode: isDark, level: level)
+            return generateCrossDisplayIcon(selection, darkMode: isDark, level: level, highlighting: spaceID)
         }
 
         // Show all spaces mode (shows all spaces from current display only)
         if showAllSpaces, level.showsInactiveSpaces, !appState.allSpaceEntries.isEmpty {
-            return generateCombinedIcon(darkMode: isDark, level: level)
+            return generateCombinedIcon(darkMode: isDark, level: level, highlighting: spaceID)
         }
 
         return generateCurrentSpaceIcon(darkMode: isDark, level: level)
@@ -676,7 +696,17 @@ final class StatusBarRenderer {
         }
     }
 
-    private func generateCombinedIcon(darkMode: Bool, level: IconShrinkLevel) -> NSImage {
+    private func opacity(of slot: ResolvedSlot, highlighting spaceID: Int?) -> Double {
+        let inactive = store.inactiveSpaceOpacity / 100
+        if slot.isActive {
+            return 1
+        }
+        return slot.spaceID == spaceID ? inactive + (1 - inactive) * Layout.highlightStrength : inactive
+    }
+
+    private func generateCombinedIcon(
+        darkMode: Bool, level: IconShrinkLevel, highlighting spaceID: Int?
+    ) -> NSImage {
         let renderedIcons = renderedDisplayIcons(
             darkMode: darkMode,
             level: level,
@@ -690,10 +720,10 @@ final class StatusBarRenderer {
 
         let totalWidth = renderedIcons.reduce(0) { $0 + $1.icon.size.width }
         let imageSize = NSSize(width: totalWidth, height: Layout.statusItemHeight)
-        let inactiveAlpha = store.inactiveSpaceOpacity / 100
+        let opacities = renderedIcons.map { opacity(of: $0.slot, highlighting: spaceID) }
         let image = Self.drawDeferred(size: imageSize) {
             var xOffset: Double = 0
-            for rendered in renderedIcons {
+            for (rendered, opacity) in zip(renderedIcons, opacities) {
                 let drawRect = NSRect(
                     x: xOffset,
                     y: 0,
@@ -701,12 +731,11 @@ final class StatusBarRenderer {
                     height: Layout.statusItemHeight
                 )
 
-                let alpha = rendered.slot.isActive ? 1.0 : inactiveAlpha
                 rendered.icon.draw(
                     in: drawRect,
                     from: NSRect(origin: .zero, size: rendered.icon.size),
                     operation: .sourceOver,
-                    fraction: alpha
+                    fraction: opacity
                 )
                 xOffset += rendered.icon.size.width
             }
@@ -716,7 +745,7 @@ final class StatusBarRenderer {
     }
 
     private func generateCrossDisplayIcon(
-        _ selection: MenuBarDisplaySelection, darkMode: Bool, level: IconShrinkLevel
+        _ selection: MenuBarDisplaySelection, darkMode: Bool, level: IconShrinkLevel, highlighting spaceID: Int?
     ) -> NSImage {
         let renderedDisplays = renderedCrossDisplayIcons(
             selection,
@@ -738,7 +767,7 @@ final class StatusBarRenderer {
         let totalWidth = totalSpacesWidth + Double(separatorCount) * Layout.displaySeparatorWidth
 
         let imageSize = NSSize(width: totalWidth, height: Layout.statusItemHeight)
-        let inactiveAlpha = store.inactiveSpaceOpacity / 100
+        let opacities = renderedDisplays.map { $0.map { opacity(of: $0.slot, highlighting: spaceID) } }
         let isTemplate = renderedDisplays.flatMap(\.self).allSatisfy(\.icon.isTemplate)
         let separatorColor = isTemplate ? NSColor.black.withAlphaComponent(0.6)
             : store.separatorColor ?? IconColors.defaultSeparator(darkMode: darkMode)
@@ -752,7 +781,7 @@ final class StatusBarRenderer {
                     xOffset += Layout.displaySeparatorWidth
                 }
 
-                for rendered in displayIcons {
+                for (rendered, opacity) in zip(displayIcons, opacities[displayIndex]) {
                     let drawRect = NSRect(
                         x: xOffset,
                         y: 0,
@@ -760,12 +789,11 @@ final class StatusBarRenderer {
                         height: Layout.statusItemHeight
                     )
 
-                    let alpha = rendered.slot.isActive ? 1.0 : inactiveAlpha
                     rendered.icon.draw(
                         in: drawRect,
                         from: NSRect(origin: .zero, size: rendered.icon.size),
                         operation: .sourceOver,
-                        fraction: alpha
+                        fraction: opacity
                     )
 
                     xOffset += rendered.icon.size.width

@@ -282,6 +282,29 @@ final class AppDelegateActionsTests: XCTestCase {
         )
     }
 
+    func testClickSwitchesSpaces_onlyWhenAClickWouldSwitchWithoutAsking() {
+        store.showAllSpaces = true
+        store.leftClickAction = .switchSpace
+        store.clickToSwitchSpacesChoice = true
+        XCTAssertTrue(makeDelegate(trusted: true).clickSwitchesSpaces)
+        XCTAssertFalse(makeDelegate(trusted: false).clickSwitchesSpaces)
+        XCTAssertFalse(
+            makeDelegate(trusted: true, capability: false).clickSwitchesSpaces, "Permission was revoked while running"
+        )
+
+        store.clickToSwitchSpacesChoice = nil
+        XCTAssertFalse(makeDelegate(trusted: true).clickSwitchesSpaces, "The first click asks instead")
+        store.clickToSwitchSpacesChoice = false
+        XCTAssertFalse(makeDelegate(trusted: true).clickSwitchesSpaces)
+
+        store.clickToSwitchSpacesChoice = true
+        store.leftClickAction = .showMenu
+        XCTAssertFalse(makeDelegate(trusted: true).clickSwitchesSpaces)
+        store.leftClickAction = .switchSpace
+        store.showAllSpaces = false
+        XCTAssertFalse(makeDelegate(trusted: true).clickSwitchesSpaces, "A single icon opens the picker")
+    }
+
     func testResolveClickPermission_untrustedWithSettingOn_keepsSettingOnAndAsks() {
         store.clickToSwitchSpaces = true
         let prompt = StubPrompt()
@@ -1169,6 +1192,27 @@ final class AppDelegateActionsTests: XCTestCase {
             initialCount,
             "updateStatusBarIcon should be called when appState changes"
         )
+    }
+
+    func testRedrawHighlight_afterSpacesClose_leavesNoEmptyWidth() throws {
+        store.showAllSpaces = true
+        sut.statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        defer {
+            NSStatusBar.system.removeStatusItem(sut.statusBarItem)
+            sut.statusBarItem = nil
+        }
+        appState.setSpaceState(labels: ["1", "2", "3", "4"], currentSpace: 1, currentLabel: "1")
+        sut.updateStatusBarIcon()
+        let fullWidth = sut.statusBarItem.length
+
+        // The pointer moves before the refresh for the new Spaces arrives
+        appState.setSpaceState(labels: ["1", "2"], currentSpace: 1, currentLabel: "1")
+        sut.redrawHighlight()
+        sut.updateStatusBarIcon()
+
+        let image = try XCTUnwrap(sut.statusBarItem.button?.image)
+        XCTAssertLessThan(image.size.width, fullWidth)
+        XCTAssertEqual(sut.statusBarItem.length, image.size.width)
     }
 
     func testStopObservingAppState_stopsObservationLoop() async {

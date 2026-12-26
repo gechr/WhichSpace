@@ -326,6 +326,7 @@ final class SpaceReorder: NSObject {
     private(set) var disabled = false
     private(set) var verifying = false
     var isPressed: Bool { drag != nil }
+    var isDragging: Bool { drag?.dragged == true }
 
     init(appState: AppState, read: @escaping (Int) -> DesktopOrder?, move: @escaping (Int, String, Int) -> Bool) {
         self.appState = appState
