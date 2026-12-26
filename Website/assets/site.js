@@ -287,7 +287,7 @@ if (spaces) {
   spaces.addEventListener("click", (event) => (justDragged ? event.preventDefault() : hideHint()), { capture: true });
 }
 
-// Search. The index is fetched the first time it opens.
+// Search. The index and MiniSearch, which does the matching, are fetched the first time it opens.
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const searchDialog = document.querySelector(".search");
 if (searchDialog?.showModal) {
@@ -295,51 +295,37 @@ if (searchDialog?.showModal) {
   const list = searchDialog.querySelector("ul");
   const status = searchDialog.querySelector(".search-status");
   const opener = document.querySelector(".search-open");
-  const SMALL_WORDS = new Set("a an and are be can do does for how i if in is it my of on or the to what when with you".split(" "));
   const LIMIT = 8;
   let entries;
+  let engine;
   let active = -1;
 
-  const simplify = (text) => text.toLowerCase().replaceAll("colour", "color").replaceAll("customis", "customiz");
-
-  const loadEntries = async () => {
-    const response = await fetch(searchDialog.dataset.index);
+  const load = async () => {
+    const [{ default: MiniSearch }, response] = await Promise.all([import(searchDialog.dataset.engine), fetch(searchDialog.dataset.index)]);
     if (!response.ok) throw new Error(`Search index returned ${response.status}`);
-    return (await response.json()).map((entry) => ({
-      ...entry,
-      find: { heading: simplify(entry.heading), page: simplify(entry.page), words: simplify(entry.words), text: simplify(entry.text) },
-    }));
+    entries = await response.json();
+    engine = new MiniSearch({
+      idField: "url",
+      fields: ["title", "guide", "words", "text"],
+      storeFields: ["url", "page", "icon", "heading", "text", "rank"],
+      // A guide's own entry has no heading, so its name is the title
+      extractField: (entry, name) => (name === "title" ? entry.heading || entry.page : name === "guide" ? entry.heading && entry.page : entry[name]),
+      searchOptions: {
+        boost: { title: 6, guide: 3, words: 3 },
+        prefix: true,
+        // One wrong letter in a word of 4 to 7, two in a longer one
+        fuzzy: (term) => term.length > 3 && 0.2,
+        boostDocument: (url, term, { rank }) => rank,
+      },
+    });
+    engine.addAll(entries);
   };
 
-  // A match at the start of a word counts for more than one inside it
-  const rate = (text, term, start, inside) => {
-    const at = ` ${text}`.search(new RegExp(`[^a-z0-9]${escapeRegExp(term)}`));
-    return at >= 0 ? start : text.includes(term) ? inside : 0;
-  };
-
+  // Every word has to match, unless nothing has them all
   const search = (query) => {
-    const all = simplify(query).split(/\s+/).filter(Boolean);
-    const main = all.filter((term) => !SMALL_WORDS.has(term));
-    const terms = main.length ? main : all;
-    const rank = (needAll) =>
-      entries
-        .map((entry) => {
-          const scores = terms.map(
-            (term) =>
-              rate(entry.find.heading, term, 12, 5) +
-              rate(entry.find.page, term, entry.heading ? 3 : 14, 1) +
-              rate(entry.find.words, term, 7, 2) +
-              rate(entry.find.text, term, 3, 1),
-          );
-          const phrase = terms.join(" ");
-          const whole = terms.length > 1 && [entry.find.heading, entry.find.page, entry.find.text].some((t) => t.includes(phrase)) ? 10 : 0;
-          return { entry, hit: needAll ? scores.every(Boolean) : scores.some(Boolean), score: scores.reduce((a, b) => a + b, whole) * (terms.some((t) => entry.find.page.includes(t)) ? 1 : entry.rank) };
-        })
-        .filter(({ hit }) => hit)
-        .sort((a, b) => b.score - a.score);
-    let results = rank(true);
-    if (!results.length && terms.length > 1) results = rank(false);
-    return { terms, results: results.slice(0, LIMIT).map(({ entry }) => entry) };
+    let results = engine.search(query, { combineWith: "AND" });
+    if (!results.length) results = engine.search(query);
+    return results.slice(0, LIMIT);
   };
 
   // Puts matches in <mark>, building nodes so that no text is read as HTML
@@ -355,6 +341,15 @@ if (searchDialog?.showModal) {
     }
     nodes.append(text.slice(from));
     return nodes;
+  };
+
+  const guideIcon = (name) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `${searchDialog.dataset.icons}#${name}`);
+    svg.append(use);
+    return svg;
   };
 
   const excerpt = (text, pattern) => {
@@ -375,12 +370,13 @@ if (searchDialog?.showModal) {
   };
 
   const show = () => {
-    if (!entries) return;
+    if (!engine) return;
     const query = field.value.trim();
-    const { terms, results } = query ? search(query) : { terms: [], results: entries.filter((entry) => !entry.heading) };
-    const pattern = terms.length ? new RegExp(`(?<![a-z0-9])(?:${terms.map((term) => escapeRegExp(term).replaceAll("color", "colou?r")).join("|")})`, "gi") : null;
+    const results = query ? search(query) : entries.filter((entry) => !entry.heading);
     list.replaceChildren(
       ...results.map((entry, i) => {
+        // The whole words that matched, which may not be spelled as they were typed
+        const pattern = entry.terms ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${entry.terms.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}])`, "giu") : null;
         const option = document.createElement("li");
         option.id = `search-result-${i}`;
         option.setAttribute("role", "option");
@@ -389,14 +385,16 @@ if (searchDialog?.showModal) {
         link.tabIndex = -1;
         const title = document.createElement("strong");
         title.append(highlight(entry.heading || entry.page, pattern));
-        link.append(title);
+        link.append(guideIcon(entry.icon), title);
         if (entry.heading) {
           const page = document.createElement("small");
-          page.textContent = entry.page;
+          page.append(highlight(entry.page, pattern));
           link.append(page);
         }
         const text = document.createElement("span");
-        text.append(highlight(excerpt(entry.text, pattern && new RegExp(pattern.source, "i")), pattern));
+        // A title that matches says why the result is here, so its text can start from the beginning
+        const first = pattern && new RegExp(pattern.source, "iu");
+        text.append(highlight(excerpt(entry.text, first?.test(title.textContent) ? null : first), pattern));
         link.append(text);
         option.append(link);
         option.addEventListener("pointermove", () => active !== i && activate(i));
@@ -415,7 +413,7 @@ if (searchDialog?.showModal) {
     searchDialog.showModal();
     field.select();
     try {
-      entries ??= await loadEntries();
+      if (!engine) await load();
       show();
     } catch {
       status.classList.remove("sr");
