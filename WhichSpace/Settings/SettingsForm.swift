@@ -676,7 +676,7 @@ struct AccessibilityBannerSection: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
-                        if let guide = AppInfo.permissionGuideURL {
+                        if let guide {
                             HStack(alignment: .firstTextBaseline) {
                                 Link(destination: guide) { guideLabel }
                                     .fontWeight(.semibold)
@@ -691,11 +691,15 @@ struct AccessibilityBannerSection: View {
             } control: {
                 // With a guide link, the button shares the link's line so
                 // the detail text spans the full width
-                if AppInfo.permissionGuideURL == nil {
+                if guide == nil {
                     openSettingsButton
                 }
             }
         }
+    }
+
+    private var guide: URL? {
+        AppInfo.permissionGuideURL(nightlyUpdates: model.value(\.includeNightlyUpdates))
     }
 
     /// The arrow marks the link as opening a web page

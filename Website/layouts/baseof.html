@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{- /* Search results show this, so guides can set a fuller searchTitle than their heading */}}
-    {{- $title := cond .IsHome "WhichSpace - macOS menu bar utility for viewing and switching Spaces" (printf "%s - WhichSpace" (or .Params.searchTitle .Title)) }}
+    {{- $title := cond .IsHome "WhichSpace - Menu bar utility for managing macOS Spaces" (printf "%s - WhichSpace" (or .Params.searchTitle .Title)) }}
     <title>{{ $title }}</title>
     <meta name="description" content="{{ .Description }}">
     <meta name="color-scheme" content="light dark">

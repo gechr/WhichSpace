@@ -127,7 +127,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 /* Hero */
 .hero { padding: 84px 0 52px; text-align: center; }
 .hero h1 { margin-top: 22px; font-size: clamp(34px, 4.8vw, 52px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.03; }
-.lede { max-width: 35em; margin: 22px auto 0; color: var(--quiet); font-size: clamp(18px, 2vw, 21px); line-height: 1.48; }
+.lede { max-width: 40em; margin: 22px auto 0; color: var(--quiet); font-size: clamp(18px, 2vw, 21px); line-height: 1.48; }
 /* Faint rules above and below the download options, fading out at each end */
 .install { width: min(440px, 100%); margin: 34px auto 0; padding: 32px 0 26px; background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent) top, linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent) bottom; background-size: 100% 1px; background-repeat: no-repeat; }
 .install .cta { margin: 0; }
@@ -481,7 +481,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .looks .icon-row b { position: relative; box-sizing: border-box; opacity: 1; }
 .looks .numbers b { background: #fff; } .looks .icon-row.numbers b + b { opacity: var(--dim); }
 .looks .shapes .on-2 { border-radius: 50%; }
-.looks .shapes .on-3 { width: calc(var(--tile) * 0.92); border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.looks .shapes .on-3 { width: calc(var(--tile) * 0.92); border-radius: 0; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 100'%3E%3Cpath d='M46 9 83 29.1V70.9L46 91 9 70.9V29.1z' stroke='%23000' stroke-width='18' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 .looks .shapes .on-4 { border: calc(var(--tile) * 0.065) solid var(--color); background: none; color: var(--color); }
 .looks .labels b { width: auto; padding: 0 clamp(8px, 2.6cqw, 15px); border-radius: calc(var(--tile) * 0.23); font-size: clamp(14px, 4cqw, 21px); }
 .looks .symbols svg { width: 62%; height: 62%; }
@@ -808,6 +808,8 @@ mac-ui.warning { color: light-dark(#c9302c, #f0655a); }
 /* pill is a round, flat button and dim is softer text. Together they match Record Shortcut in WhichSpace settings. */
 :is(mac-ui, app-ui).pill { padding-inline: 0.85em; border-radius: 99px; background: light-dark(#f4f4f2, #212322); box-shadow: none; }
 :is(mac-ui, app-ui).dim { color: var(--quiet); font-weight: 500; }
+/* dark keeps the dark look in both themes, to match a dark screenshot */
+:is(mac-ui, app-ui).dark { color-scheme: dark; }
 mac-ui svg { width: 0.86em; height: 0.86em; margin: 0 0.34em 0 0; vertical-align: -0.06em; }
 mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); font-weight: 700; }
 .app-link { text-decoration: none; }

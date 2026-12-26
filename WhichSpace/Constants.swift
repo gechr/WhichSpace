@@ -89,14 +89,16 @@ enum AppInfo {
 
     static let website = "https://whichspace.app"
 
-    static var documentationURL: URL? {
-        guideURL("docs", for: version)
+    static func documentationURL(nightlyUpdates: Bool) -> URL? {
+        guideURL("docs", for: version, nightlyUpdates: nightlyUpdates)
     }
 
-    /// A page of the guides that match the given build. Nightlies have their
-    /// own copy, which covers what no release has yet.
-    static func guideURL(_ page: String, for version: String) -> URL? {
-        URL(string: "\(website)/\(isNightlyOrDevelopment(version) ? "nightly/" : "")\(page)/")
+    /// A page of the guides. Nightlies have their own copy, which covers what
+    /// no release has yet. It opens for anyone running one, or set to update
+    /// to them.
+    static func guideURL(_ page: String, for version: String, nightlyUpdates: Bool) -> URL? {
+        let nightly = nightlyUpdates || isNightlyOrDevelopment(version)
+        return URL(string: "\(website)/\(nightly ? "nightly/" : "")\(page)/")
     }
 
     /// Whether the version is a nightly or a development build. Both carry a
@@ -105,11 +107,11 @@ enum AppInfo {
         version.contains("-")
     }
 
-    static var permissionGuideURL: URL? {
+    static func permissionGuideURL(nightlyUpdates: Bool) -> URL? {
         guard SpaceControlPermission.current == .protectionOverride else {
             return nil
         }
-        return guideURL("permissions", for: version)
+        return guideURL("permissions", for: version, nightlyUpdates: nightlyUpdates)
     }
 
     /// Release page for the running build, or the release list when the stamp

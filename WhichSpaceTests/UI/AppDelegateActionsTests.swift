@@ -425,10 +425,10 @@ final class AppDelegateActionsTests: XCTestCase {
     // MARK: - Accessibility Request
 
     func testPermissionGuideMatchesBundledAlertAndWebsite() throws {
-        let alert = ActionHandler.makeAccessibilityPermissionAlert()
+        let alert = ActionHandler.makeAccessibilityPermissionAlert(nightlyUpdates: false)
         if #available(macOS 27.3, *) {
-            let guide = try XCTUnwrap(AppInfo.permissionGuideURL)
-            XCTAssertEqual(guide, AppInfo.guideURL("permissions", for: AppInfo.version))
+            let guide = try XCTUnwrap(AppInfo.permissionGuideURL(nightlyUpdates: false))
+            XCTAssertEqual(guide, AppInfo.guideURL("permissions", for: AppInfo.version, nightlyUpdates: false))
             let root = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
                 .deletingLastPathComponent()
@@ -439,7 +439,7 @@ final class AppDelegateActionsTests: XCTestCase {
             XCTAssertGreaterThan(link.frame.height, 0)
             XCTAssertEqual(alert.buttons.first?.title, Localization.actionOpenSystemSettings)
         } else {
-            XCTAssertNil(AppInfo.permissionGuideURL)
+            XCTAssertNil(AppInfo.permissionGuideURL(nightlyUpdates: false))
             XCTAssertNil(alert.accessoryView)
             XCTAssertEqual(alert.buttons.first?.title, Localization.buttonContinue)
         }

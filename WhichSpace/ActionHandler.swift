@@ -267,7 +267,9 @@ final class ActionHandler: NSObject {
     /// Shows the accessibility permission alert and starts the request when
     /// the user continues. Returns whether they continued.
     static func showAccessibilityPermissionAlert() -> Bool {
-        let alert = makeAccessibilityPermissionAlert()
+        let alert = makeAccessibilityPermissionAlert(
+            nightlyUpdates: AppEnvironment.shared.store.includeNightlyUpdates
+        )
         guard alert.runActivatedModal() == .alertFirstButtonReturn else {
             return false
         }
@@ -275,13 +277,13 @@ final class ActionHandler: NSObject {
         return true
     }
 
-    static func makeAccessibilityPermissionAlert() -> NSAlert {
+    static func makeAccessibilityPermissionAlert(nightlyUpdates: Bool) -> NSAlert {
         let alert = NSAlert()
         alert.useAppIcon()
         alert.messageText = Localization.alertAccessibilityRequired
         alert.informativeText = Localization.alertAccessibilityDetail
         alert.alertStyle = .informational
-        if let guide = AppInfo.permissionGuideURL {
+        if let guide = AppInfo.permissionGuideURL(nightlyUpdates: nightlyUpdates) {
             let link = NSHostingView(rootView: Link(Localization.bannerSpaceControlGuide, destination: guide))
             link.setFrameSize(link.fittingSize)
             alert.accessoryView = link

@@ -38,23 +38,28 @@ struct AppInfoTests {
         #expect(AppInfo.releaseTag(for: "?") == nil)
     }
 
-    @Test("a stable build opens the stable guides")
-    func stableBuildOpensStableGuides() {
-        for version in ["1.7.0", "?"] {
-            #expect(AppInfo.guideURL("docs", for: version)?.absoluteString == "https://whichspace.app/docs/")
-        }
+    private func guide(_ page: String, _ version: String, nightlyUpdates: Bool) -> String? {
+        AppInfo.guideURL(page, for: version, nightlyUpdates: nightlyUpdates)?.absoluteString
+    }
+
+    @Test("a stable build opens the stable guides", arguments: ["1.7.0", "?"])
+    func stableBuildOpensStableGuides(version: String) {
+        #expect(guide("docs", version, nightlyUpdates: false) == "https://whichspace.app/docs/")
+        #expect(guide("permissions", version, nightlyUpdates: false) == "https://whichspace.app/permissions/")
+    }
+
+    @Test("a stable build set to update to nightlies opens the nightly guides")
+    func nightlyUpdatesOpenNightlyGuides() {
+        #expect(guide("docs", "1.7.0", nightlyUpdates: true) == "https://whichspace.app/nightly/docs/")
+        #expect(guide("permissions", "1.7.0", nightlyUpdates: true) == "https://whichspace.app/nightly/permissions/")
     }
 
     @Test(
-        "a nightly or development build opens the nightly guides",
-        arguments: ["1.7.0-nightly.42", "1.3.5-tip.616", "1.7.0-5-gc6e45f5", "1.7.0-dirty"]
+        "a nightly or development build opens the nightly guides, whatever the setting",
+        arguments: ["1.7.0-nightly.42", "1.3.5-tip.616", "1.7.0-5-gc6e45f5", "1.7.0-dirty"], [true, false]
     )
-    func nightlyBuildOpensNightlyGuides(version: String) {
-        #expect(AppInfo.guideURL("docs", for: version)?.absoluteString == "https://whichspace.app/nightly/docs/")
-        #expect(
-            AppInfo.guideURL("permissions", for: version)?.absoluteString
-                == "https://whichspace.app/nightly/permissions/"
-        )
+    func nightlyBuildOpensNightlyGuides(version: String, nightlyUpdates: Bool) {
+        #expect(guide("docs", version, nightlyUpdates: nightlyUpdates) == "https://whichspace.app/nightly/docs/")
     }
 }
 

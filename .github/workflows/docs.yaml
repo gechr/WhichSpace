@@ -3,6 +3,8 @@ name: docs
 on:
   workflow_dispatch:
     inputs:
+      stable:
+        description: Branch, tag or commit to publish as stable (blank for the latest release)
       nightly:
         description: Branch, tag or commit to publish as nightly
         default: refs/tags/nightly
@@ -46,7 +48,7 @@ jobs:
         # @clover
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/v${{ steps.stable.outputs.version }}
+          ref: ${{ inputs.stable || format('refs/tags/v{0}', steps.stable.outputs.version) }}
           path: stable
           persist-credentials: false
       - name: Checkout nightly

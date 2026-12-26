@@ -1,7 +1,7 @@
 ---
 title: macOS compatibility
 linkTitle: Compatibility
-searchTitle: WhichSpace feature compatibility by macOS version
+searchTitle: Feature compatibility by macOS version
 description: Check which features work on your version of macOS and what access they need.
 weight: 5
 icon: table

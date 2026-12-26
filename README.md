@@ -6,7 +6,7 @@
   <a href="https://whichspace.app">WhichSpace</a>
 </h1>
 
-Have you ever forgotten _which space_ is currently active on macOS and wanted a quick way to tell? Didn't think so... but I did!
+<p align="center">Manage your macOS Spaces from the menu bar and switch between them instantly.</p>
 
 ---
 
