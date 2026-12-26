@@ -10,9 +10,15 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.7.1</title>
+        <title>Version 1.7.2</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.7.2">
+            <h3>v1.7.2</h3>
+            <ul>
+              <li>menubar: Show main app icons for helper windows</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.7.1">
             <h3>v1.7.1</h3>
             <ul>
@@ -1207,6 +1213,26 @@ This file is signed. Run sign_update on it after every change.
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Sat, 26 Dec 2026 13:41:15 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.7.2/WhichSpace.zip"
+          sparkle:version="1.7.2"
+          sparkle:shortVersionString="1.7.2"
+          sparkle:edSignature="MFI8e9BFKkLd/4bt6EKux/84ExpSdZAzYckV3suKk4xT3bbDhTFLcq6tgFKgJEvS2Lpg5tuuDTm+me9YUG0ZBQ=="
+          length="6732765"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.7.1</title>
+        <description><![CDATA[
+          <h3>v1.7.1</h3>
+          <ul>
+            <li>menubar: Highlight Space under the pointer</li>
+            <li>settings: Match documentation to update channel</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Sat, 26 Dec 2026 13:32:33 +0000</pubDate>
@@ -4427,6 +4453,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: +ax4bg9UpOi6P9BBCCBhLxWh3+X/Fmv59oEcAf3hwOI92GWw8FkTuorvFkqHJW6Ao1sKcfBG0UtDVMr+UWi3Dw==
-length: 204951
+edSignature: uKxOeDtSBBW1iaZc81IK2aIrt3UeL0aXKNO4UxudpfyUqBdRaDT3nfWapgXRd46206n/CEYHRj2ripJlGDuRBQ==
+length: 206094
 -->
