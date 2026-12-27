@@ -6,7 +6,7 @@
   <a href="https://whichspace.app">WhichSpace</a>
 </h1>
 
-<p align="center">Manage your macOS Spaces from the menu bar and switch between them instantly</p>
+<p align="center">Manage your macOS <a href="https://support.apple.com/guide/mac-help/mh14112/mac">Spaces</a> from the menu bar and switch between them instantly</p>
 
 ---
 
