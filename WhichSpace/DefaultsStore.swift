@@ -332,7 +332,7 @@ enum KeySpecs {
 final class DefaultsStore {
     let suite: UserDefaults
 
-    /// Incremented on every write; a cheap change token for caches keyed on preferences
+    /// Incremented on every write and invalidation; a cheap change token for caches keyed on preferences
     private(set) var mutationCount = 0
 
     /// Memoized decoded values, keyed by spec name. The `Defaults` library
@@ -402,6 +402,7 @@ final class DefaultsStore {
     func invalidateCachedValues() {
         cachedValues.removeAll()
         cachedSeparatorColor = nil
+        mutationCount += 1
     }
 
     /// Returns a suite-bound `Defaults.Key` for the given spec. Used by callers
@@ -862,7 +863,6 @@ final class DefaultsStore {
     /// Resets all keys to their default values.
     func resetAll() {
         invalidateCachedValues()
-        mutationCount += 1
         Defaults.reset(allKeys)
     }
 }

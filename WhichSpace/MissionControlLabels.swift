@@ -54,6 +54,9 @@ final class MissionControlLabels {
         let frame: CGRect
         /// The size of the icon and corners, which shrink with their cell
         let scale: Double
+        /// Whether to draw this over its neighbours, which the native
+        /// highlight can reach into
+        var isOnTop = false
     }
 
     private nonisolated static let logger = Logger(
@@ -79,6 +82,14 @@ final class MissionControlLabels {
     /// The native title's strip while the bar shows only titles, where the
     /// current Space's is highlighted
     private nonisolated static let collapsedTitleHeight = 24.0
+    /// How far a label reaches past the native highlight, so that its smoothed
+    /// corners lie outside those underneath. The highlight can sit half a
+    /// point off centre and be a point wider than measured, so the sides need
+    /// more.
+    private nonisolated static let highlightMargin = CGSize(width: 2, height: 0.5)
+    /// How much narrower a label can be without a highlight to hide, which
+    /// leaves a gap beside the one that has it
+    private nonisolated static let plainInset = 4.0
     /// The strip between a full-size preview's outline and its cell's bottom
     private nonisolated static let expandedTitleHeight = 18.0
     private nonisolated static let expandedTitleInset = 19.5
@@ -254,9 +265,9 @@ final class MissionControlLabels {
 
     private func draw(_ bars: [Bar]) {
         let displays = appState.allDisplaysSpaceInfo
-        if artworkRevision != appState.store.mutationCount || artworkDarkMode != appState.menuBarDarkModeEnabled ||
-            artworkDisplays != displays
-        {
+        let isRestyled = artworkRevision != appState.store.mutationCount ||
+            artworkDarkMode != appState.menuBarDarkModeEnabled || artworkDisplays != displays
+        if isRestyled {
             artworks = [:]
             artworkDisplays = displays
             artworkRevision = appState.store.mutationCount
@@ -274,8 +285,16 @@ final class MissionControlLabels {
                 displayCount: displays.count,
                 groupDisplayID: \.displayID
             )
-            let badges = bar
-                .map { Self.badges(bar: $0, entries: display.entries, look: look(ofSpace:)) } ?? []
+            // Comparing takes about a microsecond, and planning the labels
+            // hundreds. Most frames find the bar where it was.
+            if !isRestyled, let bar, panels[displayID] != nil, drawnBars[displayID] == bar {
+                continue
+            }
+            let badges = bar.map {
+                Self.badges(
+                    bar: $0, entries: display.entries, activeSpaceID: display.activeSpaceID, look: look(ofSpace:)
+                )
+            } ?? []
             if let panel = panels[displayID] {
                 panel.show(badges, slides: bar.map { Self.slides(from: drawnBars[displayID], to: $0) } ?? false)
             } else if !badges.isEmpty {
@@ -461,10 +480,19 @@ final class MissionControlLabels {
     /// Pairs each Desktop with its cell. A bar whose count differs
     /// from the snapshot is skipped, because its positions could name the
     /// wrong Space.
-    static func badges(bar: Bar, entries: [SpaceEntry], look: (Int) -> Look?) -> [Badge] {
+    ///
+    /// While the bar is collapsed, the native highlight behind the active
+    /// Space's title keeps its full width however crowded the bar gets.
+    static func badges(
+        bar: Bar,
+        entries: [SpaceEntry],
+        activeSpaceID: Int? = nil,
+        look: (Int) -> Look?
+    ) -> [Badge] {
         guard bar.cells.count == entries.count else {
             return []
         }
+        let collapsed = isCollapsed(bar)
         return zip(entries, zip(bar.cells, titleSlots(in: bar))).compactMap { entry, pair in
             let (cell, slot) = pair
             guard entry.regularIndex != nil,
@@ -475,8 +503,11 @@ final class MissionControlLabels {
             }
             // Never narrower than the native title, which would show
             // either side of a short label
-            let wanted = slot.scale * max(artwork.size.width, MissionControlLabelsPanel.width(of: cell.title))
-            let width = min(wanted, slot.frame.width)
+            let isHighlighted = collapsed && entry.id == activeSpaceID
+            let native = MissionControlLabelsPanel.width(of: cell.title) +
+                (isHighlighted ? highlightMargin.width : -plainInset) * 2
+            let wanted = slot.scale * max(artwork.size.width, native)
+            let width = min(wanted, isHighlighted ? max(slot.frame.width, native) : slot.frame.width)
             return Badge(
                 spaceID: entry.id,
                 background: look.background,
@@ -488,36 +519,47 @@ final class MissionControlLabels {
                     width: width,
                     height: slot.frame.height
                 ),
-                scale: slot.scale
+                scale: slot.scale,
+                isOnTop: isHighlighted
             )
         }
     }
 
-    /// The room each label has, and the scale to draw it at. Under a preview
-    /// both follow the preview. Until the pointer reaches the bar its cells
-    /// overlap and only their titles show, so the distance between neighbours
-    /// limits the width instead.
-    nonisolated static func titleSlots(in bar: Bar) -> [(frame: CGRect, scale: Double)] {
-        let cells = bar.cells.map(\.frame)
-        let neighbours = zip(cells, cells.dropFirst())
+    /// Whether the bar shows only titles, as it does until the pointer reaches
+    /// it. Its cells keep their full size, so they overlap.
+    private nonisolated static func isCollapsed(_ bar: Bar) -> Bool {
+        // Previews have windows from the moment they start to appear
+        guard !bar.isLive else {
+            return false
+        }
+        // A lone Desktop has no neighbour to overlap
+        guard bar.cells.count > 1 else {
+            return true
+        }
         // Kept in steps, as Xcode 26 cannot type-check this as one expression
-        let overlaps = neighbours.contains { left, right in
-            let distance = right.minX - left.minX
-            let averageWidth = (left.width + right.width) / 2
+        return zip(bar.cells, bar.cells.dropFirst()).contains { left, right in
+            let distance = right.frame.minX - left.frame.minX
+            let averageWidth = (left.frame.width + right.frame.width) / 2
             return distance < averageWidth - titleSpacing * 2
         }
-        // Previews have windows from the moment they start to appear
-        let collapsed = !bar.isLive && overlaps
-        let pitch = neighbours.map { $1.minX - $0.minX }.min() ?? .infinity
+    }
+
+    /// The room each label has, and the scale to draw it at. Under a preview
+    /// both follow the preview. While the bar is collapsed, the distance
+    /// between neighbours limits the width instead.
+    nonisolated static func titleSlots(in bar: Bar) -> [(frame: CGRect, scale: Double)] {
+        let cells = bar.cells.map(\.frame)
+        let collapsed = isCollapsed(bar)
+        let pitch = zip(cells, cells.dropFirst()).map { $1.minX - $0.minX }.min() ?? .infinity
         return cells.map { cell in
             let bottom = cell.minY + cell.height / 2
             guard !collapsed else {
                 let width = min(cell.width, pitch) - titleSpacing
                 let frame = CGRect(
                     x: cell.minX - width / 2,
-                    y: bottom - collapsedTitleHeight,
+                    y: bottom - collapsedTitleHeight - highlightMargin.height,
                     width: width,
-                    height: collapsedTitleHeight
+                    height: collapsedTitleHeight + highlightMargin.height * 2
                 )
                 return (frame, 1)
             }
@@ -577,10 +619,13 @@ extension MissionControlLabels.Artwork {
 /// so the layers follow the same curve Mission Control moves it on.
 @MainActor
 private final class MissionControlLabelsPanel: NSPanel {
-    private static let font = NSFont.systemFont(ofSize: 13, weight: .medium)
+    /// Native titles look lighter, but in some languages their highlight is
+    /// sized for text this wide. Their digits all have the same width.
+    private static let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
     /// Wide enough to cover the highlight behind the current Space's title
     private static let padding = 12.0
-    private static let cornerRadius = 6.0
+    /// Measured from the native highlight on macOS 27.3
+    private static let cornerRadius = 5.0
     /// Fitted to the previews' movement as recorded on macOS 27.3
     private static let moveDuration = 0.4
     private static let moveCurve = CAMediaTimingFunction(controlPoints: 0.215, 0.61, 0.355, 1)
@@ -590,8 +635,14 @@ private final class MissionControlLabelsPanel: NSPanel {
     private var shown: [MissionControlLabels.Badge] = []
     private var movingUntil = 0.0
 
-    static func width(of text: String) -> Double {
-        (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + padding * 2
+    /// The width of the native highlight behind a title.
+    static func width(of title: String) -> Double {
+        let text = (title as NSString).size(withAttributes: [.font: font]).width
+        // Mission Control sets a number that directly follows other characters
+        // a quarter em apart, as in Japanese, which measuring leaves out
+        let name = title.reversed().drop(while: \.isNumber)
+        let isJoined = name.count < title.count && name.first?.isWhitespace == false
+        return (text + (isJoined ? font.pointSize / 4 : 0)).rounded(.up) + padding * 2
     }
 
     init(displayBounds: CGRect) {
@@ -615,19 +666,22 @@ private final class MissionControlLabelsPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         animationBehavior = .none
-        level = .screenSaver
+        // Above Mission Control's own windows, which go up to 20, and below
+        // notifications at 23
+        level = NSWindow.Level(rawValue: 21)
         // Stationary windows sit out the Mission Control transform
         collectionBehavior = [.stationary, .ignoresCycle]
         contentView?.wantsLayer = true
     }
 
-    /// A Space above the user's own, made once and kept. Windows on it show
-    /// whichever Space is active but belong to none, so Mission Control does
-    /// not draw them into its previews.
+    /// A Space of our own, made once and kept. Windows on it show whichever
+    /// Space is active but belong to none, so Mission Control does not draw
+    /// them into its previews. It is level with the user's own, which leaves
+    /// the order to the window levels.
     private static let overlaySpace: UInt64 = {
         let connection = _CGSDefaultConnection()
         let space = SLSSpaceCreate(connection, 1, nil)
-        _ = SLSSpaceSetAbsoluteLevel(connection, space, 1)
+        _ = SLSSpaceSetAbsoluteLevel(connection, space, 0)
         _ = SLSShowSpaces(connection, [space] as CFArray)
         return space
     }()
@@ -692,6 +746,7 @@ private final class MissionControlLabelsPanel: NSPanel {
             height: badge.frame.height
         )
         pill.background.cornerRadius = Self.cornerRadius * badge.scale
+        pill.background.zPosition = badge.isOnTop ? 1 : 0
         // An icon that cannot be shortened shrinks to the label's width
         let scale = min(badge.scale, badge.frame.width / badge.artwork.size.width)
         let size = CGSize(width: badge.artwork.size.width * scale, height: badge.artwork.size.height * scale)

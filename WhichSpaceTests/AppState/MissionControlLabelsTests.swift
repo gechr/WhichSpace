@@ -85,7 +85,10 @@ struct MissionControlLabelsTests {
 
     @Test("a badge sits at the bottom of its cell")
     func sitsAtCellBottom() throws {
-        let result = badges(cells(1), entries([10], labels: ["1"])) { _ in look(width: 30) }
+        let expanded = MissionControlLabels.Bar(displayID: nil, cells: cells(1), isLive: true)
+        let result = MissionControlLabels.badges(bar: expanded, entries: entries([10], labels: ["1"])) { _ in
+            look(width: 30)
+        }
         // The cell spans 40 to 160 from the top of the screen
         let frame = try #require(result.first?.frame)
         #expect((140 ... 145).contains(frame.minY))
@@ -109,6 +112,49 @@ struct MissionControlLabelsTests {
         for (left, right) in zip(result, result.dropFirst()) {
             #expect(left.frame.maxX < right.frame.minX)
         }
+    }
+
+    @Test("a collapsed label covers the native highlight", arguments: [1, 4])
+    func collapsedCoversHighlight(count: Int) throws {
+        let spaces = entries(Array(10 ..< 10 + count), labels: (1 ... count).map(String.init))
+        let result = badges(cells(count, pitch: 88), spaces) { _ in look(width: 5) }
+        let frame = try #require(result.first?.frame)
+        // The highlight fills the last 24 points of the cell, which ends at 160
+        #expect(frame.minY < 136)
+        #expect(frame.maxY > 160)
+    }
+
+    @Test("the active Space's label outgrows a crowded cell, as the native highlight does")
+    func activeLabelIgnoresCrowding() {
+        let spaces = entries([10, 11, 12], labels: ["1", "2", "3"])
+        let result = MissionControlLabels.badges(
+            bar: bar(cells(3, pitch: 50)), entries: spaces, activeSpaceID: 11
+        ) { _ in look(width: 5) }
+        #expect(result.map(\.isOnTop) == [false, true, false])
+        #expect(result.map { $0.frame.width > 50 } == [false, true, false])
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+        let text = ("Desktop 2" as NSString).size(withAttributes: [.font: font]).width
+        // The highlight reaches 12 points past the text, and the label further still
+        #expect(result[1].frame.width >= text + 24 + 4)
+        #expect(result.map(\.frame.midX) == [300, 350, 400])
+    }
+
+    @Test("a number that follows its name directly gets the gap Mission Control adds")
+    func joinedNumberIsWider() throws {
+        func width(_ title: String) throws -> Double {
+            let cell = MissionControlLabels.Cell(title: title, frame: CGRect(x: 300, y: 100, width: 180, height: 120))
+            let result = MissionControlLabels.badges(
+                bar: bar([cell]), entries: entries([10], labels: ["1"]), activeSpaceID: 10
+            ) { _ in look(width: 5) }
+            return try #require(result.first).frame.width
+        }
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+        let text = ("デスクトップ1" as NSString).size(withAttributes: [.font: font]).width
+        // The highlight reaches 12 points past the text on each side, and the label 2 more
+        #expect(try width("デスクトップ1") >= text + 28 + font.pointSize / 4)
+        #expect(try width("Desktop") < 82)
+        // Every digit takes the same room
+        #expect(try width("Desktop 11") == width("Desktop 16"))
     }
 
     @Test("a bar that disagrees with the snapshot is skipped")

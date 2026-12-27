@@ -23,8 +23,11 @@ struct SpacePreferencesTests {
 
         // A write bypassing the store is picked up after invalidation
         Defaults[KeySpecs.spaceLabels.key(suite: store.suite)] = [1: "B"]
+        let before = store.mutationCount
         store.invalidateCachedValues()
         #expect(SpacePreferences.label(forSpace: 1, store: store) == "B")
+        // Drawings kept elsewhere are only redone when this changes
+        #expect(store.mutationCount > before)
     }
 
     @Test("separatorColor survives invalidation and a cold read")
