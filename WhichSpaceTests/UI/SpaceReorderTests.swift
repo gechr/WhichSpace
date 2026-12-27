@@ -46,13 +46,15 @@ struct SpaceReorderTests {
         )
         tap.update([area])
         let done = DispatchSemaphore(value: 0)
+        // Each press that waits for the main thread takes 50 ms, or 20 seconds
+        // in all. The timeout leaves room for a busy machine to start the work.
         DispatchQueue.global().async {
-            for _ in 0 ..< 20 {
+            for _ in 0 ..< 400 {
                 #expect(!tap.begin(at: CGPoint(x: 44, y: 200), flags: []))
             }
             done.signal()
         }
-        #expect(done.wait(timeout: .now() + .milliseconds(500)) == .success)
+        #expect(done.wait(timeout: .now() + .seconds(10)) == .success)
     }
 
     @Test func finalIndexIncludesHiddenDesktops() throws {
