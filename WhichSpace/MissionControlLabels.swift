@@ -500,10 +500,14 @@ final class MissionControlLabels {
     nonisolated static func titleSlots(in bar: Bar) -> [(frame: CGRect, scale: Double)] {
         let cells = bar.cells.map(\.frame)
         let neighbours = zip(cells, cells.dropFirst())
-        // Previews have windows from the moment they start to appear
-        let collapsed = !bar.isLive && neighbours.contains { left, right in
-            right.minX - left.minX < (left.width + right.width) / 2 - titleSpacing * 2
+        // Kept in steps, as Xcode 26 cannot type-check this as one expression
+        let overlaps = neighbours.contains { left, right in
+            let distance = right.minX - left.minX
+            let averageWidth = (left.width + right.width) / 2
+            return distance < averageWidth - titleSpacing * 2
         }
+        // Previews have windows from the moment they start to appear
+        let collapsed = !bar.isLive && overlaps
         let pitch = neighbours.map { $1.minX - $0.minX }.min() ?? .infinity
         return cells.map { cell in
             let bottom = cell.minY + cell.height / 2
