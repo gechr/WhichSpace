@@ -124,6 +124,25 @@ struct MissionControlLabelsTests {
         #expect(frame.maxY > 160)
     }
 
+    @Test("collapsed labels have even gaps, whichever Space is active", arguments: [10, 11, 12, 13])
+    func evenGaps(active: Int) {
+        // As macOS 27.3 places 4 Desktops
+        let centres = [377.5, 465.5, 555, 645]
+        let bar = bar(centres.enumerated().map { index, centre in
+            MissionControlLabels.Cell(
+                title: "Desktop \(index + 1)", frame: CGRect(x: centre, y: -32.5, width: 150, height: 129)
+            )
+        })
+        let spaces = entries([10, 11, 12, 13], labels: ["1", "2", "3", "4"])
+        let frames = MissionControlLabels.badges(bar: bar, entries: spaces, activeSpaceID: active) { _ in
+            look(width: 5)
+        }
+        .map(\.frame)
+        #expect(frames.count == 4)
+        let gaps = zip(frames, frames.dropFirst()).map { $1.minX - $0.maxX }
+        #expect(gaps.allSatisfy { (1 ... 3).contains($0) })
+    }
+
     @Test("the active Space's label outgrows a crowded cell, as the native highlight does")
     func activeLabelIgnoresCrowding() {
         let spaces = entries([10, 11, 12], labels: ["1", "2", "3"])

@@ -99,9 +99,10 @@ final class MissionControlLabels {
     /// point off centre and be a point wider than measured, so the sides need
     /// more.
     private nonisolated static let highlightMargin = CGSize(width: 2, height: 0.5)
-    /// How much narrower a label can be without a highlight to hide, which
-    /// leaves a gap beside the one that has it
+    /// How much narrower a label can be without a highlight to hide
     private nonisolated static let plainInset = 4.0
+    /// How much wider than the highlight a title can measure
+    private nonisolated static let highlightSlack = 5.0
     /// The strip between a full-size preview's outline and its cell's bottom
     private nonisolated static let expandedTitleHeight = 18.0
     private nonisolated static let expandedTitleInset = 19.5
@@ -663,10 +664,18 @@ final class MissionControlLabels {
             // Never narrower than the native title, which would show
             // either side of a short label
             let isHighlighted = collapsed && entry.id == activeSpaceID
-            let native = MissionControlLabelsPanel.width(of: cell.title) +
-                (isHighlighted ? highlightMargin.width : -plainInset) * 2
-            let wanted = slot.scale * max(artwork.size.width, native)
-            let width = min(wanted, isHighlighted ? max(slot.frame.width, native) : slot.frame.width)
+            let highlight = MissionControlLabelsPanel.width(of: cell.title)
+            let width: Double
+            if !collapsed || bar.cells.count == 1 {
+                let native = highlight + (isHighlighted ? highlightMargin.width : -plainInset) * 2
+                width = min(slot.scale * max(artwork.size.width, native), slot.frame.width)
+            } else if isHighlighted, slot.frame.width < highlight - highlightSlack {
+                // The highlight keeps its full width in a crowded bar
+                width = highlight + highlightMargin.width * 2
+            } else {
+                // Even gaps, and just enough to cover the highlight
+                width = slot.frame.width + (isHighlighted ? 2 : 0)
+            }
             return Badge(
                 spaceID: entry.id,
                 background: look.background,
@@ -709,10 +718,11 @@ final class MissionControlLabels {
     nonisolated static func titleSlots(in bar: Bar) -> [(frame: CGRect, scale: Double)] {
         let cells = bar.cells.map(\.frame)
         let collapsed = isCollapsed(bar)
-        let pitch = zip(cells, cells.dropFirst()).map { $1.minX - $0.minX }.min() ?? .infinity
-        return cells.map { cell in
+        let pitches = zip(cells, cells.dropFirst()).map { $1.minX - $0.minX }
+        return cells.enumerated().map { index, cell in
             let bottom = cell.minY + cell.height / 2
             guard !collapsed else {
+                let pitch = pitches[max(index - 1, 0) ..< min(index + 1, pitches.count)].min() ?? .infinity
                 let width = min(cell.width, pitch) - titleSpacing
                 let frame = CGRect(
                     x: cell.minX - width / 2,
