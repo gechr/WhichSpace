@@ -130,6 +130,7 @@ final class MissionControlLabels {
     private var artworkRevision = 0
     private var artworkDarkMode = false
     private var drawnBars: [CGDirectDisplayID: Bar] = [:]
+    private var wasPressed = false
 
     init(appState: AppState) {
         self.appState = appState
@@ -233,7 +234,7 @@ final class MissionControlLabels {
                 if !read.isEmpty {
                     bars = read
                     lastSeen = clock.now
-                    updateSpacesIfStale(bars)
+                    updateSpacesIfStale(bars, pressed: NSEvent.pressedMouseButtons & 1 != 0)
                 }
             }
             let screen = Self.screen(ownedBy: owner, normalFrames: &normalFrames)
@@ -272,13 +273,17 @@ final class MissionControlLabels {
         }
     }
 
-    /// Reads the Spaces again when Mission Control shows a different number.
-    /// The change event can trail the bar, which would drop every label.
-    private func updateSpacesIfStale(_ bars: [Bar]) {
+    /// A drop can change the order without changing the count. Read again
+    /// after release, using the usual trailing read for a late change.
+    func updateSpacesIfStale(_ bars: [Bar], pressed: Bool) {
+        let released = wasPressed && !pressed
+        wasPressed = pressed
         let shown = bars.reduce(0) { $0 + $1.cells.count }
         let known = appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.entries.count }
         if shown > 0, shown != known {
             appState.forceSpaceUpdate()
+        } else if released {
+            appState.handleSpaceUpdate(.fallback)
         }
     }
 
@@ -339,6 +344,7 @@ final class MissionControlLabels {
         artworks = [:]
         artworkDisplays = []
         drawnBars = [:]
+        wasPressed = false
     }
 
     // MARK: - Drawing

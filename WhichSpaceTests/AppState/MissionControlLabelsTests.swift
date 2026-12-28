@@ -193,6 +193,29 @@ struct MissionControlLabelsTests {
         #expect(try width("Desktop 11") == width("Desktop 16"))
     }
 
+    @Test("dropping a Desktop refreshes the order even when the count stays the same")
+    func refreshAfterDrop() {
+        let suite = TestSuiteFactory.createSuite()
+        defer { TestSuiteFactory.destroySuite(suite) }
+        let store = DefaultsStore(suite: suite.suite)
+        let stub = CGSStub()
+        stub.activeDisplayIdentifier = "Main"
+        func display(_ ids: [Int]) -> NSDictionary {
+            CGSStub.makeDisplay(displayID: "Main", uuidSpaces: ids.map { ($0, String($0), false) }, activeSpaceID: 31)
+        }
+        stub.displays = [display([31, 32, 33])]
+        let state = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+        let labels = MissionControlLabels(appState: state)
+        let bars = [bar(cells(3))]
+        store.spaceLabels = [2: "Notes"]
+        stub.displays = [display([32, 31, 33])]
+        labels.updateSpacesIfStale(bars, pressed: true)
+        #expect(state.spaceTarget(forSpaceID: 31)?.position == 1)
+        labels.updateSpacesIfStale(bars, pressed: false)
+        #expect(state.spaceTarget(forSpaceID: 31)?.position == 2)
+        #expect(store.spaceLabels[1] == "Notes")
+    }
+
     @Test("a bar that disagrees with the snapshot is skipped")
     func countMismatch() {
         #expect(badges(cells(3), entries([10, 11], labels: ["1", "2"])) { _ in look(width: 30) }.isEmpty)
