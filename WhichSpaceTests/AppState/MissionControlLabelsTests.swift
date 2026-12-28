@@ -114,6 +114,21 @@ struct MissionControlLabelsTests {
         }
     }
 
+    @Test("a crowded active label leaves space for both neighbours", arguments: [40.0, 62.5, 76.0])
+    func crowdedLabels(pitch: Double) throws {
+        let spaces = entries([20, 21, 22], labels: ["1", "2", "3"])
+        let result = MissionControlLabels.badges(
+            bar: bar(cells(3, pitch: pitch)), entries: spaces, activeSpaceID: 21
+        ) { _ in look(width: 300) }
+        try #require(result.count == 3)
+        for (left, right) in zip(result, result.dropFirst()) {
+            #expect(right.frame.minX - left.frame.maxX == 2)
+        }
+        for badge in result {
+            #expect(badge.artwork.size.width <= badge.frame.width)
+        }
+    }
+
     @Test("a collapsed label covers the native highlight", arguments: [1, 4])
     func collapsedCoversHighlight(count: Int) throws {
         let spaces = entries(Array(10 ..< 10 + count), labels: (1 ... count).map(String.init))
@@ -143,18 +158,20 @@ struct MissionControlLabelsTests {
         #expect(gaps.allSatisfy { (1 ... 3).contains($0) })
     }
 
-    @Test("the active Space's label outgrows a crowded cell, as the native highlight does")
-    func activeLabelIgnoresCrowding() {
+    @Test("the backing covers the entire native highlight behind crowded labels")
+    func highlightCoverSpansGaps() throws {
         let spaces = entries([10, 11, 12], labels: ["1", "2", "3"])
         let result = MissionControlLabels.badges(
             bar: bar(cells(3, pitch: 50)), entries: spaces, activeSpaceID: 11
         ) { _ in look(width: 5) }
-        #expect(result.map(\.isOnTop) == [false, true, false])
-        #expect(result.map { $0.frame.width > 50 } == [false, true, false])
+        let cover = try #require(result[1].highlightCover)
+        #expect(cover.midX == result[1].frame.midX)
+        #expect(result[0].highlightCover == nil)
+        #expect(result[2].highlightCover == nil)
         let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
         let text = ("Desktop 2" as NSString).size(withAttributes: [.font: font]).width
-        // The highlight reaches 12 points past the text, and the label further still
-        #expect(result[1].frame.width >= text + 24 + 4)
+        // The backing extends past the highlight's 12 points of padding
+        #expect(cover.width >= text + 24 + 4)
         #expect(result.map(\.frame.midX) == [300, 350, 400])
     }
 

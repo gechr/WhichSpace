@@ -56,9 +56,9 @@ final class MissionControlLabels {
         let frame: CGRect
         /// The size of the icon and corners, which shrink with their cell
         let scale: Double
-        /// Whether to draw this over its neighbours, which the native
-        /// highlight can reach into
-        var isOnTop = false
+        /// The opaque backing behind the gaps when the native highlight
+        /// is wider than its cell.
+        let highlightCover: CGRect?
     }
 
     private nonisolated static let logger = Logger(
@@ -101,8 +101,6 @@ final class MissionControlLabels {
     private nonisolated static let highlightMargin = CGSize(width: 2, height: 0.5)
     /// How much narrower a label can be without a highlight to hide
     private nonisolated static let plainInset = 4.0
-    /// How much wider than the highlight a title can measure
-    private nonisolated static let highlightSlack = 5.0
     /// The strip between a full-size preview's outline and its cell's bottom
     private nonisolated static let expandedTitleHeight = 18.0
     private nonisolated static let expandedTitleInset = 19.5
@@ -669,13 +667,12 @@ final class MissionControlLabels {
             if !collapsed || bar.cells.count == 1 {
                 let native = highlight + (isHighlighted ? highlightMargin.width : -plainInset) * 2
                 width = min(slot.scale * max(artwork.size.width, native), slot.frame.width)
-            } else if isHighlighted, slot.frame.width < highlight - highlightSlack {
-                // The highlight keeps its full width in a crowded bar
-                width = highlight + highlightMargin.width * 2
             } else {
-                // Even gaps, and just enough to cover the highlight
-                width = slot.frame.width + (isHighlighted ? 2 : 0)
+                width = slot.frame.width
             }
+            let cover = isHighlighted && bar.cells.count > 1 && width < highlight + highlightMargin.width * 2
+                ? slot.frame.insetBy(dx: (width - highlight) / 2 - highlightMargin.width, dy: 0)
+                : nil
             return Badge(
                 spaceID: entry.id,
                 background: look.background,
@@ -688,7 +685,7 @@ final class MissionControlLabels {
                     height: slot.frame.height
                 ),
                 scale: slot.scale,
-                isOnTop: isHighlighted
+                highlightCover: cover
             )
         }
     }
@@ -941,6 +938,7 @@ private final class MissionControlLabelsPanel: NSPanel {
 
     private let displayBounds: CGRect
     private var pills: [Int: (background: CALayer, icon: CALayer)] = [:]
+    private let highlightCover = CALayer()
     private var shown: [MissionControlLabels.Badge] = []
     private var movingUntil = 0.0
     private var moved = CGVector.zero
@@ -988,6 +986,8 @@ private final class MissionControlLabelsPanel: NSPanel {
         // Stationary windows sit out the Mission Control transform
         collectionBehavior = [.stationary, .ignoresCycle]
         contentView?.wantsLayer = true
+        highlightCover.cornerRadius = Self.cornerRadius
+        contentView?.layer?.addSublayer(highlightCover)
     }
 
     /// A Space of our own, made once and kept. Windows on it show whichever
@@ -1043,6 +1043,16 @@ private final class MissionControlLabelsPanel: NSPanel {
         }
         let animated = now < movingUntil
         shown = badges
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if let active = badges.first(where: { $0.highlightCover != nil }), let frame = active.highlightCover {
+            highlightCover.frame = localFrame(frame)
+            let light = (active.background.usingColorSpace(.genericGray)?.whiteComponent ?? 1) > 0.5
+            highlightCover.backgroundColor = NSColor(white: light ? 0.4 : 0.6, alpha: 1).cgColor
+        } else {
+            highlightCover.frame = .zero
+        }
+        CATransaction.commit()
         let current = Set(badges.map(\.spaceID))
         for (spaceID, pill) in pills where !current.contains(spaceID) {
             pill.background.removeFromSuperlayer()
@@ -1069,14 +1079,8 @@ private final class MissionControlLabelsPanel: NSPanel {
         pill.background.backgroundColor = badge.background.cgColor
         pill.background.borderColor = badge.outline?.cgColor
         pill.background.borderWidth = badge.outline == nil ? 0 : Layout.Icon.outlineWidth * badge.scale
-        pill.background.frame = CGRect(
-            x: badge.frame.minX - displayBounds.minX,
-            y: displayBounds.maxY - badge.frame.maxY,
-            width: badge.frame.width,
-            height: badge.frame.height
-        )
+        pill.background.frame = localFrame(badge.frame)
         pill.background.cornerRadius = Self.cornerRadius * badge.scale
-        pill.background.zPosition = badge.isOnTop ? 1 : 0
         // An icon that cannot be shortened shrinks to the label's width
         let scale = min(badge.scale, badge.frame.width / badge.artwork.size.width)
         let size = CGSize(width: badge.artwork.size.width * scale, height: badge.artwork.size.height * scale)
@@ -1085,6 +1089,15 @@ private final class MissionControlLabelsPanel: NSPanel {
             y: (badge.frame.height - size.height) / 2,
             width: size.width,
             height: size.height
+        )
+    }
+
+    private func localFrame(_ frame: CGRect) -> CGRect {
+        CGRect(
+            x: frame.minX - displayBounds.minX,
+            y: displayBounds.maxY - frame.maxY,
+            width: frame.width,
+            height: frame.height
         )
     }
 
