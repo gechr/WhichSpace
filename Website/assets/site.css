@@ -148,8 +148,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 /* The arrow points at the first Space. --clock is the width of the menu bar clock, which decides where the Spaces sit. */
 .hint { position: absolute; top: 18px; right: max(-12px, var(--clock, 57px) + var(--shift, 96px)); display: flex; align-items: flex-start; gap: 5px; translate: 0 -100%; color: light-dark(#cc2936, #f2495a); font: 700 30px/1 "Bradley Hand", "Segoe Print", cursive; -webkit-text-stroke: 0.9px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; transition: opacity 200ms 99999s; }
 .hint svg { order: -1; scale: -1 1; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-/* Goes once a Space is clicked or dragged. Without JavaScript, picking another one hides it, and the long delay above stops it coming back. */
-.demo:is(.interacted, :has(#space-2:not(:checked))) .hint { opacity: 0; transition-delay: 0s; }
+/* Goes once a Space is clicked or dragged, and returns after the demo has been out of view. Without JavaScript, picking another one hides it, and the long delay above stops it coming back. */
+.demo:is(.interacted, :not(.returned):has(#space-2:not(:checked))) .hint { opacity: 0; transition-delay: 0s; }
+.demo.returned .hint { transition-delay: 0s; }
 @keyframes nudge { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
 /* As tall as fits with 62px above it, for the hint, and the same below, under the 55px header */
 .screen { position: relative; width: 100%; height: min(clamp(340px, 100vh - 180px, 680px), 68vw); overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 40px 80px -36px light-dark(#0006, #000); background: #222; }
@@ -445,13 +446,13 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes overview-pointer { 0%, 50%, 100% { transform: translate(44cqw, 34cqw); } 18%, 25% { transform: translate(62cqw, 10cqw); } 68%, 75% { transform: translate(20cqw, 10cqw); } }
 @keyframes overview-tap { 0%, 21% { opacity: 0; transform: scale(0.3); } 22% { opacity: 1; transform: scale(0.4); } 29% { opacity: 0; transform: scale(1.3); } 29.01%, 71% { opacity: 0; transform: scale(0.3); } 72% { opacity: 1; transform: scale(0.4); } 79%, 100% { opacity: 0; transform: scale(1.3); } }
 
-/* Keyboard shortcuts, pressed at 12%, 37%, 62% and 87%. Each one flashes up as
-   the Space changes, so it never names a Space before you get there. The last two carry the window over
-   the edge into the next Space. WhichSpace moves it at once, but that is hard to follow. */
+/* Keyboard shortcuts, pressed at 8%, 25%, 42%, 58%, 75% and 91%. Each one flashes up as
+   the Space changes. The window fades in with a slight bounce at 42% and 91%, when a shortcut moves it. */
 .mouse-demo.keys b { background: var(--color); color: #000; opacity: var(--dim); }
 .mouse-demo.keys .on-1 { opacity: 1; }
 /* Just after a press, so it shows a shortcut and what it did */
 .mouse-demo.keys { --still: -5.7s; }
+.mouse-demo.keys * { animation-duration: 12s; }
 .keys .views, .keys b, .keys .window { animation-timing-function: step-end; }
 .keys .views { animation-name: keys-views; } .keys .window { animation-name: keys-window; }
 .keys .on-1 { animation-name: keys-1; } .keys .on-2 { animation-name: keys-2; } .keys .on-3 { animation-name: keys-3; }
@@ -473,15 +474,19 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .shortcut-2 { animation-name: shortcut-2; }
 .shortcut-3 { animation-name: shortcut-3; }
 .shortcut-4 { animation-name: shortcut-4; }
-@keyframes keys-views { 0% { transform: none; } 12% { transform: translateX(-200%); } 37% { transform: none; } 65% { transform: translateX(-100%); } 90%, 100% { transform: none; } }
-@keyframes keys-window { 0% { opacity: 1; } 12% { opacity: 0; } 37%, 100% { opacity: 1; } 0%, 100% { transform: none; } 62% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 65% { transform: translateX(95cqw); } 65.01% { transform: translateX(-64cqw); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); } 70% { transform: none; } 87% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 90% { transform: translateX(-64cqw); } 90.01% { transform: translateX(95cqw); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); } 95% { transform: none; } }
-@keyframes keys-1 { 0% { opacity: 1; } 12% { opacity: var(--dim); } 37% { opacity: 1; } 65% { opacity: var(--dim); } 90%, 100% { opacity: 1; } }
-@keyframes keys-2 { 0% { opacity: var(--dim); } 65% { opacity: 1; } 90%, 100% { opacity: var(--dim); } }
-@keyframes keys-3 { 0% { opacity: var(--dim); } 12% { opacity: 1; } 37%, 100% { opacity: var(--dim); } }
-@keyframes shortcut-1 { 0%, 11.9% { opacity: 0; } 12%, 21% { opacity: 1; } 24%, 100% { opacity: 0; } }
-@keyframes shortcut-2 { 0%, 36.9% { opacity: 0; } 37%, 46% { opacity: 1; } 49%, 100% { opacity: 0; } }
-@keyframes shortcut-3 { 0%, 61.9% { opacity: 0; } 62%, 72% { opacity: 1; } 74.5%, 100% { opacity: 0; } }
-@keyframes shortcut-4 { 0%, 86.9% { opacity: 0; } 87%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
+.shortcut-5 { animation-name: shortcut-5; }
+.shortcut-6 { animation-name: shortcut-6; }
+@keyframes keys-views { 0% { transform: none; } 8% { transform: translateX(-200%); } 25% { transform: none; } 42% { transform: translateX(-100%); } 58% { transform: none; } 75% { transform: translateX(-100%); } 91%, 100% { transform: none; } }
+@keyframes keys-window { 0% { opacity: 1; scale: 1; } 8% { opacity: 0; } 25% { opacity: 1; } 42%, 91% { opacity: 0; scale: 0.94; animation-timing-function: ease-out; } 43.7%, 92.7% { scale: 1.025; animation-timing-function: ease-in-out; } 44%, 93% { opacity: 1; } 45.3%, 94.3% { scale: 1; } 58% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 1; scale: 1; } }
+@keyframes keys-1 { 0% { opacity: 1; } 8% { opacity: var(--dim); } 25% { opacity: 1; } 42% { opacity: var(--dim); } 58% { opacity: 1; } 75% { opacity: var(--dim); } 91%, 100% { opacity: 1; } }
+@keyframes keys-2 { 0% { opacity: var(--dim); } 42% { opacity: 1; } 58% { opacity: var(--dim); } 75% { opacity: 1; } 91%, 100% { opacity: var(--dim); } }
+@keyframes keys-3 { 0% { opacity: var(--dim); } 8% { opacity: 1; } 25%, 100% { opacity: var(--dim); } }
+@keyframes shortcut-1 { 0%, 7.9% { opacity: 0; } 8%, 14.5% { opacity: 1; } 16.5%, 100% { opacity: 0; } }
+@keyframes shortcut-2 { 0%, 24.9% { opacity: 0; } 25%, 31.5% { opacity: 1; } 33.5%, 100% { opacity: 0; } }
+@keyframes shortcut-3 { 0%, 41.9% { opacity: 0; } 42%, 48.5% { opacity: 1; } 50.5%, 100% { opacity: 0; } }
+@keyframes shortcut-4 { 0%, 57.9% { opacity: 0; } 58%, 64.5% { opacity: 1; } 66.5%, 100% { opacity: 0; } }
+@keyframes shortcut-5 { 0%, 74.9% { opacity: 0; } 75%, 81.5% { opacity: 1; } 83.5%, 100% { opacity: 0; } }
+@keyframes shortcut-6 { 0%, 90.9% { opacity: 0; } 91%, 97.5% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
 
 /* Seven looks in turn, on a 14 second loop */
 .looks-demo { --tile: clamp(44px, 13cqw, 62px); container-type: inline-size; }

@@ -1,9 +1,11 @@
-{{- /* Two shortcuts that switch Space, then two that take the window along. The
-       window stays put on screen, as it does when it moves with you. */ -}}
+{{- /* Shortcuts that switch Space, and two that take the window along. The window
+       belongs to the Space it was last moved to, so it only shows there. */ -}}
 {{- $steps := slice
   (dict "keys" (slice "⌘" "3") "text" "Go to Space 3")
   (dict "keys" (slice "⌘" "1") "text" "Go to Space 1")
   (dict "keys" (slice "⇧" "⌘" "→") "text" "Move window right")
+  (dict "keys" (slice "⌘" "←") "text" "Go to Space left")
+  (dict "keys" (slice "⌘" "→") "text" "Go to Space right")
   (dict "keys" (slice "⇧" "⌘" "←") "text" "Move window left")
 }}
 <div class="mouse-demo keys" aria-hidden="true">

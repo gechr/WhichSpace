@@ -191,8 +191,17 @@ if (spaces) {
   let justDragged = false;
   let pending;
 
-  // The hint above the menu bar has done its job
-  const hideHint = () => spaces.closest(".demo").classList.add("interacted");
+  // The hint above the menu bar has done its job, until the demo scrolls out of view
+  const demo = spaces.closest(".demo");
+  const hideHint = () => demo.classList.add("interacted");
+  new IntersectionObserver((entries) => {
+    if (entries.some(({ isIntersecting }) => !isIntersecting)) {
+      demo.classList.remove("interacted");
+      demo.classList.add("returned");
+    }
+    // A drag can carry on while the page scrolls
+    if (entries.at(-1).isIntersecting && spaces.classList.contains("dragging")) hideHint();
+  }).observe(demo);
 
   spaces.addEventListener("pointerdown", (down) => {
     justDragged = false;
