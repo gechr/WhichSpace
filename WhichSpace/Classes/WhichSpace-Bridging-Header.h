@@ -37,6 +37,14 @@ CFArrayRef CGSCopyManagedDisplaySpaces(int conn);
 CFStringRef CGSCopyActiveMenuBarDisplayIdentifier(int conn);
 CFArrayRef SLSCopySpacesForWindows(int conn, int selector, CFArrayRef windowIDs);
 
+// Private SLS API for a window's own frame, which leaves out the transform
+// Mission Control puts on it (CGWindowList includes it)
+CGError SLSGetWindowBounds(int conn, CGWindowID window, CGRect *bounds);
+
+// Private SLS API for placing one of this app's own windows. It maps the
+// screen to the window, so a window at (x, y) has a translation of (-x, -y).
+CGError SLSSetWindowTransform(int conn, CGWindowID window, CGAffineTransform transform);
+
 // Private SLS window query APIs for reading per-window state the public
 // CGWindowList does not expose (no public alternative exists). Some apps
 // keep a closed window alive in the window server, where it still reports

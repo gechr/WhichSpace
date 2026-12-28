@@ -314,15 +314,34 @@ enum MissionControlSpacesBar {
 
     /// Every display's Spaces bar with its cells, empty while
     /// Mission Control is closed.
-    static func bars() -> [MissionControlLabels.Bar] {
+    ///
+    /// - Parameter previous: The last reading. A bar whose cells have not moved
+    ///   has the same height, which saves asking for it.
+    static func bars(previous: [MissionControlLabels.Bar] = []) -> [MissionControlLabels.Bar] {
         displayGroups().map { group in
             var lists: [AXUIElement] = []
             collect(group, identifier: "mc.spaces.list", depth: 0, into: &lists)
-            return MissionControlLabels.Bar(
-                displayID: number(group, "AXDisplayID"),
-                cells: lists.first.map(children)?.compactMap(cell) ?? []
-            )
+            let displayID = number(group, "AXDisplayID")
+            let cells = lists.first.map(children)?.compactMap(cell) ?? []
+            if let same = previous.first(where: { $0.displayID == displayID && $0.cells == cells }) {
+                return same
+            }
+            let height = lists.first.flatMap(frame).map { Double($0.height) } ?? 0
+            return MissionControlLabels.Bar(displayID: displayID, cells: cells, height: height)
         }
+    }
+
+    /// Where Mission Control is taking each window it shows, known from the
+    /// moment it opens.
+    static func windowFrames() -> [CGRect] {
+        displayGroups().flatMap(children)
+            .filter { string($0, kAXRoleAttribute) == kAXButtonRole }
+            .compactMap(frame)
+    }
+
+    /// The process that draws Mission Control on macOS 27
+    static var windowManagerPID: pid_t? {
+        NSRunningApplication.runningApplications(withBundleIdentifier: owners[0]).first?.processIdentifier
     }
 
     private static func cell(_ element: AXUIElement) -> MissionControlLabels.Cell? {

@@ -23,6 +23,8 @@ final class MissionControlLabels {
         /// Whether the frames are where the cells are now, rather than where
         /// Accessibility says they are heading
         var isLive = false
+        /// The strip along the top of the screen that slides in with the titles
+        var height = 0.0
     }
 
     /// A Space's menu bar icon at a size to draw it, compared by identity.
@@ -76,9 +78,19 @@ final class MissionControlLabels {
     private static let barInterval = Duration.milliseconds(33)
     /// The window layer of the previews while the bar is expanded
     private nonisolated static let previewLayer = 15
+    /// The window layer of the bar itself
+    private nonisolated static let barLayer = 14
     /// How long to keep looking for a Spaces bar that is not there
     private static let idleTimeout = Duration.seconds(1)
-    private static let fadeDuration = 0.15
+    /// How long after an event the bar can come or go, so that it is looked for
+    /// on every frame
+    private static let changeInterval = Duration.milliseconds(100)
+    /// How often to look for a bar that is yet to appear
+    private static let lookInterval = Duration.milliseconds(16)
+    /// How far above the screen the bar's lower edge starts
+    private nonisolated static let slideMargin = 4.0
+    /// Frames are in whole points, so a bar in place can seem to be this far off
+    private nonisolated static let slideTolerance = 1.0
     /// The native title's strip while the bar shows only titles, where the
     /// current Space's is highlighted
     private nonisolated static let collapsedTitleHeight = 24.0
@@ -109,6 +121,7 @@ final class MissionControlLabels {
 
     private let appState: AppState
     private var tracking: Task<Void, Never>?
+    private var lastEvent = ContinuousClock.now
     private var pendingLook: Task<Void, Never>?
     private var panels: [CGDirectDisplayID: MissionControlLabelsPanel] = [:]
     /// Icons drawn since Mission Control opened, by Space and label length.
@@ -151,6 +164,7 @@ final class MissionControlLabels {
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 if event == missionControlEvent {
+                    active?.lastEvent = .now
                     active?.startTracking()
                 } else {
                     active?.lookSoon()
@@ -179,50 +193,83 @@ final class MissionControlLabels {
         }
     }
 
-    /// Follows the Spaces bar until it has been gone for a while. The
-    /// event only says when to look, so a stray one draws nothing and a
-    /// missed close cannot strand a badge.
+    /// Follows the Spaces bar until it closes or never appears. The event only
+    /// says when to look, so a stray one draws nothing and a missed close
+    /// cannot strand a badge.
     private func startTracking() {
         guard appState.store.showLabelsInMissionControl, tracking == nil else {
             return
         }
         tracking = Task { [weak self] in
-            let clock = ContinuousClock()
-            var lastSeen = clock.now
-            var lastRead: ContinuousClock.Instant?
-            var bars: [Bar] = []
-            var unsettledSince: ContinuousClock.Instant?
-            defer {
-                self?.hide()
-                self?.tracking = nil
-            }
-            while !Task.isCancelled, clock.now - lastSeen < Self.idleTimeout {
-                guard let self, appState.store.showLabelsInMissionControl else {
-                    break
-                }
-                if lastRead.map({ clock.now - $0 >= Self.barInterval }) ?? true {
-                    bars = MissionControlSpacesBar.bars()
-                    lastRead = clock.now
-                    updateSpacesIfStale(bars)
+            await self?.track()
+            self?.hide()
+            self?.tracking = nil
+        }
+    }
+
+    private func track() async {
+        let clock = ContinuousClock()
+        let owner = MissionControlSpacesBar.windowManagerPID
+        var lastSeen = clock.now
+        var lastRead: ContinuousClock.Instant?
+        var bars: [Bar] = []
+        var slide = MissionControlSlide(start: clock.now)
+        var normalFrames: [CGWindowID: CGRect?] = [:]
+        var unsettledSince: ContinuousClock.Instant?
+        while !Task.isCancelled, clock.now - lastSeen < Self.idleTimeout, appState.store.showLabelsInMissionControl {
+            let isChanging = bars.isEmpty || clock.now - lastEvent < Self.changeInterval
+            if isChanging || lastRead.map({ clock.now - $0 >= Self.barInterval }) ?? true {
+                let read = MissionControlSpacesBar.bars(previous: bars)
+                lastRead = clock.now
+                guard !read.isEmpty || !bars.isEmpty else {
+                    try? await Task.sleep(for: Self.lookInterval)
+                    continue
                 }
                 if bars.isEmpty {
-                    hide()
-                } else {
-                    lastSeen = clock.now
-                    let previews = Self.previewFrames()
-                    let live = bars.map { Self.live($0, previews: previews) }
-                    if !live.contains(nil) {
-                        unsettledSince = nil
-                        draw(live.compactMap(\.self))
-                    } else if let since = unsettledSince, clock.now - since > Self.settleTimeout {
-                        // They never agreed, so trust Accessibility
-                        draw(zip(live, bars).map { $0 ?? $1 })
-                    } else {
-                        unsettledSince = unsettledSince ?? clock.now
-                    }
+                    slide = MissionControlSlide(start: clock.now)
                 }
-                try? await Task.sleep(for: bars.isEmpty ? Self.barInterval : Self.trackingInterval)
+                // Accessibility loses the bar as soon as it starts to leave,
+                // even under a swipe, and gets it back if the swipe is undone
+                slide.turn(closing: read.isEmpty, at: clock.now)
+                if !read.isEmpty {
+                    bars = read
+                    lastSeen = clock.now
+                    updateSpacesIfStale(bars)
+                }
             }
+            let screen = Self.screen(ownedBy: owner, normalFrames: &normalFrames)
+            slide.update(with: screen.windows, at: clock.now, destinations: MissionControlSpacesBar.windowFrames)
+            if slide.isClosing {
+                let hasPreviews = drawnBars.values.contains { Self.departure(of: $0, previews: screen.previews) != nil }
+                guard screen.hasBar, hasPreviews || slide.progress > 0.01 else {
+                    return
+                }
+                // A swipe can hold the bar part of the way for any time
+                if hasPreviews || slide.isHeld {
+                    lastSeen = clock.now
+                }
+                // macOS may stop drawing the panel now, so it leaves as it is
+                for (displayID, bar) in drawnBars {
+                    panels[displayID]?.move(
+                        by: Self.departure(of: bar, previews: screen.previews) ?? Self.shift(of: bar, in: slide)
+                    )
+                }
+                try? await Task.sleep(for: Self.trackingInterval)
+                continue
+            }
+            let placements = bars.map { bar in
+                Self.live(bar, previews: screen.previews).map { Self.place($0, for: bar, in: slide) }
+            }
+            if !placements.contains(where: { $0 == nil }) {
+                unsettledSince = nil
+                draw(placements.compactMap(\.self))
+            } else if let since = unsettledSince, clock.now - since > Self.settleTimeout {
+                // They never agreed, so trust Accessibility
+                draw(zip(placements, bars).map { $0 ?? Self.place($1, for: $1, in: slide) })
+            } else {
+                unsettledSince = unsettledSince ?? clock.now
+            }
+            try? await Task.sleep(for: Self.trackingInterval)
         }
     }
 
@@ -236,19 +283,53 @@ final class MissionControlLabels {
         }
     }
 
-    /// Where the previews are on screen right now. Each is a window of its own
-    /// while the bar is expanded, so this follows Mission Control's animation.
-    private static func previewFrames() -> [CGRect] {
+    /// What WindowServer shows right now.
+    private struct Screen {
+        /// The previews, each a window of its own while the bar is expanded
+        var previews: [CGRect] = []
+        var windows: [MissionControlSlide.Window] = []
+        var hasBar = false
+    }
+
+    /// One look at the windows, which follows Mission Control's animation. The
+    /// frames they return to are asked for once and kept in `normalFrames`.
+    private static func screen(ownedBy owner: pid_t?, normalFrames: inout [CGWindowID: CGRect?]) -> Screen {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-        return windows.compactMap { window in
-            guard window[kCGWindowLayer as String] as? Int == previewLayer,
-                  let bounds = window[kCGWindowBounds as String] as? NSDictionary
+        var screen = Screen()
+        for window in windows {
+            guard let layer = window[kCGWindowLayer as String] as? Int,
+                  layer == 0 || layer == previewLayer || layer == barLayer
             else {
-                return nil
+                continue
             }
-            return CGRect(dictionaryRepresentation: bounds)
+            let isMissionControl = window[kCGWindowOwnerPID as String] as? pid_t == owner
+            if layer == barLayer {
+                screen.hasBar = screen.hasBar || isMissionControl
+                continue
+            }
+            guard layer == previewLayer || !isMissionControl,
+                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                  let frame = CGRect(dictionaryRepresentation: bounds)
+            else {
+                continue
+            }
+            if layer == previewLayer {
+                screen.previews.append(frame)
+            } else if let id = window[kCGWindowNumber as String] as? CGWindowID {
+                let normal = normalFrames[id] ?? normalFrame(of: id)
+                normalFrames[id] = .some(normal)
+                if let normal {
+                    screen.windows.append(MissionControlSlide.Window(id: id, normal: normal, current: frame))
+                }
+            }
         }
+        return screen
+    }
+
+    private static func normalFrame(of window: CGWindowID) -> CGRect? {
+        var frame = CGRect.zero
+        return SLSGetWindowBounds(_CGSDefaultConnection(), window, &frame) == .success ? frame : nil
     }
 
     private func hide() {
@@ -263,7 +344,69 @@ final class MissionControlLabels {
 
     // MARK: - Drawing
 
-    private func draw(_ bars: [Bar]) {
+    /// Where a bar's labels are drawn, and how far the panel is moved from there.
+    ///
+    /// While Mission Control animates, macOS can stop showing what the panel
+    /// draws, so labels that slide are drawn once and the panel is moved.
+    struct Placement: Equatable {
+        let bar: Bar
+        let shift: CGVector
+    }
+
+    /// Places a bar whose previews slide up or down where they will end up, and
+    /// any other where its previews are, such as one they are dragged in.
+    nonisolated static func place(_ live: Bar, for bar: Bar, in slide: MissionControlSlide) -> Placement {
+        guard live.isLive else {
+            return Placement(bar: live, shift: shift(of: live, in: slide))
+        }
+        let shifts = zip(bar.cells, live.cells).map {
+            CGVector(dx: $1.frame.minX - $0.frame.minX, dy: $1.frame.minY - $0.frame.minY)
+        }
+        guard let first = shifts.first, abs(first.dy) > slideTolerance,
+              shifts.allSatisfy({ abs($0.dy - first.dy) <= slideTolerance * 2 })
+        else {
+            return Placement(bar: live, shift: .zero)
+        }
+        // They spread out from the pointer as the bar expands around it
+        let isLevel = shifts.allSatisfy { abs($0.dx - first.dx) <= slideTolerance * 2 }
+        return Placement(
+            bar: Bar(displayID: bar.displayID, cells: bar.cells, isLive: true, height: bar.height),
+            shift: CGVector(dx: isLevel ? first.dx : 0, dy: first.dy)
+        )
+    }
+
+    /// How far the bar itself has to go.
+    nonisolated static func shift(of bar: Bar, in slide: MissionControlSlide) -> CGVector {
+        CGVector(dx: 0, dy: (slide.progress - 1) * (bar.height + slideMargin))
+    }
+
+    /// How far a bar's previews are from where they were drawn as they leave,
+    /// or nil without any. The one that opens to fill the screen changes size
+    /// and can cross the others, so each is matched by size and place.
+    nonisolated static func departure(of bar: Bar, previews: [CGRect]) -> CGVector? {
+        // Further than this is another display's bar
+        let limit = (bar.height + slideMargin) * 2
+        var highest: CGVector?
+        for cell in bar.cells.map(\.frame) {
+            var nearest: CGVector?
+            for preview in previews where abs(preview.width - cell.width) <= 3 {
+                let shift = CGVector(dx: preview.midX - cell.minX, dy: preview.midY - cell.minY)
+                let isNear = abs(shift.dx) < min(cell.width / 2, abs(nearest?.dx ?? .infinity))
+                if isNear, shift.dy <= slideTolerance, shift.dy > -limit {
+                    nearest = shift
+                }
+            }
+            if let nearest, nearest.dy < highest?.dy ?? .infinity {
+                highest = nearest
+            }
+        }
+        guard let highest else {
+            return nil
+        }
+        return abs(highest.dy) <= slideTolerance ? .zero : highest
+    }
+
+    private func draw(_ placements: [Placement]) {
         let displays = appState.allDisplaysSpaceInfo
         let isRestyled = artworkRevision != appState.store.mutationCount ||
             artworkDarkMode != appState.menuBarDarkModeEnabled || artworkDisplays != displays
@@ -279,12 +422,15 @@ final class MissionControlLabels {
                 continue
             }
             remaining.remove(displayID)
-            let bar = SpaceCloser.displayGroup(
+            let placement = SpaceCloser.displayGroup(
                 for: displayID,
-                in: bars,
+                in: placements,
                 displayCount: displays.count,
-                groupDisplayID: \.displayID
+                groupDisplayID: \.bar.displayID
             )
+            let bar = placement?.bar
+            let shift = placement?.shift ?? .zero
+            panels[displayID]?.move(by: shift)
             // Comparing takes about a microsecond, and planning the labels
             // hundreds. Most frames find the bar where it was.
             if !isRestyled, let bar, panels[displayID] != nil, drawnBars[displayID] == bar {
@@ -301,7 +447,8 @@ final class MissionControlLabels {
                 let panel = MissionControlLabelsPanel(displayBounds: CGDisplayBounds(displayID))
                 panels[displayID] = panel
                 panel.show(badges, slides: false)
-                panel.fadeIn(over: Self.fadeDuration)
+                panel.move(by: shift)
+                panel.present()
             }
             drawnBars[displayID] = bar
         }
@@ -435,7 +582,7 @@ final class MissionControlLabels {
     // MARK: - Planning
 
     /// Replaces a bar's frames with those of its previews, or returns nil
-    /// while there are previews but not one for each cell.
+    /// while there are previews but not one in place for each cell.
     ///
     /// The windows carry no identity. Those of a bar share the proportions of
     /// its cells at any size, and left to right gives their order.
@@ -452,7 +599,7 @@ final class MissionControlLabels {
         guard !own.isEmpty else {
             return bar
         }
-        guard own.count == bar.cells.count else {
+        guard own.count == bar.cells.count, !isStacked(own, in: bar) else {
             return nil
         }
         let cells = zip(bar.cells, own).map { cell, preview in
@@ -461,7 +608,19 @@ final class MissionControlLabels {
                 frame: CGRect(x: preview.midX, y: preview.midY, width: preview.width, height: preview.height)
             )
         }
-        return Bar(displayID: bar.displayID, cells: cells, isLive: true)
+        return Bar(displayID: bar.displayID, cells: cells, isLive: true, height: bar.height)
+    }
+
+    /// Previews start out in the corner of the screen, on top of each other.
+    private nonisolated static func isStacked(_ previews: [CGRect], in bar: Bar) -> Bool {
+        guard let first = bar.cells.first?.frame, let last = bar.cells.last?.frame,
+              let left = previews.first, let right = previews.last
+        else {
+            return false
+        }
+        return previews.count == 1
+            ? abs(left.midX - first.minX) > first.width * 2
+            : right.midX - left.midX < (last.minX - first.minX) / 4
     }
 
     /// Whether the row slid between two readings, for a bar that reports only
@@ -577,6 +736,146 @@ final class MissionControlLabels {
     }
 }
 
+// MARK: - Slide
+
+/// How far Mission Control's bar has slid into view.
+///
+/// The bar slides inside its own window, which reports nothing about it. The
+/// user's windows shrink into place in step with it, at any speed and under a
+/// trackpad swipe, so this follows one of them. With none to follow, as on an
+/// empty Desktop, the bar is taken to move at its usual pace.
+struct MissionControlSlide {
+    struct Window: Equatable {
+        let id: CGWindowID
+        /// Where the window is outside Mission Control
+        let normal: CGRect
+        var current: CGRect
+    }
+
+    /// A shorter trip says too little, as frames are in whole points
+    private static let minimumTravel = 60.0
+    /// How far rounding can put a window off its path
+    private static let tolerance = 2.0
+    /// Fitted to the bar's movement as recorded on macOS 27.3
+    private static let springRate = 28.0
+    /// How long the window can take to leave, as it does under a slow swipe
+    private static let patience = Duration.milliseconds(100)
+
+    private(set) var isClosing = false
+    /// From 0 while the bar is out of view to 1 once it is in place
+    private(set) var progress = 0.0
+    /// Whether a window shows the bar to be part of the way, which can last as
+    /// long as a swipe is held
+    var isHeld: Bool {
+        (measured ?? 0) > 0
+    }
+
+    private var start: ContinuousClock.Instant
+    private var remaining = 1.0
+    private var measured: Double?
+    /// The window to follow, with its frame in Mission Control as `current`
+    private var followed: Window?
+    private var windows: [Window] = []
+    private var destinations: [CGRect] = []
+
+    init(start: ContinuousClock.Instant) {
+        self.start = start
+    }
+
+    /// Carries on from where the bar is if it changes direction, as it can
+    /// under a swipe.
+    mutating func turn(closing: Bool, at time: ContinuousClock.Instant) {
+        guard closing != isClosing else {
+            return
+        }
+        isClosing = closing
+        start = time
+        remaining = 1
+        if closing, progress == 1 {
+            followed = windows
+                .filter { Self.travel($0) >= Self.minimumTravel }
+                .max { Self.travel($0) < Self.travel($1) }
+        }
+    }
+
+    /// - Parameter read: Finds where Mission Control is taking the windows,
+    ///   which is slow, so it is called only until there is one to follow.
+    mutating func update(
+        with windows: [Window],
+        at time: ContinuousClock.Instant,
+        destinations read: () -> [CGRect]
+    ) {
+        let hasMoved = windows != self.windows
+        self.windows = windows
+        // It stays put once in place, whatever the windows do
+        guard isClosing || progress < 1 else {
+            return
+        }
+        if followed == nil, !isClosing, hasMoved {
+            destinations = destinations.isEmpty ? read() : destinations
+            followed = Self.windowToFollow(in: windows, to: destinations)
+        }
+        measured = followed.flatMap { followed in
+            windows.first { $0.id == followed.id }.flatMap { Self.progress(of: $0, to: followed.current) }
+        }
+        let elapsed = max((time - start) / .seconds(1), 0) * Self.springRate
+        let left = (1 + elapsed) * exp(-elapsed)
+        let step = remaining > 0 ? left / remaining : 0
+        remaining = left
+        if let measured, !isClosing || measured < 1 || time - start < Self.patience {
+            progress = measured
+        } else {
+            // A window that never leaves is on a Space being switched away from
+            progress = isClosing ? progress * step : 1 - (1 - progress) * step
+        }
+        if !isClosing, progress > 0.99 {
+            progress = 1
+        }
+    }
+
+    /// The window with the longest trip, among those whose path fits a single
+    /// destination. The two lists share no identity.
+    static func windowToFollow(in windows: [Window], to destinations: [CGRect]) -> Window? {
+        windows.compactMap { window -> Window? in
+            // One that stands still is at the start of every path
+            guard length(vector(window.current) - vector(window.normal)) > tolerance else {
+                return nil
+            }
+            let matches = destinations.filter { destination in
+                travel(Window(id: window.id, normal: window.normal, current: destination)) >= minimumTravel &&
+                    (progress(of: window, to: destination) ?? 0) > 0
+            }
+            return matches.count == 1 ? Window(id: window.id, normal: window.normal, current: matches[0]) : nil
+        }
+        .max { travel($0) < travel($1) }
+    }
+
+    /// How far along the path to its destination a window is, or nil if it is
+    /// not on it.
+    static func progress(of window: Window, to destination: CGRect) -> Double? {
+        let moved = vector(window.current) - vector(window.normal)
+        let path = vector(destination) - vector(window.normal)
+        let progress = (moved * path).sum() / (path * path).sum()
+        guard length(moved - path * progress) <= tolerance else {
+            return nil
+        }
+        // A swipe can pull a window a little too far
+        return length(path - moved) <= tolerance ? 1 : min(max(progress, 0), 1)
+    }
+
+    private static func travel(_ window: Window) -> Double {
+        length(vector(window.current) - vector(window.normal))
+    }
+
+    private static func vector(_ frame: CGRect) -> SIMD4<Double> {
+        SIMD4(frame.minX, frame.minY, frame.width, frame.height)
+    }
+
+    private static func length(_ vector: SIMD4<Double>) -> Double {
+        (vector * vector).sum().squareRoot()
+    }
+}
+
 // MARK: - Artwork
 
 @MainActor
@@ -634,6 +933,9 @@ private final class MissionControlLabelsPanel: NSPanel {
     private var pills: [Int: (background: CALayer, icon: CALayer)] = [:]
     private var shown: [MissionControlLabels.Badge] = []
     private var movingUntil = 0.0
+    private var moved = CGVector.zero
+    /// Labels would slide onto that display instead of out of view
+    private let hasDisplayAbove: Bool
 
     /// The width of the native highlight behind a title.
     static func width(of title: String) -> Double {
@@ -647,6 +949,10 @@ private final class MissionControlLabelsPanel: NSPanel {
 
     init(displayBounds: CGRect) {
         self.displayBounds = displayBounds
+        var above: CGDirectDisplayID = 0
+        var count: UInt32 = 0
+        let strip = CGRect(x: displayBounds.minX, y: displayBounds.minY - 1, width: displayBounds.width, height: 1)
+        hasDisplayAbove = CGGetDisplaysWithRect(strip, 1, &above, &count) == .success && count > 0
         let primaryHeight = CGDisplayBounds(CGMainDisplayID()).height
         super.init(
             contentRect: CGRect(
@@ -693,13 +999,27 @@ private final class MissionControlLabelsPanel: NSPanel {
         )
     }
 
-    func fadeIn(over duration: Double) {
-        alphaValue = 0
+    func present() {
         orderFrontRegardless()
         moveOutsideUserSpaces()
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = duration
-            animator().alphaValue = 1
+    }
+
+    /// Moves every label at once, to follow the bar as it slides.
+    ///
+    /// Mission Control ignores a new frame for a stationary window, and what
+    /// the window draws can stop showing while it animates. A transform always
+    /// works.
+    func move(by offset: CGVector) {
+        guard offset != moved else {
+            return
+        }
+        moved = offset
+        let transform = CGAffineTransform(
+            translationX: -displayBounds.minX - offset.dx, y: -displayBounds.minY - offset.dy
+        )
+        _ = SLSSetWindowTransform(_CGSDefaultConnection(), CGWindowID(windowNumber), transform)
+        if hasDisplayAbove {
+            alphaValue = offset == .zero ? 1 : 0
         }
     }
 

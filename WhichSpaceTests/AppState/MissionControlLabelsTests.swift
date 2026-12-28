@@ -246,4 +246,234 @@ struct MissionControlLabelsTests {
         #expect(!MissionControlLabels.slides(from: start, to: start))
         #expect(!MissionControlLabels.slides(from: nil, to: start))
     }
+
+    /// The previews of a bar, all moved by the same amount.
+    private func previews(of bar: MissionControlLabels.Bar, dx: Double = 0, dy: Double = 0) -> [CGRect] {
+        bar.cells.map { cell in
+            CGRect(
+                x: cell.frame.minX - cell.frame.width / 2 + dx,
+                y: cell.frame.minY - cell.frame.height / 2 + dy,
+                width: cell.frame.width,
+                height: cell.frame.height
+            )
+        }
+    }
+
+    /// Where labels go as the bar comes in, all the way from the previews.
+    private func placement(
+        of bar: MissionControlLabels.Bar, previews: [CGRect]
+    ) throws -> MissionControlLabels.Placement {
+        let live = try #require(MissionControlLabels.live(bar, previews: previews))
+        return MissionControlLabels.place(live, for: bar, in: MissionControlSlide(start: .now))
+    }
+
+    @Test("previews that slide in together are drawn in place, and the panel moved")
+    func slidesIn() throws {
+        let bar = bar(cells(3))
+        let sliding = try placement(of: bar, previews: previews(of: bar, dx: 20, dy: -35))
+        #expect(sliding.bar.cells == bar.cells)
+        #expect(sliding.shift == CGVector(dx: 20, dy: -35))
+        // Around the pointer they come in from both sides
+        var spreading = previews(of: bar, dy: -35)
+        spreading[0].origin.x += 30
+        spreading[2].origin.x -= 30
+        #expect(try placement(of: bar, previews: spreading).shift == CGVector(dx: 0, dy: -35))
+    }
+
+    @Test("previews that do not slide together are followed one by one", arguments: 0 ..< 3)
+    func followsEachPreview(moved: Int) throws {
+        let bar = bar(cells(3))
+        var dragged = previews(of: bar)
+        dragged[moved] = dragged[moved].offsetBy(dx: 15, dy: -50)
+        let result = try placement(of: bar, previews: dragged)
+        #expect(result.shift == .zero)
+        #expect(result.bar.cells.map(\.frame.minY) == (0 ..< 3).map { $0 == moved ? 50 : 100 })
+        #expect(try placement(of: bar, previews: previews(of: bar, dx: 20)).shift == .zero)
+    }
+
+    @Test("a collapsed bar moves with the slide")
+    func movesWithSlide() {
+        let collapsed = MissionControlLabels.Bar(displayID: nil, cells: cells(3), height: 40)
+        let slide = MissionControlSlide(start: .now)
+        #expect(MissionControlLabels.place(collapsed, for: collapsed, in: slide).shift.dy == -44)
+    }
+
+    @Test("a bar leaves with its previews, but not with the one that opens", arguments: 0 ..< 3)
+    func leavesWithPreviews(opened: Int) {
+        let bar = MissionControlLabels.Bar(displayID: nil, cells: cells(3), isLive: true, height: 146)
+        var leaving = previews(of: bar, dx: 20, dy: -35)
+        leaving[opened] = CGRect(x: 0, y: 0, width: 1200, height: 800)
+        #expect(MissionControlLabels.departure(of: bar, previews: leaving) == CGVector(dx: 20, dy: -35))
+        #expect(MissionControlLabels.departure(of: bar, previews: previews(of: bar, dy: 0.5)) == .zero)
+        #expect(MissionControlLabels.departure(of: bar, previews: []) == nil)
+        // Those of a display above this one
+        #expect(MissionControlLabels.departure(of: bar, previews: previews(of: bar, dy: -900)) == nil)
+    }
+
+    @Test("previews stacked in the corner are not followed", arguments: [1, 2, 3])
+    func ignoresStackedPreviews(count: Int) {
+        let bar = bar((0 ..< count).map { index in
+            MissionControlLabels.Cell(
+                title: "Desktop", frame: CGRect(x: 470 + Double(index) * 200, y: 100, width: 180, height: 120)
+            )
+        })
+        let stacked = [CGRect](repeating: CGRect(x: 0, y: 0, width: 180, height: 120), count: count)
+        #expect(MissionControlLabels.live(bar, previews: stacked) == nil)
+        #expect(MissionControlLabels.live(bar, previews: previews(of: bar))?.isLive == true)
+    }
+}
+
+@Suite("Mission Control slide")
+struct MissionControlSlideTests {
+    private typealias Slide = MissionControlSlide
+
+    private let start = ContinuousClock.now
+    private let normal = CGRect(x: 40, y: 30, width: 880, height: 500)
+    private let destination = CGRect(x: 20, y: 430, width: 440, height: 250)
+
+    /// A window part of the way from one frame to another.
+    private func window(
+        _ normal: CGRect, to destination: CGRect, at progress: Double, id: CGWindowID = 1
+    ) -> Slide.Window {
+        func between(_ from: Double, _ to: Double) -> Double {
+            (from + (to - from) * progress).rounded()
+        }
+        return Slide.Window(id: id, normal: normal, current: CGRect(
+            x: between(normal.minX, destination.minX),
+            y: between(normal.minY, destination.minY),
+            width: between(normal.width, destination.width),
+            height: between(normal.height, destination.height)
+        ))
+    }
+
+    private func moving(_ progress: Double) -> [Slide.Window] {
+        [window(normal, to: destination, at: progress)]
+    }
+
+    @Test("the bar is as far along as the window", arguments: [0.05, 0.2, 0.5, 0.8, 1])
+    func followsWindow(expected: Double) {
+        let other = CGRect(x: 500, y: 330, width: 440, height: 250)
+        var slide = Slide(start: start)
+        slide.update(with: moving(expected), at: start) { [destination] in [other, destination] }
+        #expect(abs(slide.progress - expected) < 0.01)
+    }
+
+    @Test("a window that stays put is not followed")
+    func ignoresIdleWindow() {
+        let idle = CGRect(x: 1600, y: 900, width: 440, height: 250)
+        let windows = [window(idle, to: idle, at: 0, id: 2)] + moving(0.5)
+        #expect(Slide.windowToFollow(in: windows, to: [destination, idle])?.id == 1)
+        #expect(Slide.windowToFollow(in: [windows[0]], to: [destination, idle]) == nil)
+    }
+
+    @Test("a window whose path fits two destinations is not followed")
+    func ignoresAmbiguousWindow() {
+        let row = CGRect(x: 40, y: 30, width: 400, height: 300)
+        let windows = [window(row, to: row.offsetBy(dx: 400, dy: 0), at: 0.5)]
+        let destinations = [row.offsetBy(dx: 200, dy: 0), row.offsetBy(dx: 400, dy: 0)]
+        #expect(Slide.windowToFollow(in: windows, to: destinations) == nil)
+    }
+
+    @Test("a window that moves the other way is not followed")
+    func ignoresOppositeWindow() {
+        let row = CGRect(x: 540, y: 30, width: 400, height: 300)
+        let window = Slide.Window(id: 1, normal: row, current: row.offsetBy(dx: -100, dy: 0))
+        #expect(Slide.windowToFollow(in: [window], to: [row.offsetBy(dx: 200, dy: 0)]) == nil)
+    }
+
+    @Test("losing the window after a very long swipe finishes cleanly")
+    func finishesLongSwipe() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        slide.turn(closing: true, at: start + .seconds(1))
+        slide.update(with: moving(0.5), at: start + .seconds(60)) { [] }
+        slide.update(with: [], at: start + .seconds(61)) { [] }
+        #expect(slide.progress == 0)
+    }
+
+    @Test("the destinations are read only until there is a window to follow")
+    func readsOnce() {
+        var slide = Slide(start: start)
+        var reads = 0
+        for progress in [0.1, 0.4, 0.7, 1] {
+            slide.update(with: moving(progress), at: start) { [destination] in
+                reads += 1
+                return [destination]
+            }
+        }
+        #expect(reads == 1)
+    }
+
+    @Test("the labels stay in place while Mission Control is open, whatever the windows do")
+    func staysInPlace() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        for windows in [moving(0.7), [], [window(normal, to: destination, at: 0.3, id: 9)]] {
+            slide.update(with: windows, at: start + .seconds(1)) { [] }
+            #expect(slide.progress == 1)
+        }
+    }
+
+    @Test("closing follows a swipe out, held for any time, and back in")
+    func followsSwipe() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        slide.turn(closing: true, at: start + .seconds(1))
+        for (progress, time) in [(0.8, 1.1), (0.4, 2.0), (0.4, 9.0), (0.6, 9.1)] {
+            slide.update(with: moving(progress), at: start + .seconds(time)) { [] }
+            #expect(abs(slide.progress - progress) < 0.01)
+            #expect(slide.isHeld)
+        }
+        slide.turn(closing: false, at: start + .seconds(9.2))
+        slide.update(with: moving(1), at: start + .seconds(9.3)) { [] }
+        #expect(slide.progress == 1)
+    }
+
+    @Test("closing waits a moment for the window to leave, and then goes without it")
+    func waitsForWindow() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        slide.turn(closing: true, at: start + .seconds(1))
+        slide.update(with: moving(1), at: start + .seconds(1.05)) { [] }
+        #expect(slide.progress == 1)
+        slide.update(with: moving(1), at: start + .seconds(1.3)) { [] }
+        #expect(slide.progress < 0.1)
+    }
+
+    @Test("a window pulled past its destination keeps the bar in place")
+    func toleratesOvershoot() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        slide.turn(closing: true, at: start + .seconds(1))
+        slide.update(with: moving(1.08), at: start + .seconds(1)) { [] }
+        #expect(slide.progress > 0.99)
+        #expect(slide.isHeld)
+    }
+
+    @Test("without a window the bar slides in and out smoothly")
+    func slidesWithoutWindows() {
+        var slide = Slide(start: start)
+        var last = 0.0
+        for frame in 1 ... 30 {
+            slide.update(with: [], at: start + .milliseconds(16) * frame) { [] }
+            #expect(slide.progress >= last)
+            last = slide.progress
+        }
+        #expect(last == 1)
+        slide.turn(closing: true, at: start + .seconds(1))
+        slide.update(with: [], at: start + .seconds(1.02)) { [] }
+        #expect((0.8 ..< 1).contains(slide.progress))
+        slide.update(with: [], at: start + .seconds(1.5)) { [] }
+        #expect(slide.progress < 0.01)
+    }
+
+    @Test("losing sight of the window does not make the labels jump")
+    func carriesOn() {
+        var slide = Slide(start: start)
+        slide.update(with: moving(1), at: start) { [destination] in [destination] }
+        slide.turn(closing: true, at: start + .seconds(1))
+        slide.update(with: moving(0.5), at: start + .seconds(1.05)) { [] }
+        slide.update(with: [], at: start + .seconds(1.051)) { [] }
+        #expect((0.45 ... 0.5).contains(slide.progress))
+    }
 }
