@@ -17,7 +17,6 @@ This file is signed. Run sign_update on it after every change.
             <h3>v1.7.4</h3>
             <ul>
               <li>spaces: Fully cover native Mission Control titles</li>
-              <li>tests: Allow for busy machines in outside press test</li>
               <li>spaces: Split Mission Control label overlap check</li>
             </ul>
           </section>
@@ -4505,6 +4504,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: a0Sf3PhSsPXAOL1OpfSpgMzk7I3+xH0OBC8al+BM2zRPRJ2b6Y4C8YwQJwPVanxHMS9bizDiHFd9znkwI73QCA==
-length: 208425
+edSignature: Ps+2h8ZRa0If21J8cQ6yar+b/2yRJamlAF/sjVkVlPG/5q3crKIlxzkynbHDtZk5hWxWQXi4UAp83sdkHvmdDQ==
+length: 208349
 -->
