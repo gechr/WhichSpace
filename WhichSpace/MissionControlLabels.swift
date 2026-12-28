@@ -808,6 +808,11 @@ struct MissionControlSlide {
             followed = windows
                 .filter { Self.travel($0) >= Self.minimumTravel }
                 .max { Self.travel($0) < Self.travel($1) }
+            // On an empty Desktop, Accessibility drops the bar about one
+            // frame before it starts moving.
+            if followed == nil {
+                start += .milliseconds(16)
+            }
         }
     }
 

@@ -521,7 +521,8 @@ struct MissionControlSlideTests {
         #expect(last == 1)
         slide.turn(closing: true, at: start + .seconds(1))
         slide.update(with: [], at: start + .seconds(1.02)) { [] }
-        #expect((0.8 ..< 1).contains(slide.progress))
+        // Accessibility drops the bar before the first frame moves.
+        #expect((0.97 ..< 1).contains(slide.progress))
         slide.update(with: [], at: start + .seconds(1.5)) { [] }
         #expect(slide.progress < 0.01)
     }
