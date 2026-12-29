@@ -188,7 +188,9 @@ struct MissionControlLabelsTests {
         let text = ("デスクトップ1" as NSString).size(withAttributes: [.font: font]).width
         // The highlight reaches 12 points past the text on each side, and the label 2 more
         #expect(try width("デスクトップ1") >= text + 28 + font.pointSize / 4)
-        #expect(try width("Desktop") < 82)
+        // A label keeps its width when a lone Desktop gets its number
+        #expect(try width("Desktop") == width("Desktop 1"))
+        #expect(try width("Desktop 1") == width("Desktop 11"))
         // Every digit takes the same room
         #expect(try width("Desktop 11") == width("Desktop 16"))
     }
@@ -214,6 +216,23 @@ struct MissionControlLabelsTests {
         labels.updateSpacesIfStale(bars, pressed: false)
         #expect(state.spaceTarget(forSpaceID: 31)?.position == 2)
         #expect(store.spaceLabels[1] == "Notes")
+    }
+
+    @Test("the labels wait for a new Desktop that the bar does not show yet")
+    func waitsForNewDesktop() {
+        let suite = TestSuiteFactory.createSuite()
+        defer { TestSuiteFactory.destroySuite(suite) }
+        let stub = CGSStub()
+        stub.activeDisplayIdentifier = "Main"
+        stub.displays = [
+            CGSStub.makeDisplay(displayID: "Main", spaces: [(31, false), (32, false)], activeSpaceID: 31),
+        ]
+        let state = AppState(
+            displaySpaceProvider: stub, skipObservers: true, store: DefaultsStore(suite: suite.suite)
+        )
+        let labels = MissionControlLabels(appState: state)
+        #expect(!labels.matchesSpaces([bar(cells(1))]))
+        #expect(labels.matchesSpaces([bar(cells(2))]))
     }
 
     @Test("a bar that disagrees with the snapshot is skipped")

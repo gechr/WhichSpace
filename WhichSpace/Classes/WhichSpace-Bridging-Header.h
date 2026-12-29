@@ -45,6 +45,9 @@ CGError SLSGetWindowBounds(int conn, CGWindowID window, CGRect *bounds);
 // screen to the window, so a window at (x, y) has a translation of (-x, -y).
 CGError SLSSetWindowTransform(int conn, CGWindowID window, CGAffineTransform transform);
 
+// Private SLS API for how any window is drawn, from screen to window coordinates
+CGError SLSGetCatenatedWindowTransform(int conn, CGWindowID window, CGAffineTransform *transform);
+
 // Private SLS window query APIs for reading per-window state the public
 // CGWindowList does not expose (no public alternative exists). Some apps
 // keep a closed window alive in the window server, where it still reports

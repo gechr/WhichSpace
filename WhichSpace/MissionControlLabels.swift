@@ -131,6 +131,7 @@ final class MissionControlLabels {
     private var artworkDarkMode = false
     private var drawnBars: [CGDirectDisplayID: Bar] = [:]
     private var wasPressed = false
+    private var trackedPreviews: [CGWindowID: TrackedPreview] = [:]
 
     init(appState: AppState) {
         self.appState = appState
@@ -237,7 +238,7 @@ final class MissionControlLabels {
                     updateSpacesIfStale(bars, pressed: NSEvent.pressedMouseButtons & 1 != 0)
                 }
             }
-            let screen = Self.screen(ownedBy: owner, normalFrames: &normalFrames)
+            let screen = screen(ownedBy: owner, normalFrames: &normalFrames)
             slide.update(with: screen.windows, at: clock.now, destinations: MissionControlSpacesBar.windowFrames)
             if slide.isClosing {
                 let hasPreviews = drawnBars.values.contains { Self.departure(of: $0, previews: screen.previews) != nil }
@@ -260,7 +261,9 @@ final class MissionControlLabels {
             let placements = bars.map { bar in
                 Self.live(bar, previews: screen.previews).map { Self.place($0, for: bar, in: slide) }
             }
-            if !placements.contains(where: { $0 == nil }) {
+            // The Spaces are known a few frames before the bar shows them
+            let hasEverySpace = drawnBars.isEmpty || matchesSpaces(bars)
+            if hasEverySpace, !placements.contains(where: { $0 == nil }) {
                 unsettledSince = nil
                 draw(placements.compactMap(\.self))
             } else if let since = unsettledSince, clock.now - since > Self.settleTimeout {
@@ -270,6 +273,20 @@ final class MissionControlLabels {
                 unsettledSince = unsettledSince ?? clock.now
             }
             try? await Task.sleep(for: Self.trackingInterval)
+        }
+    }
+
+    /// Whether each bar has a cell for every Space on its display.
+    func matchesSpaces(_ bars: [Bar]) -> Bool {
+        let displays = appState.allDisplaysSpaceInfo
+        return displays.allSatisfy { display in
+            let bar = SpaceCloser.displayGroup(
+                for: MissionControlSpacesBar.cgDisplayID(for: display.displayID),
+                in: bars,
+                displayCount: displays.count,
+                groupDisplayID: \.displayID
+            )
+            return bar.map { $0.cells.count == display.entries.count } ?? true
         }
     }
 
@@ -287,6 +304,13 @@ final class MissionControlLabels {
         }
     }
 
+    /// Where a preview was last seen, and when its listed frame last changed.
+    private struct TrackedPreview {
+        let listed: CGRect
+        let exact: CGRect
+        let changed: ContinuousClock.Instant
+    }
+
     /// What WindowServer shows right now.
     private struct Screen {
         /// The previews, each a window of its own while the bar is expanded
@@ -297,31 +321,32 @@ final class MissionControlLabels {
 
     /// One look at the windows, which follows Mission Control's animation. The
     /// frames they return to are asked for once and kept in `normalFrames`.
-    private static func screen(ownedBy owner: pid_t?, normalFrames: inout [CGWindowID: CGRect?]) -> Screen {
+    private func screen(ownedBy owner: pid_t?, normalFrames: inout [CGWindowID: CGRect?]) -> Screen {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
         var screen = Screen()
         for window in windows {
             guard let layer = window[kCGWindowLayer as String] as? Int,
-                  layer == 0 || layer == previewLayer || layer == barLayer
+                  layer == 0 || layer == Self.previewLayer || layer == Self.barLayer
             else {
                 continue
             }
             let isMissionControl = window[kCGWindowOwnerPID as String] as? pid_t == owner
-            if layer == barLayer {
+            if layer == Self.barLayer {
                 screen.hasBar = screen.hasBar || isMissionControl
                 continue
             }
-            guard layer == previewLayer || !isMissionControl,
+            guard layer == Self.previewLayer || !isMissionControl,
                   let bounds = window[kCGWindowBounds as String] as? NSDictionary,
-                  let frame = CGRect(dictionaryRepresentation: bounds)
+                  let frame = CGRect(dictionaryRepresentation: bounds),
+                  let id = window[kCGWindowNumber as String] as? CGWindowID
             else {
                 continue
             }
-            if layer == previewLayer {
-                screen.previews.append(frame)
-            } else if let id = window[kCGWindowNumber as String] as? CGWindowID {
-                let normal = normalFrames[id] ?? normalFrame(of: id)
+            if layer == Self.previewLayer {
+                screen.previews.append(exactFrame(of: id, listed: frame))
+            } else {
+                let normal = normalFrames[id] ?? Self.normalFrame(of: id)
                 normalFrames[id] = .some(normal)
                 if let normal {
                     screen.windows.append(MissionControlSlide.Window(id: id, normal: normal, current: frame))
@@ -329,6 +354,30 @@ final class MissionControlLabels {
             }
         }
         return screen
+    }
+
+    /// Where a preview is drawn. Its listed frame is rounded out to whole
+    /// points, which shakes a label that follows it. The exact one takes two
+    /// calls, so it is read only until the preview stops moving.
+    private func exactFrame(of window: CGWindowID, listed: CGRect) -> CGRect {
+        let now = ContinuousClock.now
+        let last = trackedPreviews[window]
+        let isSame = last?.listed == listed
+        if let last, isSame, now - last.changed > Self.settleTimeout {
+            return last.exact
+        }
+        var transform = CGAffineTransform.identity
+        var exact = listed
+        if let size = Self.normalFrame(of: window)?.size,
+           SLSGetCatenatedWindowTransform(_CGSDefaultConnection(), window, &transform) == .success
+        {
+            // It leads from the screen to the window
+            let frame = CGRect(origin: .zero, size: size).applying(transform.inverted())
+            exact = listed.insetBy(dx: -1, dy: -1).contains(frame) ? frame : listed
+        }
+        let changed = isSame ? last?.changed ?? now : now
+        trackedPreviews[window] = TrackedPreview(listed: listed, exact: exact, changed: changed)
+        return exact
     }
 
     private static func normalFrame(of window: CGWindowID) -> CGRect? {
@@ -344,6 +393,7 @@ final class MissionControlLabels {
         artworks = [:]
         artworkDisplays = []
         drawnBars = [:]
+        trackedPreviews = [:]
         wasPressed = false
     }
 
@@ -671,7 +721,8 @@ final class MissionControlLabels {
             let highlight = MissionControlLabelsPanel.width(of: cell.title)
             let width: Double
             if !collapsed || bar.cells.count == 1 {
-                let native = highlight + (isHighlighted ? highlightMargin.width : -plainInset) * 2
+                let room = MissionControlLabelsPanel.width(of: withTwoDigits(cell.title))
+                let native = room + (isHighlighted ? highlightMargin.width : -plainInset) * 2
                 width = min(slot.scale * max(artwork.size.width, native), slot.frame.width)
             } else {
                 width = slot.frame.width
@@ -694,6 +745,16 @@ final class MissionControlLabels {
                 highlightCover: cover
             )
         }
+    }
+
+    /// The title with a two-digit number, which gives every label the same
+    /// width. A lone Desktop has no number until another joins it.
+    private nonisolated static func withTwoDigits(_ title: String) -> String {
+        let digits = title.reversed().prefix(while: \.isNumber).count
+        guard digits < 2 else {
+            return title
+        }
+        return digits == 0 ? title + " 10" : title.dropLast() + "10"
     }
 
     /// Whether the bar shows only titles, as it does until the pointer reaches
