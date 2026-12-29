@@ -811,12 +811,20 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .code .s, .code .s1, .code .s2 { color: var(--green); }
 .code .k, .code .nb, .code .nv { color: var(--purple); }
 .code .m, .code .mi { color: var(--orange); }
+/* The language sits above the code, and makes way for the copy button */
+.code code::after { content: attr(data-lang); position: absolute; top: 5px; right: 12px; color: var(--quiet); font: 500 11px/15px -apple-system, system-ui, sans-serif; pointer-events: none; transition: opacity 150ms; }
+.code [data-lang="applescript"]::after { content: "AppleScript"; }
+.code [data-lang="bash"]::after { content: "Shell"; }
 .copy { --tint: var(--blue); padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--tint) 32%, var(--raised)); border-radius: 7px; background: color-mix(in srgb, var(--tint) 13%, var(--raised)); color: var(--tint); font: 600 12px/1.5 -apple-system, system-ui, sans-serif; cursor: pointer; transition: background 150ms, color 150ms; }
 .copy:hover { background: color-mix(in srgb, var(--tint) 24%, var(--raised)); }
 .copied { --tint: var(--green) !important; }
 .code .copy { position: absolute; top: 10px; right: 10px; opacity: 0; transition: opacity 150ms; }
 .code:hover .copy, .code .copy:focus-visible, .code .copied { opacity: 1; }
-@media (hover: none) { .code .copy { opacity: 1; } }
+@media (hover: hover) { .code:has(.copy):hover code::after, .code:has(.copy:focus-visible, .copied) code::after { opacity: 0; } }
+@media (hover: none) {
+  .code .copy { opacity: 1; }
+  .code:has(.copy) code::after { right: auto; left: 22px; }
+}
 
 /* Docs */
 .docs { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 72px; padding-top: 56px; }
