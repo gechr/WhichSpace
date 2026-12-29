@@ -799,9 +799,11 @@ final class MissionControlLabels {
             let cellScale = cell.height / fullCellHeight
             let scale = min(max(cellScale, minimumScale), 1)
             let width = cell.width - titleSpacing
+            // A partly magnified preview shows full-size text before it reaches full height.
+            let inset = min(expandedTitleInset, 22 * cellScale)
             let frame = CGRect(
                 x: cell.minX - width / 2,
-                y: bottom - expandedTitleInset * cellScale,
+                y: bottom - inset,
                 width: width,
                 height: expandedTitleHeight * scale
             )

@@ -307,6 +307,16 @@ struct MissionControlLabelsTests {
         }
     }
 
+    @Test("a partly magnified preview covers both edges of the native title")
+    func magnifiedTitleCoverage() throws {
+        let cell = MissionControlLabels.Cell(title: "Desktop 3", frame: CGRect(x: 200, y: 80, width: 144, height: 108))
+        let bar = MissionControlLabels.Bar(displayID: nil, cells: [cell], isLive: true)
+        let frame = try #require(MissionControlLabels.titleSlots(in: bar).first?.frame)
+        // On a 1× display the title reaches 18 points above the bottom and ends 4 points above it.
+        #expect(frame.minY <= 116)
+        #expect(frame.maxY >= 130)
+    }
+
     @Test("labels slide when the row does and jump when the pointer resizes it")
     func slidesWithRow() {
         func row(_ frames: [(x: Double, width: Double)]) -> MissionControlLabels.Bar {
