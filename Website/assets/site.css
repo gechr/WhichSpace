@@ -13,6 +13,7 @@
   --accent: var(--blue);
   --app-icon: url("icon.svg"); /* Navy on light and white on dark, so it stands out */
   --dim: 0.35; /* Inactive Spaces, as in the app */
+  --terminal-dim: 0.65; /* A dimmed black icon is hard to see in light mode */
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   font: 17px/1.55 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   scroll-padding-top: 80px;
@@ -20,9 +21,9 @@
 
 /* Set by the theme button. Without JavaScript the system setting applies. */
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; --app-icon: url("icon-light.svg"); }
+:root[data-theme="dark"] { color-scheme: dark; --app-icon: url("icon-light.svg"); --terminal-dim: var(--dim); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --app-icon: url("icon-light.svg"); }
+  :root:not([data-theme]) { --app-icon: url("icon-light.svg"); --terminal-dim: var(--dim); }
 }
 
 .icon { display: inline-block; flex: none; background: var(--app-icon) center / contain no-repeat; }
@@ -536,12 +537,13 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes name-7 { 0%, 84.11% { opacity: 0; } 85.71%, 98.4% { opacity: 1; } 100% { opacity: 0; } }
 
 /* A monitor and a laptop under one icon, on a 9 second loop. Each display keeps its own Space. */
-.displays-demo { --tile: clamp(30px, 7.6cqw, 42px); container-type: inline-size; }
+.displays-demo { --still: -5s; --tile: clamp(30px, 7.6cqw, 42px); container-type: inline-size; }
 .icon-row { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1.6cqw, 9px); width: fit-content; margin: 0 auto 26px; padding: 11px 13px; border-radius: 14px; --bar: linear-gradient(100deg, #2b303b, #1f232c); --bar-shadow: 0 0 0 1px light-dark(#0002, #fff2), 0 20px 34px -22px light-dark(#0009, #000); background: var(--bar); box-shadow: var(--bar-shadow); }
 .icon-row b { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 23%; background: var(--color); color: #000; font-size: calc(var(--tile) * 0.54); line-height: 1; opacity: var(--dim); }
 .icon-row .on-1 { opacity: 1; }
 .on-1 { --color: #ff7a45; } .on-2 { --color: #4b9bff; } .on-3 { --color: #b47bf2; }
-.on-4 { --color: #3fbf74; } .on-5 { --color: #f2b134; } .on-F { --color: #f76a9c; }
+.on-4 { --color: #3fbf74; } .on-5 { --color: #f2b134; }
+.icon-row .on-F { --dim: var(--terminal-dim); --color: linear-gradient(#222, #0d0d0d); color: #fff; box-shadow: inset 0 0 0 1px #fff3, 0 1px 2px #0005; }
 .icon-row i { width: 2px; height: calc(var(--tile) * 0.7); margin: 0 4px; border-radius: 1px; background: #80808099; }
 .desk { display: flex; justify-content: center; align-items: flex-end; gap: 5%; }
 .monitor { width: 53%; } .laptop { width: 36%; }
@@ -551,11 +553,11 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .monitor::after { width: 30%; height: 30px; clip-path: polygon(36% 0, 64% 0, 66% 82%, 100% 86%, 100% 100%, 0 100%, 0 86%, 34% 82%); }
 .laptop::after { width: 114%; height: 9px; margin-left: -7%; border-radius: 2px 2px 9px 9px; }
 .displays-demo .views { display: flex; gap: 8px; height: 100%; }
-.panel::after { content: ""; position: absolute; inset: 0 0 auto; height: 8%; background: #0000003d; }
 .panel .desktop b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: clamp(34px, 11cqw, 64px); font-weight: 700; text-shadow: 0 2px 18px #0006; }
 .desktop-5 { --sky: #3f8f8a; --haze: #f3e6b8; --sun: #fff6d6; --far: #8fb58a; --mid: #4f8a63; --near: #265440; --x: 24%; --y: 22%; }
-.panel .editor { z-index: 1; padding: 5% 6%; background: #1d2129; }
-.panel .editor p { margin: 0 0 4.4%; } .panel .editor i { height: 5px; border-radius: 3px; }
+.panel .terminal { padding: 5% 6%; background: var(--paper); color: var(--quiet); font: 2.1cqw/1.45 var(--mono); white-space: nowrap; }
+.terminal span { display: block; color: var(--ink); }
+.terminal span::before { content: "$ "; color: var(--green); }
 .displays-demo :is(b, .views, .panel) { animation: 9s step-end infinite; }
 .displays-demo .on-1 { animation-name: on-1; } .displays-demo .on-2 { animation-name: on-2; } .displays-demo .on-3 { animation-name: on-3; } .displays-demo .on-4 { animation-name: on-4; } .displays-demo .on-5 { animation-name: on-5; } .displays-demo .on-F { animation-name: on-F; }
 .panel .desktop b { animation: none; }

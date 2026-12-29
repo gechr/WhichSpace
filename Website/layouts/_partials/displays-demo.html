@@ -2,7 +2,13 @@
        the app, only the Space you're on is lit. */ -}}
 <div class="displays-demo" aria-hidden="true">
   <div class="icon-row">
-    {{- range slice 1 2 3 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}<i></i>{{ range slice 4 5 "F" }}<b class="on-{{ . }}">{{ . }}</b>{{ end -}}
+    {{- range slice 1 2 3 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}<i></i>{{ range slice 4 5 }}<b class="on-{{ . }}">{{ . }}</b>{{ end }}
+    <b class="on-F">
+      <svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M9 10l7 4-7 4"/>
+        <path d="M18 21h7" opacity=".6"/>
+      </svg>
+    </b>
   </div>
   <div class="desk">
     <div class="monitor">
@@ -17,8 +23,12 @@
         {{- range slice 4 5 }}
         <div class="desktop desktop-{{ . }}"><i class="sun"></i><svg><use href="#hills"/></svg><b>{{ . }}</b></div>
         {{- end }}
-        {{- /* A full-screen app */ -}}
-        <div class="desktop editor">{{ range seq 9 }}<p><i></i><i></i><i></i></p>{{ end }}</div>
+        <div class="desktop terminal">
+          <span>cd WhichSpace/</span>
+          <span>make run</span>
+          ** BUILD SUCCEEDED **
+          <span>▉</span>
+        </div>
       </div></div>
     </div>
   </div>
