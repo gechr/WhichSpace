@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "Website/**"
   pull_request:
     branches:
       - "**"
+    paths-ignore:
+      - "Website/**"
 
 permissions: {}
 
