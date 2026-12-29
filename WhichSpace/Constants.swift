@@ -555,6 +555,7 @@ enum Localization {
     static let labelHapticStrong = String(localized: "label_haptic_strong")
     static let labelHapticVeryLight = String(localized: "label_haptic_very_light")
     static let labelHapticVeryStrong = String(localized: "label_haptic_very_strong")
+    static let labelHomepage = String(localized: "label_homepage")
     static let labelHorizontal = String(localized: "label_horizontal")
     static let labelInactiveSpaceOpacity = String(localized: "label_inactive_space_opacity")
     static let labelInside = String(localized: "label_inside")

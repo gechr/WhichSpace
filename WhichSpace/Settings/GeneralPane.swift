@@ -213,19 +213,25 @@ struct GeneralPane: View {
 
     private var footer: some View {
         HStack(spacing: 6) {
+            footerLink(Localization.labelHomepage, destination: URL(string: AppInfo.website))
+            footerSeparator
             footerLink(
                 Localization.labelDocumentation,
                 destination: AppInfo.documentationURL(nightlyUpdates: model.value(\.includeNightlyUpdates))
             )
-            // Verbatim keeps the separator out of the string catalog, which
-            // the localized initializer would file it in
-            Text(verbatim: "·")
-                .foregroundStyle(.secondary)
+            footerSeparator
             footerLink("v\(AppInfo.version)", destination: AppInfo.releaseURL)
         }
         .font(.callout)
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
+    }
+
+    /// Verbatim keeps the separator out of the string catalog, which the
+    /// localized initializer would file it in.
+    private var footerSeparator: some View {
+        Text(verbatim: "·")
+            .foregroundStyle(.secondary)
     }
 
     /// Falls back to plain text when the URL does not build, so the footer
