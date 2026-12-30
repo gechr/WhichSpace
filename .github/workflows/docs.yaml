@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       stable:
-        description: Branch, tag or commit to publish as stable (blank for the latest release)
+        description: Branch, tag or commit to publish as stable until the next release (blank to keep the current one)
       nightly:
         description: Branch, tag or commit to publish as nightly
         default: refs/tags/nightly
@@ -37,18 +37,35 @@ jobs:
       id-token: write
     steps:
       # A deployment replaces the whole site, so every run builds both versions
-      - name: Find the latest stable version
+      # Stable stays on the commit in stable.txt until there is a newer release
+      - name: Find the stable commit
         id: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.stable }}
         run: |
+          fail() { echo "::error::$1 - run this workflow again with stable set"; exit 1; }
+          if [ -n "$REQUESTED" ]; then
+            echo "ref=$REQUESTED" >>"$GITHUB_OUTPUT"
+            exit
+          fi
           tags=$(git ls-remote --tags --refs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'v*')
           version=$(sed -nE 's|.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' <<<"$tags" | sort -V | tail -n 1)
           test -n "$version"
-          echo "version=$version" >>"$GITHUB_OUTPUT"
+          current=$(curl -fsS --retry 3 https://whichspace.app/stable.txt) || fail "Cannot read stable.txt"
+          [[ $current =~ ^[0-9a-f]{40}$ ]] || fail "stable.txt does not hold a commit"
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/v$version...$current" --jq .status) || fail "Cannot compare $current with v$version"
+          case $status in
+            ahead | identical) ref=$current ;;
+            *) ref=refs/tags/v$version ;;
+          esac
+          echo "Publishing $ref as stable"
+          echo "ref=$ref" >>"$GITHUB_OUTPUT"
       - name: Checkout stable
         # @clover
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.stable || format('refs/tags/v{0}', steps.stable.outputs.version) }}
+          ref: ${{ steps.stable.outputs.ref }}
           path: stable
           persist-credentials: false
       - name: Checkout nightly
@@ -72,6 +89,7 @@ jobs:
           HUGO_PARAMS_OTHERPAGES=$(pages nightly) make -C stable/Website build
           HUGO_PARAMS_OTHERPAGES=$(pages stable) HUGO_PARAMS_CHANNEL=nightly HUGO_BASEURL=https://whichspace.app/nightly/ make -C nightly/Website build
           mv nightly/Website/public stable/Website/public/nightly
+          git -C stable rev-parse HEAD >stable/Website/public/stable.txt
       - name: Setup Pages
         # @clover
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

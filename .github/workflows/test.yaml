@@ -5,12 +5,14 @@ on:
     branches:
       - main
     paths-ignore:
-      - "Website/**"
+      - .github/workflows/docs.yaml
+      - Website/**
   pull_request:
     branches:
       - "**"
     paths-ignore:
-      - "Website/**"
+      - .github/workflows/docs.yaml
+      - Website/**
 
 permissions: {}
 
