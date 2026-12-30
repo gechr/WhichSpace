@@ -155,7 +155,10 @@ struct MissionControlLabelsTests {
         .map(\.frame)
         #expect(frames.count == 4)
         let gaps = zip(frames, frames.dropFirst()).map { $1.minX - $0.maxX }
-        #expect(gaps.allSatisfy { (1 ... 3).contains($0) })
+        #expect(gaps == [2, 2, 2])
+        // On whole pixels of a Retina display, and centred as near as they allow
+        #expect(frames.flatMap { [$0.minX * 2, $0.maxX * 2] }.allSatisfy { $0 == $0.rounded() })
+        #expect(zip(frames, centres).allSatisfy { abs($0.midX - $1) <= 0.5 })
     }
 
     @Test("the backing covers the entire native highlight behind crowded labels")

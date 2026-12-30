@@ -740,8 +740,13 @@ final class MissionControlLabels {
             } else {
                 width = slot.frame.width
             }
-            let cover = isHighlighted && bar.cells.count > 1 && width < highlight + highlightMargin.width * 2
-                ? slot.frame.insetBy(dx: (width - highlight) / 2 - highlightMargin.width, dy: 0)
+            // Centred on the title, which the label can be a little off
+            let covered = highlight + highlightMargin.width * 2
+            let reach = width - abs(slot.frame.midX - cell.frame.minX) * 2
+            let cover = isHighlighted && bar.cells.count > 1 && reach < covered
+                ? CGRect(
+                    x: cell.frame.minX - covered / 2, y: slot.frame.minY, width: covered, height: slot.frame.height
+                )
                 : nil
             return Badge(
                 spaceID: entry.id,
@@ -790,8 +795,9 @@ final class MissionControlLabels {
     }
 
     /// The room each label has, and the scale to draw it at. Under a preview
-    /// both follow the preview. While the bar is collapsed, the distance
-    /// between neighbours limits the width instead.
+    /// both follow the preview. While the bar is collapsed, each label reaches
+    /// halfway to its neighbours instead. macOS spaces the titles by a point or
+    /// two more or less, which shows in the widths rather than the gaps.
     nonisolated static func titleSlots(in bar: Bar) -> [(frame: CGRect, scale: Double)] {
         let cells = bar.cells.map(\.frame)
         let collapsed = isCollapsed(bar)
@@ -799,10 +805,18 @@ final class MissionControlLabels {
         return cells.enumerated().map { index, cell in
             let bottom = cell.minY + cell.height / 2
             guard !collapsed else {
-                let pitch = pitches[max(index - 1, 0) ..< min(index + 1, pitches.count)].min() ?? .infinity
-                let width = min(cell.width, pitch) - titleSpacing
+                func edge(after index: Int) -> Double {
+                    // To the pixel on a Retina display, or the gaps would blur
+                    ((cells[index].minX + pitches[index] / 2) * 2).rounded() / 2
+                }
+                // An outer label reaches as far on its free side as on the other
+                let first = index > 0 ? edge(after: index - 1) : nil
+                let last = index < pitches.count ? edge(after: index) : nil
+                let left = max(first ?? last.map { cell.minX * 2 - $0 } ?? -.infinity, cell.minX - cell.width / 2)
+                let right = min(last ?? first.map { cell.minX * 2 - $0 } ?? .infinity, cell.minX + cell.width / 2)
+                let width = right - left - titleSpacing
                 let frame = CGRect(
-                    x: cell.minX - width / 2,
+                    x: left + titleSpacing / 2,
                     y: bottom - collapsedTitleHeight - highlightMargin.height,
                     width: width,
                     height: collapsedTitleHeight + highlightMargin.height * 2
