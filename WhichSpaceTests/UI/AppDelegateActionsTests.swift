@@ -608,6 +608,43 @@ final class AppDelegateActionsTests: XCTestCase {
         XCTAssertEqual(recorder.notifications, 0)
     }
 
+    func testHandleMiddleClickEvent_closesNothingWhileTheIconsMove() throws {
+        store.middleClickAction = .closeSpace
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+        let localSut = makeClickSut(recorder: recorder)
+
+        // The icon under the pointer can still be that of another Space
+        localSut.spacesSettle = .infinity
+        XCTAssertNil(try middleClickSlot(spaceID: 103, on: localSut))
+        XCTAssertEqual(recorder.closed, [])
+
+        localSut.spacesSettle = 0
+        XCTAssertNil(try middleClickSlot(spaceID: 103, on: localSut))
+        XCTAssertEqual(recorder.closed, [103])
+    }
+
+    func testHandleMiddleClickEvent_ignoresAPressThatOutlivesTheAnimation() throws {
+        store.middleClickAction = .closeSpace
+        store.showAllSpaces = true
+        let recorder = ClickRecorder()
+        let localSut = makeClickSut(recorder: recorder)
+
+        localSut.spacesSettle = .infinity
+        localSut.trackPress(ofButton: 2)
+        localSut.spacesSettle = 0
+        // Another button going down says nothing about the one still held
+        localSut.trackPress(ofButton: 1)
+        localSut.trackPress(ofButton: 3)
+        XCTAssertNil(try middleClickSlot(spaceID: 103, on: localSut))
+        XCTAssertEqual(recorder.closed, [])
+
+        // Only that press is dropped
+        localSut.trackPress(ofButton: 2)
+        XCTAssertNil(try middleClickSlot(spaceID: 103, on: localSut))
+        XCTAssertEqual(recorder.closed, [103])
+    }
+
     func testHandleMiddleClickEvent_missionControlIsTheDefault() throws {
         store.showAllSpaces = true
         let recorder = ClickRecorder()

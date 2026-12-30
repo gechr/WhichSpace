@@ -185,6 +185,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
 
     private(set) var observationTask: Task<Void, Never>?
     private(set) var statusBarIconUpdateCount = 0
+    /// The icon last installed, with where its Spaces are
+    private var installedIcon: (icon: NSImage, layout: StatusBarLayout)?
+    private var transition: SpaceTransition?
+    /// When the icons stop moving. Until then a click could land on a Space
+    /// other than the one under the pointer. Set directly by tests.
+    var spacesSettle: TimeInterval = 0
+    /// The mouse buttons that went down before the icons last stopped moving,
+    /// numbered as in `NSEvent.pressedMouseButtons`
+    private var stalePresses = 0
+    private var transitionTask: Task<Void, Never>?
     private(set) var statusMenu: NSMenu!
     private(set) var statusMenuLabelField = SpaceLabelMenuField()
     /// The status menu items that act on Spaces, each shown only when it
@@ -1087,7 +1097,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         guard let button = statusBarItem?.button, let window = button.window,
               let screen = window.screen, statusBarItem.menu == nil, NSApp.modalWindow == nil,
               spaceReorder?.isDragging != true, spaceReorder?.verifying != true,
-              clickSwitchesSpaces
+              !areSpacesMoving, clickSwitchesSpaces
         else {
             return nil
         }
@@ -1118,7 +1128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// contents are otherwise those of the icon already installed. A drag in
     /// progress keeps its preview.
     func redrawHighlight() {
-        guard let button = statusBarItem?.button else {
+        guard transition == nil, let button = statusBarItem?.button else {
             return
         }
         let icon = appState.statusBarIcon(highlighting: spaceHover?.spaceID)
@@ -1151,8 +1161,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         spaceReorder = SpaceReorder.install(on: button, appState: appState) { [weak self] in
             self?.suspendStatusToolTip()
         } onClick: { [weak self] x in
+            guard self?.areSpacesMoving != true else {
+                return
+            }
             self?.performLeftClick(at: x)
         }
+        spaceReorder?.takesPress = { [weak self] in self?.areSpacesMoving != true }
     }
 
     private func handleStatusInteraction(_ event: NSEvent) -> NSEvent? {
@@ -1161,6 +1175,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         }
         if event.type == .otherMouseUp {
             return handleMiddleClickEvent(event, in: button)
+        }
+        if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
+            trackPress(ofButton: event.buttonNumber)
         }
         let point = window.convertPoint(fromScreen: NSEvent.mouseLocation)
         if button.bounds.contains(button.convert(point, from: nil)) {
@@ -1207,7 +1224,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             return event
         }
         // A second action would stack on the alert awaiting an answer
-        guard NSApp.modalWindow == nil, spaceReorder?.verifying != true else {
+        guard NSApp.modalWindow == nil, spaceReorder?.verifying != true,
+              takesClick(ofButton: event.buttonNumber)
+        else {
             return nil
         }
         performClickAction(store.middleClickAction, atX: Double(location.x))
@@ -1391,6 +1410,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         }
         guard let event = NSApp.currentEvent else {
             Self.logger.info("click ignored: no current event")
+            return
+        }
+        guard takesClick(ofButton: event.type == .rightMouseUp ? 1 : 0) else {
+            Self.logger.info("click ignored: icons moving")
             return
         }
         // Status item click events report the button center as their
@@ -1971,10 +1994,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         }
         // Skip the assignment and forced redraw when the cached icon is
         // already installed (e.g. every submenu open triggers an update)
-        guard imageChanged else {
+        guard imageChanged, !animateSpaces() else {
             updateStatusBarVisibility()
             return
         }
+        install(icon)
+        updateStatusBarVisibility()
+    }
+
+    private func install(_ icon: NSImage) {
         statusBarItem.length = icon.size.width
         statusBarItem.button?.image = icon
         // Force immediate redraw - during event tracking (e.g. settings
@@ -1985,7 +2013,72 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         // run loop never idles, so the beforeWaiting commit observer is
         // starved and drawn frames reach the WindowServer late.
         CATransaction.flush()
-        updateStatusBarVisibility()
+    }
+
+    private var areSpacesMoving: Bool {
+        CACurrentMediaTime() < spacesSettle
+    }
+
+    /// Notes whether a press is on an icon that is still moving. Each button
+    /// has its own note, as one can go down while another is held.
+    func trackPress(ofButton button: Int) {
+        stalePresses &= ~(1 << button)
+        if areSpacesMoving {
+            stalePresses |= 1 << button
+        }
+    }
+
+    /// Whether the icon under the pointer is still the one that was pressed.
+    private func takesClick(ofButton button: Int) -> Bool {
+        defer { stalePresses &= ~(1 << button) }
+        return !areSpacesMoving && stalePresses & (1 << button) == 0
+    }
+
+    /// Animates Spaces leaving or joining the icon. Returns whether an animation is
+    /// drawing the icon, which then ends by installing the current one.
+    private func animateSpaces() -> Bool {
+        let icon = appState.statusBarIcon
+        if let transition, transition.icon === icon, spaceReorder?.isPressed != true {
+            return true
+        }
+        transitionTask?.cancel()
+        transition = nil
+        // Fitting a crowded menu bar measures the icon each time it changes width
+        guard appState.clicksSelectIndividualSpaces, !store.shrinkIconToFit else {
+            installedIcon = nil
+            return false
+        }
+        let previous = installedIcon
+        let current = (icon: icon, layout: appState.statusBarLayout())
+        installedIcon = current
+        guard let previous, statusBarItem.isVisible, spaceReorder?.isPressed != true,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let started = SpaceTransition(from: previous, to: current, now: CACurrentMediaTime())
+        else {
+            return false
+        }
+        transition = started
+        spacesSettle = started.settles
+        stalePresses |= NSEvent.pressedMouseButtons
+        transitionTask = Task { [weak self] in
+            while !Task.isCancelled, !started.isFinished(at: CACurrentMediaTime()) {
+                self?.install(started.image(at: CACurrentMediaTime()))
+                try? await Task.sleep(for: .milliseconds(8))
+            }
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.transition = nil
+            // The update cancels an animation in progress, which this no longer is
+            self?.transitionTask = nil
+            self?.updateStatusBarIcon()
+            try? await Task.sleep(for: .seconds(max(0, started.settles - CACurrentMediaTime())))
+            // Unless the Spaces have moved again since
+            if self?.spacesSettle == started.settles {
+                self?.spaceHover?.update()
+            }
+        }
+        return true
     }
 
     /// Follows the appearance macOS gives the status item's window, which

@@ -323,6 +323,8 @@ final class SpaceReorder: NSObject {
     private var slide: DesktopSlide?
     private var artwork: NSImage?
     private var animation: Task<Void, Never>?
+    /// Whether the icons are still enough to press one
+    var takesPress: () -> Bool = { true }
     private(set) var disabled = false
     private(set) var verifying = false
     var isPressed: Bool { drag != nil }
@@ -414,7 +416,7 @@ final class SpaceReorder: NSObject {
     }
 
     fileprivate func preparePress(at location: CGPoint, flags: NSEvent.ModifierFlags) -> (DesktopDrag, CGRect)? {
-        guard tap != nil, !verifying, !disabled, NSApp.modalWindow == nil,
+        guard tap != nil, !verifying, !disabled, takesPress(), NSApp.modalWindow == nil,
               appState.clicksSelectIndividualSpaces, let button, let window = button.window,
               let area = Self.hitFrame(at: location, button: button, window: window)
         else {
@@ -518,7 +520,9 @@ final class SpaceReorder: NSObject {
         }
         drag = nil
         guard press.dragged else {
-            if ReorderHitArea(icon: bounds, screen: bounds).contains(point), NSApp.modalWindow == nil {
+            if ReorderHitArea(icon: bounds, screen: bounds).contains(point), NSApp.modalWindow == nil,
+               press.layout == appState.statusBarLayout()
+            {
                 // A menu or permission prompt must never run inside the tap.
                 Task { [weak self] in self?.onClick?(press.start) }
             }
