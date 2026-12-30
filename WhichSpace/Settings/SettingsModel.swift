@@ -166,7 +166,7 @@ final class SettingsModel {
                     SettingsConstraints.setClickToSwitchSpaces(true, store: store)
                 case .nothing:
                     SettingsConstraints.setClickToSwitchSpaces(false, store: store)
-                case .closeSpace, .missionControl, .showMenu:
+                case .closeSpace, .hideSpace, .missionControl, .showMenu:
                     break
                 }
                 tick += 1

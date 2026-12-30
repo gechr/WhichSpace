@@ -855,6 +855,32 @@ struct SpaceWindowMoverTests {
 
     // MARK: - Relative Moves
 
+    @Test("relative moves skip hidden Spaces")
+    func relativeMoveSkipsHiddenSpaces() async throws {
+        let fake = FakeWindowMover()
+        stub.activeDisplayIdentifier = "Main"
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: "Main",
+                uuidSpaces: [(100, "A", false), (101, "B", false), (102, "C", false)],
+                activeSpaceID: 100
+            ),
+        ]
+        let state = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+        state.hideSpace(101)
+
+        try await ScriptingHelpers.moveWindowRelative(
+            goRight: true,
+            follow: false,
+            appState: state,
+            store: store,
+            mover: makeMover(fake),
+            serializer: MoveSerializer()
+        )
+
+        #expect(fake.spaces == [102])
+    }
+
     @Test("scripted relative moves read Wrap Around", arguments: [false, true])
     func scriptedWrap(enabled: Bool) async throws {
         store.scrollWrapAround = enabled

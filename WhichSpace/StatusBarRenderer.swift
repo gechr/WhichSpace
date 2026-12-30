@@ -22,6 +22,15 @@ struct SpacePickerEntry {
     let overflowCount: Int
 }
 
+/// One hidden Space in the status menu, carrying the icon it had in the
+/// status bar.
+struct HiddenSpaceEntry {
+    let icon: NSImage
+    /// Named the same way as in the Space picker
+    let title: String
+    let spaceID: Int
+}
+
 /// Renders status bar icons for the current space state.
 ///
 /// Extracted from AppState to separate icon rendering concerns from space detection.
@@ -368,9 +377,7 @@ final class StatusBarRenderer {
             let regularSpaceIDs = renderedIcons.filter { !$0.slot.isFullscreen }.map(\.slot.spaceID)
             ownersBySpace = displaySpaceProvider.windowOwnerPIDs(forSpaceIDs: regularSpaceIDs)
         }
-        // Mission Control numbers Desktops only once there are two, so a
-        // lone Desktop across all displays keeps the bare name
-        let desktopCount = appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.regularSpaceCount }
+        let desktopCount = desktopCount
         let shortcutKeys = Array("1234567890abcdef")
         return renderedIcons.map { rendered in
             // An app and its helper can both own windows on the same Space
@@ -394,6 +401,31 @@ final class StatusBarRenderer {
                 overflowCount: overflow
             )
         }
+    }
+
+    /// Returns one entry per hidden Space, across every display.
+    func hiddenSpaceEntries() -> [HiddenSpaceEntry] {
+        let hidden = appState.hiddenSpaceIDs
+        guard !hidden.isEmpty else {
+            return []
+        }
+        let desktopCount = desktopCount
+        return appState.allDisplaysSpaceInfo
+            .flatMap { renderedDisplayIcons(on: $0, darkMode: appState.darkModeEnabled, includeHidden: true) }
+            .filter { hidden.contains($0.slot.spaceID) }
+            .map { rendered in
+                HiddenSpaceEntry(
+                    icon: rendered.icon,
+                    title: pickerTitle(for: rendered.slot, desktopCount: desktopCount),
+                    spaceID: rendered.slot.spaceID
+                )
+            }
+    }
+
+    /// Mission Control numbers Desktops only once there are two, so a lone
+    /// Desktop across all displays keeps the bare name.
+    private var desktopCount: Int {
+        appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.regularSpaceCount }
     }
 
     private func pickerTitle(for slot: ResolvedSlot, desktopCount: Int) -> String {
@@ -1248,23 +1280,25 @@ final class StatusBarRenderer {
 
     /// Determines if a space should be shown based on filtering settings
     private func shouldShowSpace(
-        label: String,
-        spaceID: Int,
+        _ entry: SpaceEntry,
         nonEmptySpaceIDs: Set<Int>,
         level: IconShrinkLevel
     ) -> Bool {
+        if entry.isHidden(in: store.hiddenSpaces) {
+            return false
+        }
         // A shrunk icon gives up fullscreen Spaces first: their slot carries an
         // app icon or a letter rather than a number, so it is the widest thing
         // a numbers-only rendering can drop
-        if !level.showsFullscreenSpaces, label == Labels.fullscreen {
+        if !level.showsFullscreenSpaces, entry.label == Labels.fullscreen {
             return false
         }
         // Hide full-screen applications if enabled
-        if store.hideFullscreenApps, label == Labels.fullscreen {
+        if store.hideFullscreenApps, entry.label == Labels.fullscreen {
             return false
         }
         // Hide empty spaces if enabled
-        if store.hideEmptySpaces, !nonEmptySpaceIDs.contains(spaceID) {
+        if store.hideEmptySpaces, !nonEmptySpaceIDs.contains(entry.id) {
             return false
         }
         return true
@@ -1297,12 +1331,7 @@ final class StatusBarRenderer {
             let isFullscreen = entry.label == Labels.fullscreen
 
             if !includeHidden, !isActive,
-               !shouldShowSpace(
-                   label: entry.label,
-                   spaceID: entry.id,
-                   nonEmptySpaceIDs: nonEmptySpaceIDs,
-                   level: level
-               )
+               !shouldShowSpace(entry, nonEmptySpaceIDs: nonEmptySpaceIDs, level: level)
             {
                 continue
             }
@@ -1371,9 +1400,8 @@ final class StatusBarRenderer {
 
                 // Each display keeps its active Space whatever the level, so a
                 // display is never left without a slot
-                guard isDisplayActiveSpace || shouldShowSpace(
-                    label: entry.label, spaceID: entry.id, nonEmptySpaceIDs: nonEmptySpaceIDs, level: level
-                )
+                guard isDisplayActiveSpace
+                    || shouldShowSpace(entry, nonEmptySpaceIDs: nonEmptySpaceIDs, level: level)
                 else {
                     continue
                 }

@@ -25,6 +25,11 @@ struct SpaceEntry: Equatable {
         return uuid.isEmpty ? "id:\(id)" : uuid
     }
 
+    /// Whether the Space is one of the `hidden` identities.
+    func isHidden(in hidden: Set<String>) -> Bool {
+        orderIdentity.map(hidden.contains) ?? false
+    }
+
     init(
         id: Int,
         label: String,
@@ -347,6 +352,58 @@ final class AppState {
     func emptySpaceIDs() -> Set<Int> {
         let spaceIDs = allDisplaysSpaceInfo.flatMap { $0.entries.map(\.id) }
         return Set(spaceIDs).subtracting(displaySpaceProvider.spacesWithWindows(forSpaceIDs: spaceIDs))
+    }
+
+    // MARK: - Hidden Spaces
+
+    /// The Spaces on every display that are hidden from the menu bar. One
+    /// that is active still shows its icon until it is left.
+    var hiddenSpaceIDs: Set<Int> {
+        let hidden = store.hiddenSpaces
+        guard !hidden.isEmpty else {
+            return []
+        }
+        return Set(allDisplaysSpaceInfo.lazy.flatMap(\.entries).filter { $0.isHidden(in: hidden) }.map(\.id))
+    }
+
+    /// Whether a Space is not hidden yet and has an identity to hide it by.
+    func canHideSpace(_ spaceID: Int) -> Bool {
+        orderIdentity(ofSpace: spaceID).map { !store.hiddenSpaces.contains($0) } ?? false
+    }
+
+    /// Whether a Space is the one showing on a display, which keeps its icon
+    /// in the menu bar even when it is hidden.
+    func isActiveSpace(_ spaceID: Int) -> Bool {
+        spaceID == currentSpaceID || allDisplaysSpaceInfo.contains { $0.activeSpaceID == spaceID }
+    }
+
+    /// Hides a Space from the menu bar, or as soon as it is left if it is
+    /// active. Returns false when it cannot be hidden.
+    @discardableResult
+    func hideSpace(_ spaceID: Int) -> Bool {
+        guard canHideSpace(spaceID), let identity = orderIdentity(ofSpace: spaceID) else {
+            return false
+        }
+        store.hiddenSpaces.insert(identity)
+        return true
+    }
+
+    /// Returns a hidden Space to the menu bar.
+    func showSpace(_ spaceID: Int) {
+        guard let identity = orderIdentity(ofSpace: spaceID) else {
+            return
+        }
+        store.hiddenSpaces.remove(identity)
+    }
+
+    /// Returns every hidden Space to the menu bar, including any on a display
+    /// that is not connected.
+    func showAllHiddenSpaces() {
+        store.hiddenSpaces = []
+    }
+
+    private func orderIdentity(ofSpace spaceID: Int) -> String? {
+        allDisplaysSpaceInfo.lazy.flatMap(\.entries).first { $0.id == spaceID }?.orderIdentity
     }
 
     private let displaySpaceProvider: DisplaySpaceProvider
@@ -1180,5 +1237,10 @@ final class AppState {
     /// Returns one entry per Space for the left-click picker menu (single-icon mode)
     func spacePickerEntries() -> [SpacePickerEntry] {
         renderer.spacePickerEntries()
+    }
+
+    /// Returns one entry per hidden Space for the status menu
+    func hiddenSpaceEntries() -> [HiddenSpaceEntry] {
+        renderer.hiddenSpaceEntries()
     }
 }

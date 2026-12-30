@@ -558,9 +558,9 @@ struct SpaceWindowMover {
         index = skippingIneligible(from: index, step: step, entries: entries, skipping: skippingSpaceIDs)
         if wrap, !entries.indices.contains(index - 1) {
             // Resume from the far end and walk inward, so both skip rules
-            // apply to the wrapped side too. The walk cannot run past the
-            // current Space: the front window keeps it eligible, and landing
-            // back on it is caught as not being a move.
+            // apply to the wrapped side too. Landing back on the current Space
+            // is caught as not being a move. A hidden one is walked past, but
+            // the Spaces beyond it were ruled out above, so that ends at the edge.
             index = skippingIneligible(
                 from: goRight ? 1 : entries.count,
                 step: step,

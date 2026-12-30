@@ -1,5 +1,46 @@
 import AppKit
 
+// MARK: - StatusMenuSpaceItems
+
+/// The status menu's Space items, which start out hidden. The first group acts
+/// on the Space the menu was opened over, and the second lists other Spaces.
+/// The separator below each group shows only along with it, so the menu never
+/// has two in a row. Their shortcuts need Command: a bare letter types into the
+/// label field, where Command-C and Command-X copy and cut.
+@MainActor
+final class StatusMenuSpaceItems {
+    /// Hides the Space the menu was opened over, or shows it when it is a
+    /// hidden one that is only visible because it is active
+    let visibility = NSMenuItem(title: Localization.actionHideSpace, action: nil, keyEquivalent: "h")
+    /// Closes the Space the menu was opened over
+    let close = NSMenuItem(title: Localization.actionCloseSpace, action: nil, keyEquivalent: "w")
+    let actionsSeparator = NSMenuItem.separator()
+    /// Holds the submenu of hidden Spaces
+    let hidden = NSMenuItem(title: Localization.menuHiddenSpaces, action: nil, keyEquivalent: "")
+    let hiddenSeparator = NSMenuItem.separator()
+
+    /// Whether the visibility item offers to show the Space or to hide it.
+    var offersShow = false {
+        didSet {
+            visibility.title = offersShow ? Localization.actionShowSpace : Localization.actionHideSpace
+            visibility.image = NSImage(
+                systemSymbolName: offersShow ? "eye" : "eye.slash", accessibilityDescription: nil
+            )
+        }
+    }
+
+    init() {
+        for item in [visibility, close, actionsSeparator, hidden, hiddenSeparator] {
+            item.isHidden = true
+        }
+    }
+
+    func updateSeparators() {
+        actionsSeparator.isHidden = visibility.isHidden && close.isHidden
+        hiddenSeparator.isHidden = hidden.isHidden
+    }
+}
+
 // MARK: - MenuBuilder
 
 /// Builds the status menu and the left-click Space picker menu. All
@@ -7,11 +48,14 @@ import AppKit
 @MainActor
 enum MenuBuilder {
     /// Builds the right-click status menu: version header, a "Label" header
-    /// over the label field, Close Space, Settings, Check for Updates, and
-    /// Quit. The caller owns the field and the Close Space item, points both
-    /// at a Space before each presentation, and hides Close Space and the
-    /// separator after it when the Space cannot close.
-    static func buildMenu(target: AnyObject, labelField: SpaceLabelMenuField, closeSpaceItem: NSMenuItem) -> NSMenu {
+    /// over the label field, the Space items, Settings, Check for Updates, and
+    /// Quit. The caller owns the field and the Space items, and points them at
+    /// a Space before each presentation.
+    static func buildMenu(
+        target: AnyObject,
+        labelField: SpaceLabelMenuField,
+        spaceItems: StatusMenuSpaceItems
+    ) -> NSMenu {
         let menu = NSMenu()
 
         configureVersionHeader(in: menu)
@@ -24,15 +68,51 @@ enum MenuBuilder {
         labelItem.view = labelField
         menu.addItem(labelItem)
         menu.addItem(.separator())
-        closeSpaceItem.image = NSImage(systemSymbolName: "rectangle.badge.xmark", accessibilityDescription: nil)
-        showImage(of: closeSpaceItem)
-        menu.addItem(closeSpaceItem)
-        menu.addItem(.separator())
+        for (item, symbolName) in [
+            (spaceItems.visibility, "eye.slash"),
+            (spaceItems.close, "rectangle.badge.xmark"),
+            (spaceItems.hidden, "rectangle.stack"),
+        ] {
+            item.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
+            showImage(of: item)
+        }
+        for item in [
+            spaceItems.visibility, spaceItems.close, spaceItems.actionsSeparator,
+            spaceItems.hidden, spaceItems.hiddenSeparator,
+        ] {
+            menu.addItem(item)
+        }
         configureSettingsMenuItem(in: menu, target: target)
         menu.addItem(.separator())
         configureUpdateMenuItem(in: menu, target: target)
         configureQuitMenuItem(in: menu)
 
+        return menu
+    }
+
+    // MARK: - Hidden Spaces Menu
+
+    /// Builds the submenu of hidden Spaces. Choosing one shows it in the menu
+    /// bar again. Show All appears once there is more than one to show.
+    static func buildHiddenSpacesMenu(
+        entries: [HiddenSpaceEntry],
+        target: AnyObject,
+        showAction: Selector,
+        showAllAction: Selector
+    ) -> NSMenu {
+        let menu = NSMenu()
+        for entry in entries {
+            let item = NSMenuItem(title: entry.title, action: showAction, keyEquivalent: "")
+            item.target = target
+            item.image = entry.icon
+            showImage(of: item)
+            item.representedObject = entry.spaceID
+            menu.addItem(item)
+        }
+        if entries.count > 1 {
+            menu.addItem(.separator())
+            addMenuItem(to: menu, title: Localization.actionShowAll, action: showAllAction, target: target)
+        }
         return menu
     }
 

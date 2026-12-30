@@ -110,6 +110,118 @@ struct StatusBarRendererFilterTests {
         #expect(state.clicksSelectIndividualSpaces)
     }
 
+    // MARK: - Hidden Spaces
+
+    private func setDisplay(_ displayID: String = "Main", identities: [String], active: Int) {
+        stub.activeDisplayIdentifier = displayID
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: displayID,
+                uuidSpaces: identities.map { (id: spaceID(of: $0), uuid: $0, isFullscreen: false) },
+                activeSpaceID: active
+            ),
+        ]
+    }
+
+    /// "A" is Space 100, "B" is Space 101, and so on, wherever each one sits
+    private func spaceID(of identity: String) -> Int {
+        100 + Int((identity.unicodeScalars.first?.value ?? 65) - 65)
+    }
+
+    @Test("a hidden Space leaves the menu bar and the others keep their numbers")
+    func hiddenSpace_leavesNumbersAlone() {
+        setDisplay(identities: ["A", "B", "C"], active: 100)
+        store.showAllSpaces = true
+        let appState = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+
+        #expect(appState.hideSpace(101))
+        #expect(appState.statusBarLayout().slots.map(\.label) == ["1", "3"])
+        #expect(appState.hiddenSpaceIDs == [101])
+
+        appState.showSpace(101)
+        #expect(appState.statusBarLayout().slots.map(\.label) == ["1", "2", "3"])
+        #expect(appState.hiddenSpaceIDs.isEmpty)
+    }
+
+    @Test("a hidden Space shows while it is active and hides again once left")
+    func hiddenSpace_showsOnlyWhileActive() {
+        setDisplay(identities: ["A", "B", "C"], active: 100)
+        store.showAllSpaces = true
+        let appState = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+        appState.hideSpace(101)
+
+        setDisplay(identities: ["A", "B", "C"], active: 101)
+        appState.forceSpaceUpdate()
+        #expect(appState.currentSpaceID == 101)
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 101, 102])
+
+        setDisplay(identities: ["A", "B", "C"], active: 102)
+        appState.forceSpaceUpdate()
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 102])
+    }
+
+    @Test("a hidden Space stays hidden when it moves")
+    func hiddenSpace_followsReorder() {
+        setDisplay(identities: ["A", "B", "C"], active: 100)
+        store.showAllSpaces = true
+        let appState = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+        appState.hideSpace(101)
+
+        setDisplay(identities: ["A", "C", "B"], active: 100)
+        appState.forceSpaceUpdate()
+
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 102])
+        #expect(appState.hiddenSpaceEntries().map(\.spaceID) == [101])
+    }
+
+    @Test("a Space hidden while active keeps its icon until it is left")
+    func hiddenSpace_hiddenWhileActive() {
+        setDisplay(identities: ["A", "B", "C"], active: 101)
+        store.showAllSpaces = true
+        let appState = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+
+        #expect(appState.hideSpace(101))
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 101, 102])
+
+        setDisplay(identities: ["A", "B", "C"], active: 100)
+        appState.forceSpaceUpdate()
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 102])
+    }
+
+    @Test("only a Space with an identity can be hidden")
+    func canHideSpace_refusesUnidentifiedSpaces() {
+        stub.activeDisplayIdentifier = "Left"
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: "Left",
+                uuidSpaces: [(100, "A", false), (101, "B", false), (102, nil, false)],
+                activeSpaceID: 100
+            ),
+            CGSStub.makeDisplay(
+                displayID: "Right", uuidSpaces: [(200, "C", false), (201, "D", false)], activeSpaceID: 201
+            ),
+        ]
+        store.showAllSpaces = true
+        store.showAllDisplays = true
+        let appState = AppState(displaySpaceProvider: stub, skipObservers: true, store: store)
+
+        // 102 has no identity
+        #expect([100, 101, 102, 200, 201, 999].filter(appState.canHideSpace) == [100, 101, 200, 201])
+        #expect([100, 101, 102, 200, 201].filter(appState.isActiveSpace) == [100, 201])
+        #expect(!appState.hideSpace(102))
+        #expect(appState.hideSpace(101))
+        #expect(!appState.canHideSpace(101))
+        #expect(appState.hideSpace(200))
+        #expect(appState.statusBarLayout().slots.map(\.spaceID) == [100, 102, 201])
+        // Hidden Spaces are listed from every display, under their own names
+        #expect(appState.hiddenSpaceEntries().map(\.spaceID) == [101, 200])
+        #expect(appState.hiddenSpaceEntries().map(\.title) == ["Desktop 2", "Desktop 4"])
+
+        appState.showAllHiddenSpaces()
+        #expect(appState.statusBarLayout().slots.count == 5)
+        #expect(appState.hiddenSpaceEntries().isEmpty)
+    }
+
     // MARK: - hideEmptySpaces
 
     @Test("hideEmptySpaces hides non-active empty spaces")

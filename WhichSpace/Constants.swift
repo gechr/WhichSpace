@@ -385,6 +385,7 @@ enum Localization {
     static let actionCloseSpace = String(localized: "action_close_space")
     static let actionExportSettings = String(localized: "action_export_settings")
     static let actionHideInactiveSpaces = String(localized: "action_hide_inactive_spaces")
+    static let actionHideSpace = String(localized: "action_hide_space")
     static let actionImportSettings = String(localized: "action_import_settings")
     static let actionInvertColors = String(localized: "action_invert_colors")
     static let actionOpenSystemSettings = String(localized: "action_open_system_settings")
@@ -395,6 +396,8 @@ enum Localization {
     static let actionResetCurrentSpace = String(localized: "action_reset_current_space")
     static let actionRevealInactiveSpaces = String(localized: "action_reveal_inactive_spaces")
     static let actionSetAsDefault = String(localized: "action_set_as_default")
+    static let actionShowAll = String(localized: "action_show_all")
+    static let actionShowSpace = String(localized: "action_show_space")
     static let actionUpdateAvailable = String(localized: "action_update_available")
     static let alertAccessibilityDetail: String = {
         if let spaceControlInstructions {
@@ -625,6 +628,7 @@ enum Localization {
     static let menuColor = String(localized: "menu_color")
     static let menuEmoji = String(localized: "menu_emoji")
     static let menuIcon = String(localized: "menu_icon")
+    static let menuHiddenSpaces = String(localized: "menu_hidden_spaces")
     static let menuLabel = String(localized: "menu_label")
     static let menuNumber = String(localized: "menu_number")
     static let menuPadding = String(localized: "menu_padding")
@@ -698,6 +702,7 @@ enum Localization {
         format: String(localized: "tip_label_input"), LabelTemplate.maxContentLength
     )
     static let tipClickCloseSpace = String(localized: "tip_click_close_space")
+    static let tipClickHideSpace = String(localized: "tip_click_hide_space")
     static let tipClickMissionControl = String(localized: "tip_click_mission_control")
     static let tipClickNothing = String(localized: "tip_click_nothing")
     static let tipClickShowMenu = String(localized: "tip_click_show_menu")

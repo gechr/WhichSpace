@@ -103,6 +103,7 @@ enum KeySpecs {
         name: "fullscreenIconStyle",
         defaultValue: FullscreenIconStyle.appIcon
     )
+    static let hiddenSpaces = TypedKeySpec(name: "hiddenSpaces", defaultValue: Set<String>())
     static let horizontalScrollEnabled = TypedKeySpec(name: "horizontalScrollEnabled", defaultValue: false)
     static let hotkeysMoveSkipEmptySpaces = TypedKeySpec(name: "hotkeysMoveSkipEmptySpaces", defaultValue: false)
     static let hotkeysSendSkipEmptySpaces = TypedKeySpec(name: "hotkeysSendSkipEmptySpaces", defaultValue: false)
@@ -196,6 +197,7 @@ enum KeySpecs {
         displaySpaceSymbolWraps,
         emojiPickerSkinTone,
         fullscreenIconStyle,
+        hiddenSpaces,
         hideEmptySpaces,
         hideFullscreenApps,
         countFullscreenApps,
@@ -553,6 +555,14 @@ final class DefaultsStore {
     var fullscreenIconStyle: FullscreenIconStyle {
         get { self[KeySpecs.fullscreenIconStyle] }
         set { self[KeySpecs.fullscreenIconStyle] = newValue }
+    }
+
+    /// The Spaces hidden from the menu bar, by `SpaceEntry.orderIdentity`, so
+    /// each stays hidden wherever it moves. Device-local state, not part of
+    /// settings backups.
+    var hiddenSpaces: Set<String> {
+        get { self[KeySpecs.hiddenSpaces] }
+        set { self[KeySpecs.hiddenSpaces] = newValue }
     }
 
     var hideEmptySpaces: Bool {

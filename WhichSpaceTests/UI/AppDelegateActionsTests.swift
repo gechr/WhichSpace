@@ -678,9 +678,9 @@ final class AppDelegateActionsTests: XCTestCase {
 
         _ = try middleClickSlot(spaceID: 103, on: localSut)
 
-        XCTAssertEqual(localSut.statusMenuCloseSpaceItem.representedObject as? Int, 103)
-        XCTAssertFalse(localSut.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertNotNil(localSut.statusMenuCloseSpaceItem.action)
+        XCTAssertEqual(localSut.statusMenuSpaceItems.close.representedObject as? Int, 103)
+        XCTAssertFalse(localSut.statusMenuSpaceItems.close.isHidden)
+        XCTAssertNotNil(localSut.statusMenuSpaceItems.close.action)
         XCTAssertEqual(recorder.notifications, 0)
     }
 
@@ -688,13 +688,13 @@ final class AppDelegateActionsTests: XCTestCase {
         let recorder = ClickRecorder()
         let refusing = makeClickSut(canClose: false, recorder: recorder)
         refusing.prepareStatusMenuCloseSpaceItem(spaceID: 103)
-        XCTAssertTrue(refusing.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertNil(refusing.statusMenuCloseSpaceItem.action)
+        XCTAssertTrue(refusing.statusMenuSpaceItems.close.isHidden)
+        XCTAssertNil(refusing.statusMenuSpaceItems.close.action)
 
         let untrusted = makeClickSut(trusted: false, recorder: recorder)
         untrusted.prepareStatusMenuCloseSpaceItem(spaceID: 103)
-        XCTAssertTrue(untrusted.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertNil(untrusted.statusMenuCloseSpaceItem.action)
+        XCTAssertTrue(untrusted.statusMenuSpaceItems.close.isHidden)
+        XCTAssertNil(untrusted.statusMenuSpaceItems.close.action)
     }
 
     func testPrepareStatusMenuCloseSpaceItem_disabledWhenPermissionWasRevoked() {
@@ -709,8 +709,8 @@ final class AppDelegateActionsTests: XCTestCase {
 
         revoked.prepareStatusMenuCloseSpaceItem(spaceID: 103)
 
-        XCTAssertTrue(revoked.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertNil(revoked.statusMenuCloseSpaceItem.action)
+        XCTAssertTrue(revoked.statusMenuSpaceItems.close.isHidden)
+        XCTAssertNil(revoked.statusMenuSpaceItems.close.action)
     }
 
     func testPrepareStatusMenuCloseSpaceItem_hidesItsSeparatorWithIt() {
@@ -729,20 +729,19 @@ final class AppDelegateActionsTests: XCTestCase {
         let menu = MenuBuilder.buildMenu(
             target: NSObject(),
             labelField: SpaceLabelMenuField(),
-            closeSpaceItem: localSut.statusMenuCloseSpaceItem
+            spaceItems: localSut.statusMenuSpaceItems
         )
-        let index = menu.index(of: localSut.statusMenuCloseSpaceItem)
-        let separator = try? XCTUnwrap(menu.item(at: index + 1))
-        XCTAssertEqual(separator?.isSeparatorItem, true)
+        let separator = localSut.statusMenuSpaceItems.actionsSeparator
+        XCTAssertIdentical(separator.menu, menu)
 
         localSut.prepareStatusMenuCloseSpaceItem(spaceID: 103)
-        XCTAssertTrue(localSut.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertEqual(separator?.isHidden, true)
+        XCTAssertTrue(localSut.statusMenuSpaceItems.close.isHidden)
+        XCTAssertTrue(separator.isHidden)
 
         answer.canClose = true
         localSut.prepareStatusMenuCloseSpaceItem(spaceID: 103)
-        XCTAssertFalse(localSut.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertEqual(separator?.isHidden, false)
+        XCTAssertFalse(localSut.statusMenuSpaceItems.close.isHidden)
+        XCTAssertFalse(separator.isHidden)
     }
 
     func testPrepareStatusMenuCloseSpaceItem_disabledWithoutAClickedSpace() {
@@ -750,8 +749,173 @@ final class AppDelegateActionsTests: XCTestCase {
 
         localSut.prepareStatusMenuCloseSpaceItem(spaceID: nil)
 
-        XCTAssertTrue(localSut.statusMenuCloseSpaceItem.isHidden)
-        XCTAssertNil(localSut.statusMenuCloseSpaceItem.action)
+        XCTAssertTrue(localSut.statusMenuSpaceItems.close.isHidden)
+        XCTAssertNil(localSut.statusMenuSpaceItems.close.action)
+    }
+
+    // MARK: - Hidden Spaces Tests
+
+    /// Gives the Spaces the identities that hiding needs.
+    private func identifySpaces() {
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: "Main",
+                uuidSpaces: [(100, "A", false), (101, "B", false), (102, "C", false), (103, "D", false)],
+                activeSpaceID: 101
+            ),
+        ]
+        appState.forceSpaceUpdate()
+        store.showAllSpaces = true
+    }
+
+    private func choose(_ item: NSMenuItem) throws {
+        let action = try XCTUnwrap(item.action)
+        XCTAssertTrue(NSApp.sendAction(action, to: item.target, from: item))
+    }
+
+    func testHandleMiddleClickEvent_hideSpaceHidesTheSpaceUnderThePointer() throws {
+        store.middleClickAction = .hideSpace
+        identifySpaces()
+        let recorder = ClickRecorder()
+
+        // Hiding only changes the menu bar, so it needs no permission
+        let result = try middleClickSlot(spaceID: 103, on: makeClickSut(trusted: false, recorder: recorder))
+
+        XCTAssertNil(result)
+        XCTAssertEqual(appState.hiddenSpaceIDs, [103])
+        XCTAssertEqual(recorder.prompts, 0)
+        XCTAssertEqual(recorder.closed, [])
+    }
+
+    func testHandleMiddleClickEvent_hideSpaceIgnoresTheActiveSpace() throws {
+        store.middleClickAction = .hideSpace
+        identifySpaces()
+
+        _ = try middleClickSlot(spaceID: 101, on: makeClickSut(recorder: ClickRecorder()))
+
+        XCTAssertEqual(appState.hiddenSpaceIDs, [])
+    }
+
+    func testStatusMenu_hidesASpaceAndShowsItAgain() throws {
+        identifySpaces()
+        let localSut = makeClickSut(trusted: false, recorder: ClickRecorder())
+        let items = localSut.statusMenuSpaceItems
+
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 103)
+        XCTAssertFalse(items.visibility.isHidden)
+        XCTAssertEqual(items.visibility.title, Localization.actionHideSpace)
+        XCTAssertTrue(items.hidden.isHidden)
+        XCTAssertFalse(items.actionsSeparator.isHidden)
+        XCTAssertTrue(items.hiddenSeparator.isHidden)
+        try choose(items.visibility)
+        XCTAssertEqual(appState.hiddenSpaceIDs, [103])
+
+        // The active Space can be hidden too
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 101)
+        XCTAssertFalse(items.visibility.isHidden)
+        XCTAssertEqual(items.visibility.title, Localization.actionHideSpace)
+
+        // A single icon names no Space, but the hidden one is listed
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: nil)
+        XCTAssertTrue(items.visibility.isHidden)
+        XCTAssertNil(items.visibility.action)
+        XCTAssertFalse(items.hidden.isHidden)
+        XCTAssertTrue(items.actionsSeparator.isHidden)
+        XCTAssertFalse(items.hiddenSeparator.isHidden)
+        let hidden = try XCTUnwrap(items.hidden.submenu)
+        XCTAssertEqual(hidden.items.map(\.title), ["Desktop 4"])
+        try choose(hidden.items[0])
+        XCTAssertEqual(appState.hiddenSpaceIDs, [])
+    }
+
+    func testStatusMenu_showsAnActiveHiddenSpace() throws {
+        identifySpaces()
+        appState.hideSpace(103)
+        stub.displays = [
+            CGSStub.makeDisplay(
+                displayID: "Main",
+                uuidSpaces: [(100, "A", false), (101, "B", false), (102, "C", false), (103, "D", false)],
+                activeSpaceID: 103
+            ),
+        ]
+        appState.forceSpaceUpdate()
+        let localSut = makeClickSut(trusted: false, recorder: ClickRecorder())
+        let item = localSut.statusMenuSpaceItems.visibility
+
+        // A single icon offers no Show Space, so the submenu lists it instead
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: nil)
+        XCTAssertTrue(item.isHidden)
+        XCTAssertEqual(localSut.statusMenuSpaceItems.hidden.submenu?.items.map(\.title), ["Desktop 4"])
+
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 103)
+        XCTAssertEqual(item.title, Localization.actionShowSpace)
+        XCTAssertFalse(item.isHidden)
+        // Show Space already covers the only hidden Space
+        XCTAssertTrue(localSut.statusMenuSpaceItems.hidden.isHidden)
+
+        // The submenu lists the others, and every one from another icon
+        appState.hideSpace(100)
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 103)
+        XCTAssertFalse(localSut.statusMenuSpaceItems.hidden.isHidden)
+        XCTAssertEqual(localSut.statusMenuSpaceItems.hidden.submenu?.items.map(\.title), ["Desktop 1"])
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 101)
+        XCTAssertEqual(
+            localSut.statusMenuSpaceItems.hidden.submenu?.items.prefix(2).map(\.title), ["Desktop 1", "Desktop 4"]
+        )
+        appState.showSpace(100)
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 103)
+        try choose(item)
+        XCTAssertEqual(appState.hiddenSpaceIDs, [])
+
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: 103)
+        XCTAssertEqual(item.title, Localization.actionHideSpace)
+    }
+
+    func testStatusMenu_offersNothingForALoneSpace() {
+        store.showAllSpaces = true
+        for hidden: Set<String> in [[], ["A"]] {
+            store.hiddenSpaces = hidden
+            stub.displays = [
+                CGSStub.makeDisplay(displayID: "Main", uuidSpaces: [(100, "A", false)], activeSpaceID: 100),
+            ]
+            appState.forceSpaceUpdate()
+            let localSut = makeClickSut(recorder: ClickRecorder())
+            localSut.prepareStatusMenuHideSpaceItems(spaceID: 100)
+
+            XCTAssertTrue(localSut.statusMenuSpaceItems.visibility.isHidden)
+            XCTAssertNil(localSut.statusMenuSpaceItems.visibility.action)
+            XCTAssertTrue(localSut.statusMenuSpaceItems.hidden.isHidden)
+        }
+    }
+
+    func testStatusMenu_showAllShowsEveryHiddenSpace() throws {
+        identifySpaces()
+        appState.hideSpace(100)
+        appState.hideSpace(103)
+        let localSut = makeClickSut(recorder: ClickRecorder())
+
+        localSut.prepareStatusMenuHideSpaceItems(spaceID: nil)
+
+        let hidden = try XCTUnwrap(localSut.statusMenuSpaceItems.hidden.submenu)
+        XCTAssertEqual(hidden.items.map(\.title), ["Desktop 1", "Desktop 4", "", Localization.actionShowAll])
+        XCTAssertTrue(hidden.items[2].isSeparatorItem)
+        try choose(hidden.items[3])
+        XCTAssertEqual(appState.hiddenSpaceIDs, [])
+    }
+
+    func testHandleScrollEvent_skipsHiddenSpaces() throws {
+        identifySpaces()
+        appState.hideSpace(102)
+        var skipped: [Set<Int>] = []
+        let localSut = makeScrollSut { (_: Bool, _: Bool, skipping: Set<Int>) in
+            skipped.append(skipping)
+            return true
+        }
+        let event = try makeScrollEvent(deltaY: 1, precise: false)
+
+        _ = localSut.handleScrollEvent(event, in: buttonContaining(event))
+
+        XCTAssertEqual(skipped, [[102]])
     }
 
     // MARK: - Scroll Event Tests
@@ -794,13 +958,13 @@ final class AppDelegateActionsTests: XCTestCase {
     }
 
     private func makeScrollSut(recording switches: @escaping (Bool) -> Void) -> AppDelegate {
-        makeScrollSut { goRight, _ in
+        makeScrollSut { goRight, _, _ in
             switches(goRight)
             return true
         }
     }
 
-    private func makeScrollSut(recording switches: @escaping (Bool, Bool) -> Bool) -> AppDelegate {
+    private func makeScrollSut(recording switches: @escaping (Bool, Bool, Set<Int>) -> Bool) -> AppDelegate {
         AppDelegate(
             appState: appState,
             confirmAction: confirmStub.callAsFunction,
@@ -965,7 +1129,7 @@ final class AppDelegateActionsTests: XCTestCase {
     func testHandleScrollEvent_forwardsWrapAroundPreference() throws {
         store.scrollWrapAround = true
         var wraps: [Bool] = []
-        let localSut = makeScrollSut { (_: Bool, wrap: Bool) in
+        let localSut = makeScrollSut { (_: Bool, wrap: Bool, _: Set<Int>) in
             wraps.append(wrap)
             return true
         }
@@ -979,7 +1143,7 @@ final class AppDelegateActionsTests: XCTestCase {
 
     func testHandleScrollEvent_wrapAroundDisabledByDefault() throws {
         var wraps: [Bool] = []
-        let localSut = makeScrollSut { (_: Bool, wrap: Bool) in
+        let localSut = makeScrollSut { (_: Bool, wrap: Bool, _: Set<Int>) in
             wraps.append(wrap)
             return true
         }
@@ -1010,7 +1174,7 @@ final class AppDelegateActionsTests: XCTestCase {
             appState: appState,
             confirmAction: confirmStub.callAsFunction,
             launchAtLogin: launchAtLoginStub,
-            relativeSpaceSwitchAction: { _, _ in true },
+            relativeSpaceSwitchAction: { _, _, _ in true },
             scrollHapticAction: { hapticIntensities.append($0) }
         )
         let event = try makeScrollEvent(deltaY: 1, precise: false, phase: 2)
@@ -1028,7 +1192,7 @@ final class AppDelegateActionsTests: XCTestCase {
             appState: appState,
             confirmAction: confirmStub.callAsFunction,
             launchAtLogin: launchAtLoginStub,
-            relativeSpaceSwitchAction: { _, _ in false },
+            relativeSpaceSwitchAction: { _, _, _ in false },
             scrollHapticAction: { _ in hapticCount += 1 }
         )
         let event = try makeScrollEvent(deltaY: 1, precise: false, phase: 2)
@@ -1045,7 +1209,7 @@ final class AppDelegateActionsTests: XCTestCase {
             appState: appState,
             confirmAction: confirmStub.callAsFunction,
             launchAtLogin: launchAtLoginStub,
-            relativeSpaceSwitchAction: { _, _ in true },
+            relativeSpaceSwitchAction: { _, _, _ in true },
             scrollHapticAction: { _ in hapticCount += 1 }
         )
         let event = try makeScrollEvent(deltaY: 60, precise: true)

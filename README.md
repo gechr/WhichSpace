@@ -18,11 +18,11 @@
 - [**Keybinds**](https://whichspace.app/keybinds/) - Global keyboard shortcuts to switch to any Space
 - [**Full-Screen Spaces**](https://whichspace.app/keybinds/#full-screen-spaces) - Assign shortcuts to full-screen apps and [Split View](https://support.apple.com/guide/mac-help/mchl4fbe2921/mac) pairs
 - [**Multiple Spaces**](https://whichspace.app/spaces/) - Show current Space only, or all Spaces at once
-- [**Hide Empty Spaces**](https://whichspace.app/spaces/#hide-empty-spaces) - Show only the Spaces with open windows
 - [**Multiple Displays**](https://whichspace.app/spaces/#include-spaces-from-other-displays) - Include Spaces from every Display in the menu bar icon
 - [**Mission Control**](https://whichspace.app/appearance/#mission-control) - Show your labels, colors and emojis in [Mission Control](https://support.apple.com/guide/mac-help/mh35798/mac)
 - [**Reorder Spaces**](https://whichspace.app/mouse/#reorder-spaces) - Drag Spaces into a new order in the menu bar
-- [**Close Spaces**](https://whichspace.app/mouse/#close-a-space) - Close any other Space with a click in the menu bar
+- [**Hide Spaces**](https://whichspace.app/spaces/#hide-a-space) - Hide a Space from the menu bar until you need it again
+- [**Close Spaces**](https://whichspace.app/mouse/#close-a-space) - Close a Space with a click in the menu bar
 - [**Move Windows**](https://whichspace.app/keybinds/) - Send the front window to another Space
 - [**Icons**](https://whichspace.app/appearance/#icons) - Choose from multiple icon styles (square, circle, triangle, and more)
 - [**Colors**](https://whichspace.app/appearance/#colors) - Set foreground and background colors per Space

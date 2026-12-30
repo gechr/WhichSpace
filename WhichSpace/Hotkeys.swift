@@ -433,9 +433,9 @@ final class HotkeyCenter {
     }
 
     /// Wrapping follows the same preference as scroll switching, so the two
-    /// relative surfaces agree about what happens at the edges. Skipping
-    /// empty Spaces is a hotkey-only preference: scroll and the scripting
-    /// surfaces keep stepping one Space at a time.
+    /// relative surfaces agree about what happens at the edges. Every one of
+    /// them skips hidden Spaces, but skipping empty Spaces is a hotkey-only
+    /// preference.
     private func switchRelative(goRight: Bool) {
         guard ensureAccessibility() else {
             return
@@ -444,7 +444,7 @@ final class HotkeyCenter {
         _ = SpaceSwitcher.switchRelative(
             goRight: goRight,
             wrap: store.scrollWrapAround,
-            skippingSpaceIDs: skipped
+            skippingSpaceIDs: skipped.union(appState.hiddenSpaceIDs)
         )
     }
 

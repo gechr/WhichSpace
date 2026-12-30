@@ -16,6 +16,23 @@ searchWords: [monitor, screen, virtual desktop, workspace]
 > [!TIP]
 > <app-ui to="menubar/dim-inactive-spaces">Menu Bar → Spaces → Inactive Space opacity</app-ui> sets how dim inactive Spaces are.
 
+## Hide a Space
+
+If you won't need a Space for a while, hide it from the menu bar without closing it:
+
+1. Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui>
+2. Right-click the Space in the menu bar
+3. Choose <app-ui>Hide Space</app-ui>, or press **⌘ H**
+
+To bring it back, right-click the menu bar icon, open <app-ui>Hidden Spaces</app-ui> and choose the Space. If you've hidden more than one, <app-ui>Show All</app-ui> brings them all back.
+
+Windows on a hidden Space stay open, and the other Spaces keep their numbers. The Space you're on always shows in the menu bar, so a hidden one appears when you go to it and disappears when you leave. To keep it there, right-click it and choose <app-ui>Show Space</app-ui>.
+
+When you [scroll](mouse.md#scrolling) or use the **Left** and **Right** [shortcuts](keybinds.md#switch), WhichSpace skips hidden Spaces. To go to one anyway, use its [**Desktop** shortcut](keybinds.md#jump).
+
+> [!NOTE]
+> This only hides the Space in WhichSpace. You still see it in [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac), and when you swipe between Spaces on a trackpad.
+
 ## Hide empty Spaces
 
 <app-ui to="menubar/hide-empty-spaces">Menu Bar → Spaces → Hide empty Spaces</app-ui> removes a Space from the menu bar when it has no open windows. It comes back when you open a window there.
@@ -55,9 +72,9 @@ You can also [drag Spaces to reorder them](mouse.md#reorder-spaces), [scroll thr
 
 With more than one Display, <app-ui to="menubar/local-space-numbers">Menu Bar → Appearance → Numbering</app-ui> offers three ways to number your Spaces:
 
-- <mac-ui class="dialog">Across Displays</mac-ui> carries on from one Display to the next
-- <mac-ui class="dialog">Screen order</mac-ui> does the same, but counts Displays in the order macOS lists them - try it if your numbers don't match [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac)
-- <mac-ui class="dialog">Per Display</mac-ui> starts again at 1 on each Display
+- <app-ui>Across Displays</app-ui> carries on from one Display to the next
+- <app-ui>Screen order</app-ui> does the same, but counts Displays in the order macOS lists them - try it if your numbers don't match [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac)
+- <app-ui>Per Display</app-ui> starts again at 1 on each Display
 
 In this example, each color is the same Space:
 

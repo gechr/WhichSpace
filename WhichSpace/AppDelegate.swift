@@ -118,8 +118,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private var menuBarAppearanceObservation: NSKeyValueObservation?
     private weak var menuBarAppearanceWindow: NSWindow?
 
-    /// Switches one Space left or right; injectable so scroll tests don't move real Spaces
-    private let relativeSpaceSwitchAction: (_ goRight: Bool, _ wrap: Bool) -> Bool
+    /// Switches one Space left or right, past the skipped ones; injectable so
+    /// scroll tests don't move real Spaces
+    private let relativeSpaceSwitchAction: (_ goRight: Bool, _ wrap: Bool, _ skipping: Set<Int>) -> Bool
     /// Closes the Space with the given ID; injectable so middle-click tests
     /// never drive Mission Control
     private let closeSpaceAction: @MainActor (Int) -> Void
@@ -186,12 +187,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     private(set) var statusBarIconUpdateCount = 0
     private(set) var statusMenu: NSMenu!
     private(set) var statusMenuLabelField = SpaceLabelMenuField()
-    /// Closes the Space the status menu was opened over
-    private(set) var statusMenuCloseSpaceItem = NSMenuItem(
-        title: Localization.actionCloseSpace,
-        action: nil,
-        keyEquivalent: ""
-    )
+    /// The status menu items that act on Spaces, each shown only when it
+    /// applies to the Space the menu was opened over
+    let statusMenuSpaceItems = StatusMenuSpaceItems()
 
     /// Convenience accessor for the store via appState
     private var store: DefaultsStore {
@@ -213,11 +211,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         missionControlNotificationSender = { notification in
             _ = CoreDockSendNotification(notification)
         }
-        relativeSpaceSwitchAction = { goRight, wrap in
+        relativeSpaceSwitchAction = { goRight, wrap, skipping in
             guard Accessibility.canSwitchSpaces else {
                 return false
             }
-            return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap)
+            return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap, skippingSpaceIDs: skipping)
         }
         scrollHapticAction = HapticActuator.actuate
         isProcessTrusted = { Accessibility.canSwitchSpaces }
@@ -247,11 +245,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         missionControlNotificationSender: @escaping (CFString) -> Void = { notification in
             _ = CoreDockSendNotification(notification)
         },
-        relativeSpaceSwitchAction: @escaping (_ goRight: Bool, _ wrap: Bool) -> Bool = { goRight, wrap in
+        relativeSpaceSwitchAction: @escaping (
+            _ goRight: Bool, _ wrap: Bool, _ skipping: Set<Int>
+        ) -> Bool = { goRight, wrap, skipping in
             guard Accessibility.canSwitchSpaces else {
                 return false
             }
-            return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap)
+            return SpaceSwitcher.switchRelative(goRight: goRight, wrap: wrap, skippingSpaceIDs: skipping)
         },
         scrollHapticAction: @escaping @MainActor (Int) -> Void = HapticActuator.actuate,
         isProcessTrusted: @escaping () -> Bool = { Accessibility.canSwitchSpaces },
@@ -591,9 +591,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                     try ScriptingHelpers.setBadge(badge, forSpace: number, appState: appState, store: store)
                 }
             case .switchLeft:
-                try ScriptingHelpers.switchRelative(goRight: false, store: store)
+                try ScriptingHelpers.switchRelative(goRight: false, appState: appState)
             case .switchRight:
-                try ScriptingHelpers.switchRelative(goRight: true, store: store)
+                try ScriptingHelpers.switchRelative(goRight: true, appState: appState)
             case .switchPrevious:
                 try ScriptingHelpers.switchToPreviousSpace(appState: appState)
             case let .importSettings(url):
@@ -1013,7 +1013,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         statusMenu = MenuBuilder.buildMenu(
             target: actionHandler,
             labelField: statusMenuLabelField,
-            closeSpaceItem: statusMenuCloseSpaceItem
+            spaceItems: statusMenuSpaceItems
         )
         toolTipRestore?.cancel()
         statusBarItem?.button?.toolTip = AppInfo.appName
@@ -1237,11 +1237,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             }
             // Only a Space's own icon names a Space to close. Falling back to
             // the cached current Space could close one CGS has just left
-            guard let spaceID = closableSpaceID(atX: x) else {
+            guard let spaceID = ownIconSpaceID(atX: x) else {
                 NSSound.beep()
                 return
             }
             closeSpaceAction(spaceID)
+        case .hideSpace:
+            // Hiding the active Space changes nothing until it is left, which
+            // would make the click look ignored
+            guard let spaceID = ownIconSpaceID(atX: x), !appState.isActiveSpace(spaceID),
+                  appState.hideSpace(spaceID)
+            else {
+                NSSound.beep()
+                return
+            }
         case .missionControl:
             missionControlNotificationSender("com.apple.expose.awake" as CFString)
         case .showMenu:
@@ -1360,7 +1369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                 return nil
             }
             lastScrollSwitchTimestamp = event.timestamp
-            let switched = relativeSpaceSwitchAction(goRight, store.scrollWrapAround)
+            let switched = relativeSpaceSwitchAction(goRight, store.scrollWrapAround, appState.hiddenSpaceIDs)
             // Gesture phases indicate direct touch interaction more reliably
             // than precise deltas, which smooth-scrolling mice can also emit.
             if switched, !event.phase.isEmpty, store.scrollHapticFeedback {
@@ -1804,20 +1813,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
 
     /// Points the Close Space item at the Space whose icon the menu opened
     /// over. The item is hidden without one, when that Space cannot close,
-    /// or when accessibility permission is missing, along with the separator
-    /// below it so the menu never shows two in a row.
+    /// or when accessibility permission is missing.
     func prepareStatusMenuCloseSpaceItem(spaceID: Int?) {
         let closable = spaceID.map { isProcessTrusted() && isCapabilityTrusted() && canCloseSpace($0) } ?? false
-        let item = statusMenuCloseSpaceItem
+        let item = statusMenuSpaceItems.close
         item.representedObject = spaceID
         item.target = self
         item.action = closable ? #selector(closeStatusMenuSpace(_:)) : nil
         item.isHidden = !closable
-        if let menu = item.menu, let separator = menu.items.dropFirst(menu.index(of: item) + 1).first,
-           separator.isSeparatorItem
-        {
-            separator.isHidden = !closable
+        statusMenuSpaceItems.updateSeparators()
+    }
+
+    /// Points the Hide Space item at the Space whose icon the menu opened over,
+    /// and lists the other hidden Spaces. A hidden Space, whose icon only shows
+    /// because it is active, gets Show Space instead. A lone Space and a single
+    /// icon get neither, as that icon always shows.
+    func prepareStatusMenuHideSpaceItems(spaceID: Int?) {
+        let visibility = statusMenuSpaceItems.visibility
+        visibility.representedObject = spaceID
+        visibility.target = self
+        let isHidden = spaceID.map(appState.hiddenSpaceIDs.contains) ?? false
+        statusMenuSpaceItems.offersShow = isHidden
+        let isLone = appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.entries.count } < 2
+        let isOffered = !isLone && (isHidden || spaceID.map(appState.canHideSpace) ?? false)
+        let action = isHidden ? #selector(showHiddenSpace(_:)) : #selector(hideStatusMenuSpace(_:))
+        visibility.action = isOffered ? action : nil
+        visibility.isHidden = !isOffered
+
+        // Show Space already covers the Space the menu opened over
+        let entries = appState.hiddenSpaceEntries().filter { $0.spaceID != spaceID }
+        let hidden = statusMenuSpaceItems.hidden
+        hidden.submenu = MenuBuilder.buildHiddenSpacesMenu(
+            entries: entries,
+            target: self,
+            showAction: #selector(showHiddenSpace(_:)),
+            showAllAction: #selector(showAllHiddenSpaces(_:))
+        )
+        hidden.isHidden = entries.isEmpty
+        statusMenuSpaceItems.updateSeparators()
+    }
+
+    @objc private func hideStatusMenuSpace(_ sender: NSMenuItem) {
+        guard let spaceID = sender.representedObject as? Int else {
+            return
         }
+        appState.hideSpace(spaceID)
+    }
+
+    @objc private func showHiddenSpace(_ sender: NSMenuItem) {
+        guard let spaceID = sender.representedObject as? Int else {
+            return
+        }
+        appState.showSpace(spaceID)
+    }
+
+    @objc private func showAllHiddenSpaces(_: NSMenuItem) {
+        appState.showAllHiddenSpaces()
     }
 
     @objc private func closeStatusMenuSpace(_ sender: NSMenuItem) {
@@ -1836,7 +1887,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// Opens the status menu with its Space rows aimed at the icon at `x`.
     private func showStatusMenu(atX x: Double) {
         prepareStatusMenuLabelField(spaceID: slotSpaceID(atX: x))
-        prepareStatusMenuCloseSpaceItem(spaceID: closableSpaceID(atX: x))
+        let ownIconSpaceID = ownIconSpaceID(atX: x)
+        prepareStatusMenuCloseSpaceItem(spaceID: ownIconSpaceID)
+        prepareStatusMenuHideSpaceItems(spaceID: ownIconSpaceID)
         // Nil until the status item is set up
         guard let statusMenu else {
             return
@@ -1844,10 +1897,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         showStatusMenu(statusMenu)
     }
 
-    /// The Space a close aimed at `x` acts on: the Space whose own icon sits
-    /// there. Nil in single-icon, shrunk and fallback layouts, where no icon
-    /// names an inactive Space.
-    private func closableSpaceID(atX x: Double) -> Int? {
+    /// The Space a close or hide aimed at `x` acts on: the Space whose own
+    /// icon sits there. Nil in single-icon, shrunk and fallback layouts, where
+    /// no icon names an inactive Space.
+    private func ownIconSpaceID(atX x: Double) -> Int? {
         guard appState.clicksSelectIndividualSpaces else {
             return nil
         }

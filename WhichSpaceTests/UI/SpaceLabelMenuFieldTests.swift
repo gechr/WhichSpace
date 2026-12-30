@@ -156,12 +156,12 @@ struct SpaceLabelMenuFieldTests {
         #expect(editor.selectedRange == NSRange(location: 0, length: 4))
     }
 
-    @Test("status menu places the Label header, the field and Close Space between the version header and Settings")
+    @Test("status menu places the Label header, the field and the Space items between the version header and Settings")
     func menuPlacesFieldUnderHeader() {
         let field = SpaceLabelMenuField()
-        let closeSpaceItem = NSMenuItem(title: Localization.actionCloseSpace, action: nil, keyEquivalent: "")
+        let spaceItems = StatusMenuSpaceItems()
 
-        let menu = MenuBuilder.buildMenu(target: NSObject(), labelField: field, closeSpaceItem: closeSpaceItem)
+        let menu = MenuBuilder.buildMenu(target: NSObject(), labelField: field, spaceItems: spaceItems)
 
         #expect(!menu.items[0].isEnabled)
         #expect(menu.items[1].isSeparatorItem)
@@ -169,10 +169,22 @@ struct SpaceLabelMenuFieldTests {
         #expect(!menu.items[2].isEnabled)
         #expect(menu.items[3].view === field)
         #expect(menu.items[4].isSeparatorItem)
-        #expect(menu.items[5] === closeSpaceItem)
-        #expect(menu.items[6].isSeparatorItem)
-        #expect(menu.items[7].title == Localization.menuSettingsWindow)
+        #expect(menu.items[5] === spaceItems.visibility)
+        #expect(menu.items[6] === spaceItems.close)
+        #expect(menu.items[7] === spaceItems.actionsSeparator)
+        #expect(menu.items[8] === spaceItems.hidden)
+        #expect(menu.items[9] === spaceItems.hiddenSeparator)
+        #expect(menu.items[10].title == Localization.menuSettingsWindow)
         #expect(field.field.placeholderString == Localization.menuLabel)
+    }
+
+    @Test("Space item shortcuts leave the label field's own shortcuts alone")
+    func spaceItemShortcutsAvoidEditingShortcuts() {
+        let items = StatusMenuSpaceItems()
+
+        #expect([items.visibility, items.close].map(\.keyEquivalent) == ["h", "w"])
+        #expect([items.visibility, items.close].allSatisfy { $0.keyEquivalentModifierMask == .command })
+        #expect(Set([items.visibility, items.close].map(\.keyEquivalent)).isDisjoint(with: ["a", "c", "v", "x"]))
     }
 
     @Test("version header icon is dark in a light menu and light in a dark one")
@@ -180,7 +192,7 @@ struct SpaceLabelMenuFieldTests {
         let menu = MenuBuilder.buildMenu(
             target: NSObject(),
             labelField: SpaceLabelMenuField(),
-            closeSpaceItem: NSMenuItem(title: Localization.actionCloseSpace, action: nil, keyEquivalent: "")
+            spaceItems: StatusMenuSpaceItems()
         )
         let icon = try #require(menu.items[0].image)
 

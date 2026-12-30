@@ -20,8 +20,6 @@ final class SpaceCloser {
         case notFound
         /// A fullscreen app's Space, which closes by leaving fullscreen
         case fullscreen
-        /// The active Space on its display
-        case current
         /// The only Desktop on its display
         case lastDesktop
     }
@@ -65,8 +63,9 @@ final class SpaceCloser {
         self.openMissionControl = openMissionControl
     }
 
-    /// Whether the Space can close now: an inactive Desktop that is not the
-    /// last on its display.
+    /// Whether the Space can close now: a Desktop that is not the last on its
+    /// display. Closing the active one moves to a neighbour, as it does in
+    /// Mission Control.
     func canClose(spaceID: Int) -> Bool {
         let displays = displaySpaceProvider.copyManagedDisplaySpaces() ?? []
         if case .success = Self.target(for: spaceID, in: displays) {
@@ -218,12 +217,6 @@ final class SpaceCloser {
             }
             guard listed[index]["TileLayoutManager"] == nil else {
                 return .failure(.fullscreen)
-            }
-            // An unknown active Space could be this one
-            guard let activeSpaceID = (display["Current Space"] as? [String: Any])?["ManagedSpaceID"] as? Int,
-                  activeSpaceID != spaceID
-            else {
-                return .failure(.current)
             }
             guard listed.count(where: { $0["TileLayoutManager"] == nil }) > 1 else {
                 return .failure(.lastDesktop)

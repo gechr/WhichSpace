@@ -4,7 +4,7 @@ searchTitle: Reorder, close and scroll through macOS Spaces
 description: Choose what each click does, drag Spaces to reorder them, close Spaces and scroll between them.
 weight: 17
 icon: mouse
-searchWords: [trackpad, gesture, haptic, delete, remove]
+searchWords: [trackpad, gesture, haptic, delete, remove, hide]
 ---
 
 Set up clicks and scrolling under <app-ui to="mouse">Mouse</app-ui> in WhichSpace settings.
@@ -20,7 +20,8 @@ Choose what left-click, right-click and middle-click do when you point at a Spac
 | **Switch to Space**      | Switch to the clicked Space         | Left-click   |
 | **Show menu**            | Open the WhichSpace menu            | Right-click  |
 | **Show Mission Control** | Open Mission Control                | Middle-click |
-| **Close Space**          | Close any Space but the current one | -            |
+| **Hide Space**           | Hide any Space but the current one  | -            |
+| **Close Space**          | Close the clicked Space             | -            |
 | **None**                 | Ignore the click                    | -            |
 
 </div>
@@ -54,18 +55,25 @@ On macOS 27.3 and later, reordering requires [system-wide access](permissions.md
 
 Middle-click works well for this, as it's hard to press by accident:
 
-1. In WhichSpace settings, go to <app-ui to="mouse/middle-click">Mouse → Click → Middle-click</app-ui>
-2. Choose <app-ui>Close Space</app-ui>
-3. Middle-click any Space in the menu bar to close it
+1. In WhichSpace settings, turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui>
+2. Go to <app-ui to="mouse/middle-click">Mouse → Click → Middle-click</app-ui>
+3. Choose <app-ui>Close Space</app-ui>
+4. Middle-click any Space in the menu bar to close it
+
+You can also right-click a Space and choose <app-ui>Close Space</app-ui>, or press **⌘ W** while that menu is open.
 
 Windows on that Space move to another one. If there are any, WhichSpace asks before closing it.
 
 <app-ui to="mouse/confirm-close-space">Mouse → Behavior → Confirm closing Spaces</app-ui> controls whether it asks.
 
-You can't close the Space you're on, the last Desktop on a Display, or a full-screen app's Space.
+Closing the Space you're on moves you to the one beside it. You can't close the last Desktop on a Display, or a full-screen app's Space.
 
 > [!NOTE]
 > Mission Control opens briefly while a Space closes.
+
+## Hide a Space
+
+To hide a Space from the menu bar with one click, turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui>, then choose <app-ui>Hide Space</app-ui> for one of the [clicks above](#clicks). You can also [hide and show Spaces from the menu](spaces.md#hide-a-space).
 
 ## Scrolling
 

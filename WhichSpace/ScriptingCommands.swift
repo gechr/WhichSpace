@@ -510,7 +510,7 @@ enum ScriptingHelpers {
     }
 
     /// Moves the frontmost window one Space left or right, skipping fullscreen
-    /// Spaces and any whose IDs the provider returns. The provider runs when
+    /// and hidden Spaces and any whose IDs the provider returns. The provider runs when
     /// the command reaches the front of the queue, so a command queued behind
     /// another move samples occupancy after that move rather than before it.
     /// Every entry point follows the Wrap Around preference at the edge.
@@ -529,7 +529,7 @@ enum ScriptingHelpers {
                     goRight: goRight,
                     follow: follow,
                     wrap: store.scrollWrapAround,
-                    skippingSpaceIDs: skippingSpaceIDs(),
+                    skippingSpaceIDs: skippingSpaceIDs().union(appState.hiddenSpaceIDs),
                     appState: appState
                 )
                 return .success(())
@@ -626,14 +626,19 @@ enum ScriptingHelpers {
         }
     }
 
-    /// Switches one Space left or right with the same wrapping as scrolling.
+    /// Switches one Space left or right with the same wrapping as scrolling,
+    /// skipping hidden Spaces.
     static func switchRelative(
-        goRight: Bool, store: DefaultsStore = AppEnvironment.shared.store
+        goRight: Bool, appState: AppState = AppEnvironment.shared.appState
     ) throws(SwitchError) {
         guard Accessibility.canSwitchSpaces else {
             throw .accessibilityNotTrusted
         }
-        SpaceSwitcher.switchRelative(goRight: goRight, wrap: store.scrollWrapAround)
+        SpaceSwitcher.switchRelative(
+            goRight: goRight,
+            wrap: appState.store.scrollWrapAround,
+            skippingSpaceIDs: appState.hiddenSpaceIDs
+        )
     }
 
     static func resolveCurrentLabel(appState: AppState, store: DefaultsStore) -> String {

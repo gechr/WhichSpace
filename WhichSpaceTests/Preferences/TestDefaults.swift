@@ -289,6 +289,7 @@ struct DefaultsIsolationGuardTests {
             "displaySpaceSymbolWraps",
             "emojiPickerSkinTone",
             "fullscreenIconStyle",
+            "hiddenSpaces",
             "hideEmptySpaces",
             "hideFullscreenApps",
             "horizontalScrollEnabled",

@@ -184,6 +184,8 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
 enum ClickAction: String, CaseIterable, Defaults.Serializable {
     /// Switches to the Space under the pointer
     case switchSpace
+    /// Hides the Space under the pointer from the menu bar
+    case hideSpace
     /// Closes the Space under the pointer
     case closeSpace
     /// Opens Mission Control
@@ -198,6 +200,8 @@ enum ClickAction: String, CaseIterable, Defaults.Serializable {
         switch self {
         case .switchSpace:
             Localization.labelSwitchToSpace
+        case .hideSpace:
+            Localization.actionHideSpace
         case .closeSpace:
             Localization.actionCloseSpace
         case .missionControl:
@@ -214,6 +218,8 @@ enum ClickAction: String, CaseIterable, Defaults.Serializable {
         switch self {
         case .switchSpace:
             Localization.tipClickSwitchSpace
+        case .hideSpace:
+            Localization.tipClickHideSpace
         case .closeSpace:
             Localization.tipClickCloseSpace
         case .missionControl:

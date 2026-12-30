@@ -78,11 +78,18 @@ struct SpaceCloserTests {
         )))
     }
 
-    @Test("the active Space is refused")
-    func activeSpaceIsRefused() {
+    @Test("the active Space can close")
+    func activeSpaceCanClose() throws {
         let displays = [Self.display(spaces: [(10, false), (11, false)], activeSpaceID: 11)]
 
-        #expect(SpaceCloser.target(for: 11, in: displays) == .failure(.current))
+        #expect(try SpaceCloser.target(for: 11, in: displays).get().index == 1)
+    }
+
+    @Test("a lone Desktop is refused")
+    func loneDesktopIsRefused() {
+        let displays = [Self.display(spaces: [(10, false)], activeSpaceID: 10)]
+
+        #expect(SpaceCloser.target(for: 10, in: displays) == .failure(.lastDesktop))
     }
 
     @Test("a fullscreen app's Space is refused")
@@ -100,14 +107,6 @@ struct SpaceCloserTests {
         ]
 
         #expect(SpaceCloser.target(for: 21, in: displays) == .failure(.lastDesktop))
-    }
-
-    @Test("a display without a known active Space refuses, since it could be the active one")
-    func unknownActiveSpaceIsRefused() {
-        let spaces: [[String: Any]] = [["ManagedSpaceID": 10], ["ManagedSpaceID": 11]]
-        let display = ["Display Identifier": "Main", "Spaces": spaces] as NSDictionary
-
-        #expect(SpaceCloser.target(for: 11, in: [display]) == .failure(.current))
     }
 
     @Test("a Space CGS no longer lists is not found")

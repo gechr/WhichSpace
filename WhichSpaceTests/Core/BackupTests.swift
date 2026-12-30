@@ -544,11 +544,12 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
 
         // Per-space and per-display dictionaries travel via spacePreferences and
         // displaySpacePreferences rather than the settings object. A pending
-        // update is runtime state, so restoring a backup never revives one
+        // update is runtime state, so restoring a backup never revives one, and
+        // hidden Spaces are identified by values that only mean something here
         let scalarKeys = KeySpecs.allKeyNames.filter {
             !$0.hasPrefix("space") && !$0.hasPrefix("displaySpace")
         }
-        let expected = scalarKeys.subtracting([KeySpecs.availableUpdateVersion.name])
+        let expected = scalarKeys.subtracting([KeySpecs.availableUpdateVersion.name, KeySpecs.hiddenSpaces.name])
         let missing = expected.subtracting(settings.keys)
         XCTAssertTrue(
             missing.isEmpty,
