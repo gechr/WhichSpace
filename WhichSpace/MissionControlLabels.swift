@@ -742,7 +742,9 @@ final class MissionControlLabels {
             }
             // Centred on the title, which the label can be a little off
             let covered = highlight + highlightMargin.width * 2
-            let reach = width - abs(slot.frame.midX - cell.frame.minX) * 2
+            // In steps, as Xcode 26.3 finds this ambiguous as one expression
+            let offset: Double = slot.frame.midX - cell.frame.minX
+            let reach: Double = width - 2 * abs(offset)
             let cover = isHighlighted && bar.cells.count > 1 && reach < covered
                 ? CGRect(
                     x: cell.frame.minX - covered / 2, y: slot.frame.minY, width: covered, height: slot.frame.height
