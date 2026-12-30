@@ -86,6 +86,10 @@ jobs:
         run: |
           # The version menu needs to know which pages the other version has
           pages() { (cd "$1/Website/content" && echo *.md); }
+          # And which version is stable
+          HUGO_PARAMS_VERSION=$(sed -nE 's/.*MARKETING_VERSION = ([0-9.]+);.*/\1/p' stable/WhichSpace.xcodeproj/project.pbxproj | head -n 1)
+          test -n "$HUGO_PARAMS_VERSION"
+          export HUGO_PARAMS_VERSION
           HUGO_PARAMS_OTHERPAGES=$(pages nightly) make -C stable/Website build
           HUGO_PARAMS_OTHERPAGES=$(pages stable) HUGO_PARAMS_CHANNEL=nightly HUGO_BASEURL=https://whichspace.app/nightly/ make -C nightly/Website build
           mv nightly/Website/public stable/Website/public/nightly

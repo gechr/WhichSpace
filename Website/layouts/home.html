@@ -25,6 +25,25 @@
 
   <section class="feature wrap">
     <div>
+      <h2>Show all your Displays</h2>
+      <p>Show the active Space, every Space on this Display, or every Space on all of them.</p>
+      <p>Full-screen apps appear as their own icon, and empty Spaces can stay hidden.</p>
+      <p><a href="{{ "spaces/" | relURL }}">How Spaces and Displays work</a></p>
+    </div>
+    {{ partial "displays-demo.html" . }}
+  </section>
+
+  <section class="feature reversed wrap">
+    <div>
+      <h2>Or just the Space you're on</h2>
+      <p>Keep your menu bar tidy with a single icon. It changes as you switch, so you always know where you are.</p>
+      <p><a href="{{ "spaces/#show-only-the-active-space-or-every-space" | relURL }}">Choose what to show</a></p>
+    </div>
+    {{ partial "mouse-demo.html" "single" }}
+  </section>
+
+  <section class="feature wrap">
+    <div>
       <h2>Go straight to the Space you want</h2>
       <p>Click a Space in the menu bar, or press a shortcut of your own.</p>
       <p>You can take the front window with you, or send it to another Space without leaving the one you're on.</p>
@@ -73,25 +92,6 @@
       <p><a href="{{ "mouse/#close-a-space" | relURL }}">Set up middle-click to close</a></p>
     </div>
     {{ partial "mouse-demo.html" "close" }}
-  </section>
-
-  <section class="feature reversed wrap">
-    <div>
-      <h2>All your Displays in one icon</h2>
-      <p>Show the active Space, every Space on this Display, or every Space on all of them.</p>
-      <p>Full-screen apps appear as their own icon, and empty Spaces can stay hidden.</p>
-      <p><a href="{{ "spaces/" | relURL }}">How Spaces and Displays work</a></p>
-    </div>
-    {{ partial "displays-demo.html" . }}
-  </section>
-
-  <section class="feature wrap">
-    <div>
-      <h2>Or just the Space you're on</h2>
-      <p>Keep your menu bar tidy with a single icon. It changes as you switch, so you always know where you are.</p>
-      <p><a href="{{ "spaces/#show-only-the-active-space-or-every-space" | relURL }}">Choose what to show</a></p>
-    </div>
-    {{ partial "mouse-demo.html" "single" }}
   </section>
 
   <section class="feature reversed wrap">

@@ -74,6 +74,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .versions summary:focus-visible { border-radius: 99px; }
 .versions ul { position: absolute; top: calc(100% + 8px); left: 0; min-width: 130px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 13px; background: var(--raised); box-shadow: 0 12px 32px #0000002e; list-style: none; }
 .site-header .versions a { display: block; padding: 6px 11px; border-radius: 8px; color: var(--ink); font-size: 14px; line-height: 1.4; }
+.versions a span { display: block; color: var(--quiet); font-size: 12px; font-weight: 400; }
 .versions a:hover { background: color-mix(in srgb, var(--blue) 13%, transparent); }
 .site-header .versions [aria-current] { color: var(--blue) !important; }
 .site-header .brand { display: flex; align-items: center; gap: 9px; color: var(--ink) !important; font-weight: 600; }
@@ -650,21 +651,23 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes color-pointer { 0% { transform: translate(-154px, 0px); } 10%, 17% { transform: translate(-44px, var(--bg)); } 25%, 32% { transform: translate(-22px, var(--bg)); } 42%, 49% { transform: translate(-88px, 0px); } 60%, 67% { transform: translate(-22px, var(--swap)); } 77%, 84% { transform: translate(-176px, var(--bg)); } 93%, 100% { transform: translate(-154px, 0px); } }
 @keyframes color-tap { 0% { opacity: 0; } 12.9% { opacity: 0; transform: scale(0.3); } 13% { opacity: 1; transform: scale(0.4); } 19% { opacity: 0; transform: scale(1.3); } 27.9% { opacity: 0; transform: scale(0.3); } 28% { opacity: 1; transform: scale(0.4); } 34% { opacity: 0; transform: scale(1.3); } 44.9% { opacity: 0; transform: scale(0.3); } 45% { opacity: 1; transform: scale(0.4); } 51% { opacity: 0; transform: scale(1.3); } 62.9% { opacity: 0; transform: scale(0.3); } 63% { opacity: 1; transform: scale(0.4); } 69% { opacity: 0; transform: scale(1.3); } 79.9% { opacity: 0; transform: scale(0.3); } 80% { opacity: 1; transform: scale(0.4); } 86% { opacity: 0; transform: scale(1.3); } 95.9% { opacity: 0; transform: scale(0.3); } 96% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.3); } }
 
-/* Six fonts, two seconds each */
+/* Six fonts, two seconds each. The hidden ones have no size, so that the menu fits the one that shows. */
 .fonts { display: grid; }
 .font-demo .icon-row { --tile: 42px; gap: 9px; margin: 0 0 18px; }
-.fonts > * { grid-area: 1 / 1; opacity: 0; animation: 12s step-end infinite; }
-.fonts > .font-1 { opacity: 1; }
+.fonts > * { grid-area: 1 / 1; opacity: 0; font-size: 0; animation: 12s step-end infinite; }
+.fonts > .font-1 { opacity: 1; font-size: inherit; }
 .font-demo .icon-row b { width: auto; padding: 0 11px; border-radius: 10px; font-family: var(--font, inherit); font-size: 18px; opacity: 1; }
 .slider-row em { color: #a0a0a0; font-size: 13px; font-style: normal; line-height: 1.6; }
-.push.menu { display: flex; align-items: center; gap: 8px; } .push .fonts { justify-items: end; }
+.push.menu { display: flex; align-items: center; justify-self: end; gap: 8px; }
+/* Room for the longest name, so that the text beside the menu never moves */
+.font-demo .slider-row { grid-template-columns: 16px 1fr 176px; }
 .fonts > .font-1 { animation-name: font-1; } .fonts > .font-2 { animation-name: font-2; } .fonts > .font-3 { animation-name: font-3; } .fonts > .font-4 { animation-name: font-4; } .fonts > .font-5 { animation-name: font-5; } .fonts > .font-6 { animation-name: font-6; }
-@keyframes font-1 { 0% { opacity: 1; } 16.667% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes font-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes font-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes font-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes font-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes font-6 { 0% { opacity: 0; } 83.333% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes font-1 { 0% { opacity: 1; font-size: inherit; } 16.667% { opacity: 0; font-size: 0; } 100% { opacity: 1; font-size: inherit; } }
+@keyframes font-2 { 0% { opacity: 0; font-size: 0; } 16.667% { opacity: 1; font-size: inherit; } 33.333% { opacity: 0; font-size: 0; } 100% { opacity: 0; font-size: 0; } }
+@keyframes font-3 { 0% { opacity: 0; font-size: 0; } 33.333% { opacity: 1; font-size: inherit; } 50% { opacity: 0; font-size: 0; } 100% { opacity: 0; font-size: 0; } }
+@keyframes font-4 { 0% { opacity: 0; font-size: 0; } 50% { opacity: 1; font-size: inherit; } 66.667% { opacity: 0; font-size: 0; } 100% { opacity: 0; font-size: 0; } }
+@keyframes font-5 { 0% { opacity: 0; font-size: 0; } 66.667% { opacity: 1; font-size: inherit; } 83.333% { opacity: 0; font-size: 0; } 100% { opacity: 0; font-size: 0; } }
+@keyframes font-6 { 0% { opacity: 0; font-size: 0; } 83.333% { opacity: 1; font-size: inherit; } 100% { opacity: 0; font-size: 0; } }
 @media (max-width: 520px) {
   .panel-rows { padding-inline: 12px; }
   .swatches { grid-column: 2 / -1; justify-self: end; margin-top: -4px; }
@@ -861,7 +864,7 @@ mac-ui.warning { color: light-dark(#c9302c, #f0655a); }
 :is(mac-ui, app-ui).dim { color: var(--quiet); font-weight: 500; }
 /* dark keeps the dark look in both themes, to match a dark screenshot */
 :is(mac-ui, app-ui).dark { color-scheme: dark; }
-mac-ui svg { width: 0.86em; height: 0.86em; margin: 0 0.34em 0 0; vertical-align: -0.06em; }
+mac-ui svg { width: 0.86em; height: 0.86em; margin: 0 0.34em 0 0; color: var(--ink); vertical-align: -0.06em; }
 mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); font-weight: 700; }
 .app-link { text-decoration: none; }
 /* The mint from the app icon marks a name that opens a setting */
