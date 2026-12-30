@@ -75,11 +75,15 @@ You can choose <mac-ui class="dialog">Cancel</mac-ui> and keep using the menu ba
 
 The banner in WhichSpace should disappear automatically once access is granted.
 
-## I upgraded macOS. Do I need to do anything?
+## Why is there a red icon beside WhichSpace?
 
-No. [Existing access carries over](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes). The red icon beside <mac-ui>Control your entire Mac and all apps</mac-ui> is expected.
+The <svg width="17" height="17" viewBox="0 0 22 22" style="vertical-align: -0.18em" role="img" aria-label="red warning"><path d="M7.4 1.5h7.2l5.9 5.9v7.2l-5.9 5.9H7.4l-5.9-5.9V7.4z" fill="#eb4b46" stroke="#eb4b46" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 6.2v5.6M11 15.4v.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg> icon beside <mac-ui class="dialog">Control your entire Mac and all apps</mac-ui> is expected and indicates that WhichSpace has system-wide access.
 
 <img src="/images/whichspace-access.png" width="700" height="117" loading="lazy" alt="WhichSpace listed with full access and a red icon">
+
+## I upgraded macOS. Do I need to do anything?
+
+No, [existing access carries over](https://developer.apple.com/news/?id=oqng0zjk).
 
 ## How do I turn access off?
 
