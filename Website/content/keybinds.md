@@ -66,3 +66,21 @@ In <app-ui to="keyboard">Keyboard → Full-Screen Spaces</app-ui>, assign a shor
 - **If you reorder the Space**, the shortcut follows it.
 - **If you close the Space**, other apps can use the shortcut again.
 - **To free up the keys**, clear the saved shortcut in <app-ui to="keyboard">Keyboard</app-ui>, or give the same keys to another Space.
+
+## In the menu {#menu}
+
+These work while the WhichSpace menu is open. To open it, right-click a Space in the menu bar.
+
+<div class="actions orange">
+
+| Shortcut      | What it does                                          |
+| ------------- | ----------------------------------------------------- |
+| <kbd>⌘H</kbd> | [Hide the Space](spaces.md#hide-a-space), or show it  |
+| <kbd>⌘W</kbd> | [Close the Space](mouse.md#close-a-space)             |
+| <kbd>⌘,</kbd> | Open WhichSpace settings                              |
+| <kbd>⌘U</kbd> | Check for updates                                     |
+| <kbd>⌘Q</kbd> | Quit WhichSpace                                       |
+
+</div>
+
+If the menu bar shows [only the active Space](spaces.md#show-only-the-active-space-or-every-space), left-click it to list them all, then press a number from <kbd>1</kbd> to <kbd>9</kbd> to switch to that Space.

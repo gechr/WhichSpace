@@ -854,6 +854,8 @@ mac-ui, app-ui { background: linear-gradient(light-dark(#ffffffd9, #ffffff1c), l
 /* Buttons in macOS dialogs, and the red ones in its warnings */
 mac-ui.dialog { padding-inline: 0.7em; }
 mac-ui.warning { color: light-dark(#c9302c, #f0655a); }
+/* Keys to press, as on a keyboard */
+.prose kbd { display: inline-block; margin-block: 2px; padding: 0.1em 0.45em 0.14em; border: 1px solid light-dark(#0000001f, #ffffff24); border-bottom-width: 2px; border-radius: 6px; background: light-dark(#f4f4f2, #2b2d30); font: 600 0.92em/1.4 -apple-system, system-ui, sans-serif; letter-spacing: 0.04em; white-space: nowrap; }
 /* pill is a round, flat button and dim is softer text. Together they match Record Shortcut in WhichSpace settings. */
 :is(mac-ui, app-ui).pill { padding-inline: 0.85em; border-radius: 99px; background: light-dark(#f4f4f2, #212322); box-shadow: none; }
 :is(mac-ui, app-ui).dim { color: var(--quiet); font-weight: 500; }

@@ -22,7 +22,7 @@ If you won't need a Space for a while, hide it from the menu bar without closing
 
 1. Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui>
 2. Right-click the Space in the menu bar
-3. Choose <app-ui>Hide Space</app-ui>, or press **⌘ H**
+3. Choose <app-ui>Hide Space</app-ui>, or press <kbd>⌘H</kbd>
 
 To bring it back, right-click the menu bar icon, open <app-ui>Hidden Spaces</app-ui> and choose the Space. If you've hidden more than one, <app-ui>Show All</app-ui> brings them all back.
 

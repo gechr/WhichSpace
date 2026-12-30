@@ -60,7 +60,7 @@ Middle-click works well for this, as it's hard to press by accident:
 3. Choose <app-ui>Close Space</app-ui>
 4. Middle-click any Space in the menu bar to close it
 
-You can also right-click a Space and choose <app-ui>Close Space</app-ui>, or press **⌘ W** while that menu is open.
+You can also right-click a Space and choose <app-ui>Close Space</app-ui>, or press <kbd>⌘W</kbd> while that menu is open.
 
 Windows on that Space move to another one. If there are any, WhichSpace asks before closing it.
 
