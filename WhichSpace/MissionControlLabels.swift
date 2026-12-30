@@ -251,9 +251,10 @@ final class MissionControlLabels {
                 }
                 // macOS may stop drawing the panel now, so it leaves as it is
                 for (displayID, bar) in drawnBars {
-                    panels[displayID]?.move(
-                        by: Self.departure(of: bar, previews: screen.previews) ?? Self.shift(of: bar, in: slide)
-                    )
+                    let shift = Self.departure(of: bar, previews: screen.previews) ?? Self.shift(of: bar, in: slide)
+                    if let panel = panels[displayID], !Self.isReset(shift, isClear: panel.isClear) {
+                        panel.move(by: shift)
+                    }
                 }
                 try? await Task.sleep(for: Self.trackingInterval)
                 continue
@@ -459,6 +460,18 @@ final class MissionControlLabels {
             return nil
         }
         return abs(highest.dy) <= slideTolerance ? .zero : highest
+    }
+
+    /// Whether the previews have jumped back into place after leaving. macOS
+    /// puts them there for a moment before it removes them, and following
+    /// would show the labels again.
+    nonisolated static func isReset(_ shift: CGVector, isClear: Bool) -> Bool {
+        isClear && shift == .zero
+    }
+
+    /// Whether a shift takes every label past the top of its display.
+    nonisolated static func isOutOfView(_ frames: [CGRect], shift: CGVector, display: CGRect) -> Bool {
+        shift.dy < 0 && frames.allSatisfy { $0.maxY + shift.dy <= display.minY }
     }
 
     private func draw(_ placements: [Placement]) {
@@ -1016,6 +1029,8 @@ private final class MissionControlLabelsPanel: NSPanel {
     private var shown: [MissionControlLabels.Badge] = []
     private var movingUntil = 0.0
     private var moved = CGVector.zero
+    /// Whether the labels are out of view, and so not drawn at all
+    private(set) var isClear = false
     /// Labels would slide onto that display instead of out of view
     private let hasDisplayAbove: Bool
 
@@ -1102,9 +1117,12 @@ private final class MissionControlLabelsPanel: NSPanel {
             translationX: -displayBounds.minX - offset.dx, y: -displayBounds.minY - offset.dy
         )
         _ = SLSSetWindowTransform(_CGSDefaultConnection(), CGWindowID(windowNumber), transform)
-        if hasDisplayAbove {
-            alphaValue = offset == .zero ? 1 : 0
-        }
+        // Once Mission Control has closed, macOS can show the panel where it was
+        // drawn before it is taken away. By then its labels are clear.
+        isClear = hasDisplayAbove
+            ? offset != .zero
+            : MissionControlLabels.isOutOfView(shown.map(\.frame), shift: offset, display: displayBounds)
+        alphaValue = isClear ? 0 : 1
     }
 
     func show(_ badges: [MissionControlLabels.Badge], slides: Bool) {

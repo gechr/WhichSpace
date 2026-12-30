@@ -398,6 +398,31 @@ struct MissionControlLabelsTests {
         #expect(MissionControlLabels.departure(of: bar, previews: previews(of: bar, dy: -900)) == nil)
     }
 
+    @Test("previews put back in place after leaving are not followed")
+    func ignoresReset() {
+        let bar = MissionControlLabels.Bar(displayID: nil, cells: cells(4), isLive: true, height: 146)
+        let reset = MissionControlLabels.departure(of: bar, previews: previews(of: bar))
+        #expect(reset == .zero)
+        #expect(MissionControlLabels.isReset(.zero, isClear: true))
+        // Labels still in view follow a bar that has yet to move, and any
+        // follow one that a swipe is bringing back
+        #expect(!MissionControlLabels.isReset(.zero, isClear: false))
+        #expect(!MissionControlLabels.isReset(CGVector(dx: 0, dy: -90), isClear: true))
+    }
+
+    @Test("labels count as out of view once every one is past the top of the display")
+    func outOfView() {
+        let display = CGRect(x: 0, y: 100, width: 1440, height: 900)
+        let frames = [CGRect(x: 0, y: 230, width: 80, height: 18), CGRect(x: 90, y: 234, width: 80, height: 18)]
+        func isOut(_ dy: Double) -> Bool {
+            MissionControlLabels.isOutOfView(frames, shift: CGVector(dx: 0, dy: dy), display: display)
+        }
+        #expect(!isOut(0))
+        // The lower label still shows
+        #expect(!isOut(-150))
+        #expect(isOut(-152))
+    }
+
     @Test("previews stacked in the corner are not followed", arguments: [1, 2, 3])
     func ignoresStackedPreviews(count: Int) {
         let bar = bar((0 ..< count).map { index in
