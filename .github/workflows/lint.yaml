@@ -4,9 +4,15 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - .github/workflows/docs.yaml
+      - Website/**
   pull_request:
     branches:
       - "**"
+    paths-ignore:
+      - .github/workflows/docs.yaml
+      - Website/**
 
 permissions: {}
 
