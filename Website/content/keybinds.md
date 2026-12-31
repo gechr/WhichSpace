@@ -55,7 +55,7 @@ While <app-ui>Move</app-ui> follows the window there:
 
 | Shortcut                                                                           | What it does                    |
 | ---------------------------------------------------------------------------------- | ------------------------------- |
-| [**Desktop 1, 2, 3...**](whichspace://settings/keyboard?highlight=numbered-spaces) | Switch straight to that Desktop |
+| [**Desktop 1, 2, 3…**](whichspace://settings/keyboard?highlight=numbered-spaces) | Switch straight to that Desktop |
 
 </div>
 
@@ -83,4 +83,8 @@ These work while the WhichSpace menu is open. To open it, right-click a Space in
 
 </div>
 
-If the menu bar shows [only the active Space](spaces.md#show-only-the-active-space-or-every-space), [left-click it to list them all](spaces.md#pick-a-space-from-a-list), then press a number from <kbd>1</kbd> to <kbd>9</kbd> to switch to that Space.
+If the menu bar shows [only the active Space](spaces.md#show-only-the-active-space-or-every-space), left-click it to list them all. Then press the key shown beside a Space in [the list](spaces.md#pick-a-space-from-a-list) to switch to it:
+
+- <kbd>1</kbd> to <kbd>9</kbd> for Spaces 1 to 9
+- <kbd>0</kbd> for Space 10
+- <kbd>A</kbd> to <kbd>F</kbd> for Spaces 11 to 16

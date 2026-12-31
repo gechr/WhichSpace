@@ -360,7 +360,7 @@ if (searchDialog?.showModal) {
     const at = pattern ? text.search(pattern) : -1;
     const from = at > 50 ? text.indexOf(" ", at - 40) + 1 : 0;
     const part = text.slice(from, from + 150);
-    return `${from ? "... " : ""}${from + 150 < text.length ? `${part.slice(0, part.lastIndexOf(" "))} ...` : part}`;
+    return `${from ? "…" : ""}${from + 150 < text.length ? `${part.slice(0, part.lastIndexOf(" "))}…` : part}`;
   };
 
   const activate = (index) => {

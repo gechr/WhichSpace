@@ -323,13 +323,14 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .mouse i { position: absolute; left: calc(50% - 2.5px); top: 6px; width: 5px; height: 11px; border-radius: 2px; background: #fff; }
 
 /* Sized from the demo's own width, so the names always fit */
-:is(.close, .reorder, .overview) { container-type: inline-size; }
+:is(.close, .reorder, .scroll, .overview) { container-type: inline-size; }
 :is(.close, .reorder, .overview) .bar { --w: clamp(49px, 15.8cqw, 86px); }
 .mouse-demo:is(.close, .reorder, .overview) :where(.row) b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
 :is(.close, .reorder, .overview) :where(.row) b svg { flex: none; width: 1.15em; height: 1.15em; }
 .close .pointer { right: calc(var(--w) / 2 - 30px); }
 @container (max-width: 430px) { :is(.close, .reorder) .bar > svg:first-of-type { display: none; } }
-@container (max-width: 320px) { :is(.close, .reorder) .bar > svg { display: none; } }
+@container (max-width: 340px) { .scroll .bar > svg:first-of-type { display: none; } }
+@container (max-width: 320px) { :is(.close, .reorder, .scroll) .bar > svg { display: none; } }
 .mouse-demo:is(.close, .reorder) .space-1 { opacity: 1; }
 .mouse-demo.close { --still: -1.2s; }
 /* The last two close from the same spot, as the row slides along under the pointer */
@@ -430,9 +431,11 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .picker .shortcuts { left: 16px; right: auto; }
 .picker .shortcut { animation-name: picker-shortcut; animation-timing-function: linear; }
 @container (max-width: 430px) {
-  .picker .bar { --tile: 30px; padding-right: 12px; } .picker :is(.bar, .window) { --bar-h: 50px; } .picker .row { --entry: 27px; }
+  .picker .bar { --tile: 30px; padding-right: 12px; } .picker :is(.bar, .window) { --bar-h: 50px; } .picker .row { --entry: min(27px, 8.4cqw); }
   .mouse-demo.picker b { font-size: 17px; border-radius: 7px; }
-  .picker .window { padding: 26px 14px 10px; } .picker .window::before { left: 10px; top: 9px; width: 7px; height: 7px; box-shadow: 11px 0 #febc2e, 22px 0 #28c840; }
+  .picker .window { padding: 26px 14px 14px; } .picker .window::before { left: 10px; top: 9px; width: 7px; height: 7px; box-shadow: 11px 0 #febc2e, 22px 0 #28c840; }
+  :is(.picker, .overview) .cover { width: auto; height: 100%; }
+  :is(.picker, .overview) .track b { height: 11px; } :is(.picker, .overview) .track i { height: 7px; margin: 2cqw 0 3cqw; } :is(.picker, .overview) .bars { height: 8cqw; }
   .menu { right: -98px; width: 176px; padding: 5px; font-size: 13px; } .menu .lit { inset: 5px 5px auto; }
   .menu .space { width: 20px; height: 20px; font-size: 12px; } .menu .app-icon { width: 19px; height: 19px; } .menu .check { width: 12px; height: 12px; }
   .picker .pointer { right: calc(var(--tile) / 2 - 20px); top: calc(var(--tile) / 2 - 1px); } .picker .pointer svg { width: 20px; height: auto; }
@@ -475,8 +478,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
   .overview .bar { --tile: 30px; height: 50px; padding-right: 12px; }
   .overview .pointer { left: -2px; top: -1px; } .overview .pointer svg { width: 20px; height: auto; }
   .overview :is(.views, .previews) { --half-bar: 25px; }
-  .overview .window { padding: 26px 14px 10px; } .overview .window::before { left: 10px; top: 9px; width: 7px; height: 7px; box-shadow: 11px 0 #febc2e, 22px 0 #28c840; }
-  .overview .views .bars { height: 30px; } .overview .views .track i { margin: 8px 0 12px; }
+  .overview .window { padding: 26px 14px 14px; } .overview .window::before { left: 10px; top: 9px; width: 7px; height: 7px; box-shadow: 11px 0 #febc2e, 22px 0 #28c840; }
   .tap { left: -14px; top: -14px; width: 32px; height: 32px; }
 }
 @keyframes overview-views { 0%, 23% { transform: none; } 29.5%, 73% { transform: translateX(-200%); } 79.5%, 100% { transform: none; } }
@@ -700,7 +702,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .fonts > .font-1 { opacity: 1; font-size: inherit; }
 .font-demo .icon-row b { width: auto; padding: 0 11px; border-radius: 10px; font-family: var(--font, inherit); font-size: 18px; opacity: 1; }
 .slider-row em { color: #a0a0a0; font-size: 13px; font-style: normal; line-height: 1.6; }
-.push.menu { display: flex; align-items: center; justify-self: end; gap: 8px; }
+.push.popup { display: flex; align-items: center; justify-self: end; gap: 8px; }
 /* Room for the longest name, so that the text beside the menu never moves */
 .font-demo .slider-row { grid-template-columns: 16px 1fr 176px; }
 .fonts > .font-1 { animation-name: font-1; } .fonts > .font-2 { animation-name: font-2; } .fonts > .font-3 { animation-name: font-3; } .fonts > .font-4 { animation-name: font-4; } .fonts > .font-5 { animation-name: font-5; } .fonts > .font-6 { animation-name: font-6; }
@@ -870,7 +872,8 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @media (hover: hover) { .code:has(.copy):hover code::after, .code:has(.copy:focus-visible, .copied) code::after { opacity: 0; } }
 @media (hover: none) {
   .code .copy { opacity: 1; }
-  .code:has(.copy) code::after { right: auto; left: 22px; }
+  .code:has(.copy) pre { padding-top: 42px; }
+  .code:has(.copy) code::after { top: 16px; right: auto; left: 22px; }
 }
 
 /* Docs */

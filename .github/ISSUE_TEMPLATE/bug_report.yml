@@ -14,7 +14,7 @@ body:
     attributes:
       label: Preflight
       options:
-        - label: I am running the latest version of WhichSpace (**Check for Updates...** in the right-click menu)
+        - label: I am running the latest version of WhichSpace (**Check for Updates…** in the right-click menu)
           required: true
         - label: I searched open and closed issues for a duplicate
           required: true
