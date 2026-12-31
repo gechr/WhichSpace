@@ -20,7 +20,7 @@ searchWords: [monitor, screen, virtual desktop, workspace]
 
 {{< picker-demo >}}
 
-When the menu bar shows only the Space you're on, left-click it to list every Space on that Display. Click the one you want, or press its number.
+When the menu bar shows only the Space you're on, left-click it to list every Space on that Display. Click the one you want, or press its keyboard shortcut (shown on the right-hand side).
 
 Each Space has the icons of the apps open on it, so you can see what is where. You can change what the list shows:
 

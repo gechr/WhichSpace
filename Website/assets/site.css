@@ -405,10 +405,10 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 @keyframes single-3 { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes single-4 { 0% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }
 
-/* The list of Spaces, on a 10 second loop. Clicks the icon at 10% and 60%, then Space 3 at 26% and Space 1 at 74%.
+/* The list of Spaces, on a 6.5 second loop. Clicks the icon at 4.6% and 60%, then Space 3 at 24.6%, and presses 1 at 76%.
    Without animation it stays open. Everything is placed from the middle of the icon, where the pointer starts. */
-.mouse-demo.picker { --still: -2.3s; --bar-h: 74px; --entry: 36px; container-type: inline-size; }
-.mouse-demo.picker * { animation-duration: 10s; animation-timing-function: step-end; }
+.mouse-demo.picker { --still: -1.5s; --bar-h: 74px; --entry: 36px; container-type: inline-size; }
+.mouse-demo.picker * { animation-duration: 6.5s; animation-timing-function: step-end; }
 .picker .window { top: calc(50% + var(--bar-h) / 2); height: 56%; }
 .picker .bar { height: var(--bar-h); }
 .picker .row { display: grid; }
@@ -426,6 +426,9 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .menu .none, .menu .key { opacity: 0.55; } .menu .key { margin-left: auto; }
 .picker .pointer { --row-1: calc(var(--bar-h) / 2 + 11px + var(--entry) / 2); transform: translate(20px, calc(var(--row-1) + 2 * var(--entry))); animation-name: picker-pointer; animation-timing-function: ease-in-out; }
 .picker .tap { animation-name: picker-tap; animation-timing-function: ease; }
+/* On the left, clear of the list */
+.picker .shortcuts { left: 16px; right: auto; }
+.picker .shortcut { animation-name: picker-shortcut; animation-timing-function: linear; }
 @container (max-width: 430px) {
   .picker .bar { --tile: 30px; padding-right: 12px; } .picker :is(.bar, .window) { --bar-h: 50px; } .picker .row { --entry: 27px; }
   .mouse-demo.picker b { font-size: 17px; border-radius: 7px; }
@@ -434,14 +437,15 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
   .menu .space { width: 20px; height: 20px; font-size: 12px; } .menu .app-icon { width: 19px; height: 19px; } .menu .check { width: 12px; height: 12px; }
   .picker .pointer { right: calc(var(--tile) / 2 - 20px); top: calc(var(--tile) / 2 - 1px); } .picker .pointer svg { width: 20px; height: auto; }
 }
-@keyframes picker-views { 0% { transform: none; } 27.5% { transform: translateX(-100%); } 75.5%, 100% { transform: none; } }
-@keyframes picker-1 { 0% { opacity: 1; } 27.5% { opacity: 0; } 75.5%, 100% { opacity: 1; } }
-@keyframes picker-3 { 0% { opacity: 0; } 27.5% { opacity: 1; } 75.5%, 100% { opacity: 0; } }
-@keyframes picker-menu { 0% { opacity: 0; } 10.5% { opacity: 1; } 27.5% { opacity: 0; } 60.5% { opacity: 1; } 75.5%, 100% { opacity: 0; } }
-/* Follows the pointer from row to row, and blinks when clicked */
-@keyframes picker-lit { 0% { transform: none; opacity: 0; } 16.3% { transform: none; opacity: 1; } 17.5% { transform: translateY(100%); opacity: 1; } 18.8% { transform: translateY(200%); opacity: 1; } 26% { transform: translateY(200%); opacity: 0; } 26.7% { transform: translateY(200%); opacity: 1; } 27.5% { transform: none; opacity: 0; } 66.8% { transform: none; opacity: 1; } 74% { transform: none; opacity: 0; } 74.7% { transform: none; opacity: 1; } 75.5%, 100% { transform: none; opacity: 0; } }
-@keyframes picker-pointer { 0% { transform: translate(20px, var(--row-1)); } 6%, 13% { transform: none; } 21%, 50% { transform: translate(20px, calc(var(--row-1) + 2 * var(--entry))); } 56%, 63% { transform: none; } 69%, 100% { transform: translate(20px, var(--row-1)); } }
-@keyframes picker-tap { 0%, 9.99% { opacity: 0; transform: scale(0.3); } 10% { opacity: 1; transform: scale(0.4); } 14% { opacity: 0; transform: scale(1.3); } 14.01%, 25.99% { opacity: 0; transform: scale(0.3); } 26% { opacity: 1; transform: scale(0.4); } 30% { opacity: 0; transform: scale(1.3); } 30.01%, 59.99% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(0.4); } 64% { opacity: 0; transform: scale(1.3); } 64.01%, 73.99% { opacity: 0; transform: scale(0.3); } 74% { opacity: 1; transform: scale(0.4); } 78%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes picker-views { 0% { transform: none; } 26.2% { transform: translateX(-100%); } 78.5%, 100% { transform: none; } }
+@keyframes picker-1 { 0% { opacity: 1; } 26.2% { opacity: 0; } 78.5%, 100% { opacity: 1; } }
+@keyframes picker-3 { 0% { opacity: 0; } 26.2% { opacity: 1; } 78.5%, 100% { opacity: 0; } }
+@keyframes picker-menu { 0% { opacity: 0; } 5.1% { opacity: 1; } 26.2% { opacity: 0; } 60.5% { opacity: 1; } 78.5%, 100% { opacity: 0; } }
+/* Follows the pointer from row to row and blinks when clicked, then lights up for the shortcut */
+@keyframes picker-lit { 0% { transform: none; opacity: 0; } 14% { transform: none; opacity: 1; } 15.7% { transform: translateY(100%); opacity: 1; } 17.7% { transform: translateY(200%); opacity: 1; } 24.6% { transform: translateY(200%); opacity: 0; } 25.4% { transform: translateY(200%); opacity: 1; } 26.2% { transform: none; opacity: 0; } 76% { transform: none; opacity: 1; } 78.5%, 100% { transform: none; opacity: 0; } }
+@keyframes picker-pointer { 0%, 9.2% { transform: none; } 20.8%, 47.7% { transform: translate(20px, calc(var(--row-1) + 2 * var(--entry))); } 57.7%, 100% { transform: none; } }
+@keyframes picker-tap { 0%, 4.59% { opacity: 0; transform: scale(0.3); } 4.6% { opacity: 1; transform: scale(0.4); } 11% { opacity: 0; transform: scale(1.3); } 11.01%, 24.59% { opacity: 0; transform: scale(0.3); } 24.6% { opacity: 1; transform: scale(0.4); } 31% { opacity: 0; transform: scale(1.3); } 31.01%, 59.99% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(0.4); } 66.4%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes picker-shortcut { 0%, 75.9% { opacity: 0; } 76%, 87% { opacity: 1; } 90%, 100% { opacity: 0; } }
 
 /* Mission Control, on a 7 second loop. Opens at 0% and 50%, with a click on a preview at 22% and 72%.
    Without animation it stays open. Sized from the demo's own width, with the previews 21cqw apart. */
@@ -503,7 +507,7 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .shortcuts { position: absolute; right: 16px; bottom: 16px; display: grid; justify-items: end; }
 .shortcut { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; padding: 9px 16px 9px 10px; border-radius: 14px; background: #101216cc; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: 0; }
 .shortcut span { margin-left: 7px; }
-.shortcut kbd { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0; border-radius: 8px; background: #3b3f47; color: #fff; font: 600 17px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 2px 0 #0009; }
+.mouse-demo .shortcut kbd { display: grid; place-items: center; box-sizing: border-box; min-width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: #3b3f47; color: #fff; font: 600 17px/1 -apple-system, system-ui, sans-serif; letter-spacing: normal; box-shadow: 0 2px 0 #0009; }
 .shortcut-2 { opacity: 1; }
 @container (max-width: 500px) {
   .keys .bar { --tile: 34px; height: 54px; } .mouse-demo.keys b { font-size: 18px; border-radius: 8px; }
