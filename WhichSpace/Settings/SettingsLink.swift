@@ -108,6 +108,7 @@ enum SettingsAnchor: String, CaseIterable {
     case keepOneIconVisible = "keep-one-icon-visible"
     case hideFullscreenApps = "hide-fullscreen-apps"
     case fullscreenLetter = "fullscreen-letter"
+    case spacePickerEmptyIndicator = "space-picker-empty-indicator"
     case spacePickerIcons = "space-picker-icons"
     case spacePickerStyle = "space-picker-style"
 
@@ -193,7 +194,8 @@ enum SettingsAnchor: String, CaseIterable {
              .preserveSystemSpaceNumbers, .separatorColor,
              .separatorStyle, .showAllDisplays, .showAllSpaces, .dimInactiveSpaces,
              .hideEmptySpaces, .minimumSpacesPerDisplay, .hideFullscreenApps, .fullscreenLetter,
-             .countFullscreenApps, .keepOneIconVisible, .spacePickerIcons, .spacePickerStyle:
+             .countFullscreenApps, .keepOneIconVisible, .spacePickerEmptyIndicator, .spacePickerIcons,
+             .spacePickerStyle:
             .menuBar
         case .preview, .uniqueIconsPerDisplay, .displays, .spaceLabel, .numberStyle, .symbol,
              .emoji, .symbolPosition, .symbolWrap, .symbolGap, .skinTone, .symbolColor,

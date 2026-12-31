@@ -157,7 +157,7 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
     case none
     /// The Space name only, using its custom label when available
     case name
-    /// The app icons only; an empty Space shows a dim "(empty)" placeholder
+    /// The app icons only; an empty Space shows the empty Space indicator
     case icons
     /// The name followed by the app icons
     case both
@@ -174,6 +174,39 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
         case .both:
             Localization.labelPickerStyleBoth
         }
+    }
+}
+
+// MARK: - SpacePickerEmptyIndicator
+
+/// What the Space picker menu shows for a Space with no windows when its rows
+/// show app icons alone. String-backed so future indicators can be added
+/// without a key migration; an absent key resolves to `.text`.
+enum SpacePickerEmptyIndicator: String, CaseIterable, Defaults.Serializable {
+    /// Nothing beside the Space icon
+    // swiftlint:disable:next discouraged_none_name
+    case none
+    /// The localized "(empty)"
+    case text
+    /// An em dash
+    case dash
+
+    /// The string drawn in place of the app icons.
+    var placeholder: String {
+        switch self {
+        case .none:
+            ""
+        case .text:
+            Localization.labelPickerEmpty
+        case .dash:
+            "\u{2014}"
+        }
+    }
+
+    /// The name shown in the settings dropdown: the indicator itself, where
+    /// the choice draws one.
+    var localizedName: String {
+        self == .none ? Localization.labelNone : placeholder
     }
 }
 

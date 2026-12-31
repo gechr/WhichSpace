@@ -329,6 +329,7 @@ struct DefaultsIsolationGuardTests {
             "spaceLabels",
             "spaceLabelStyles",
             "spaceOrders",
+            "spacePickerEmptyIndicator",
             "spacePickerMaxAppIcons",
             "spacePickerStyle",
             "spaceSkinTones",

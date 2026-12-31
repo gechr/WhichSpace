@@ -1802,7 +1802,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         if style != .none, appState.store.spacePickerMaxAppIcons == 0 {
             style = .name
         }
-        let menu = MenuBuilder.buildSpacePickerMenu(entries: entries, style: style, target: actionHandler)
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: entries,
+            style: style,
+            emptyIndicator: appState.store.spacePickerEmptyIndicator,
+            target: actionHandler
+        )
         showStatusMenu(menu)
     }
 

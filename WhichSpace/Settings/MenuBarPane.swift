@@ -212,6 +212,8 @@ struct MenuBarPane: View {
             ) { $0 == 0 ? Localization.labelOff : String(Int($0)) }
             SettingsRowDivider()
             spacePickerStyleRow
+            SettingsRowDivider()
+            spacePickerEmptyIndicatorRow
         }
     }
 
@@ -236,6 +238,35 @@ struct MenuBarPane: View {
                 ForEach(SpacePickerStyle.allCases.filter { $0 != .none }, id: \.self) { style in
                     Text(style.localizedName).tag(style)
                 }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        }
+    }
+
+    /// What an empty Space shows in place of app icons, so it applies only
+    /// while the picker rows show app icons alone.
+    private var spacePickerEmptyIndicatorRow: some View {
+        let disabled = !showsCurrentSpaceOnly
+            || model.value(\.spacePickerMaxAppIcons) == 0
+            || model.value(\.spacePickerStyle) != .icons
+        return SettingsRow(
+            icon: "square.dashed",
+            subtitle: Localization.tipPickerEmptyIndicator,
+            disabled: disabled,
+            indented: true,
+            anchor: .spacePickerEmptyIndicator
+        ) {
+            Text(Localization.labelPickerEmptyIndicator)
+                .foregroundStyle(disabled ? .tertiary : .primary)
+        } control: {
+            Picker(Localization.labelPickerEmptyIndicator, selection: model.binding(\.spacePickerEmptyIndicator)) {
+                ForEach(SpacePickerEmptyIndicator.allCases.filter { $0 != .none }, id: \.self) { indicator in
+                    Text(indicator.localizedName).tag(indicator)
+                }
+                Divider()
+                Text(SpacePickerEmptyIndicator.none.localizedName).tag(SpacePickerEmptyIndicator.none)
             }
             .pickerStyle(.menu)
             .labelsHidden()

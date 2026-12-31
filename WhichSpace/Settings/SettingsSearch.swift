@@ -374,6 +374,13 @@ enum SettingsSearchIndex {
             subtitle: Localization.tipPickerStyle,
             keywords: [.icon, .space]
         ),
+        SettingsSearchEntry(
+            anchor: .spacePickerEmptyIndicator,
+            section: Localization.labelBehavior,
+            title: Localization.labelPickerEmptyIndicator,
+            subtitle: Localization.tipPickerEmptyIndicator,
+            keywords: [.icon, .space, .window]
+        ),
     ]
 
     // MARK: - Spaces
@@ -701,7 +708,7 @@ enum SettingsSearchIndex {
     private static let extras: [SettingsSearchEntry] = [
         SettingsSearchEntry(
             anchor: .missionControlLabels,
-            section: nil,
+            section: Localization.labelMissionControl,
             title: Localization.toggleShowLabelsInMissionControl,
             subtitle: Localization.tipShowLabelsInMissionControl,
             keywords: [.label, .space]

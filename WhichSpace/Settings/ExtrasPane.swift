@@ -24,7 +24,7 @@ struct ExtrasPane: View {
     }
 
     private var labels: some View {
-        SettingsSection {
+        SettingsSection(Localization.labelMissionControl) {
             SettingsToggleRow(
                 title: Localization.toggleShowLabelsInMissionControl,
                 isOn: model.missionControlLabelsBinding,

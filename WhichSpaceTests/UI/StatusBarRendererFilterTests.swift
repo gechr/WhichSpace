@@ -837,7 +837,12 @@ struct SpacePickerTests {
         spaces.insert((id: 100, isFullscreen: true), at: 9)
         let appState = makeAppState(spaces: spaces, activeSpaceID: 10)
         let entries = appState.spacePickerEntries()
-        let menu = MenuBuilder.buildSpacePickerMenu(entries: entries, style: .name, target: NSObject())
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: entries,
+            style: .name,
+            emptyIndicator: .text,
+            target: NSObject()
+        )
         let desktopItems = menu.items.filter { ($0.representedObject as? SpacePickerEntry)?.targetSpace != nil }
 
         #expect(desktopItems.count == 16)
@@ -997,7 +1002,12 @@ struct SpacePickerTests {
         let entries = appState.spacePickerEntries()
         let target = NSObject()
 
-        let menu = MenuBuilder.buildSpacePickerMenu(entries: entries, style: .both, target: target)
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: entries,
+            style: .both,
+            emptyIndicator: .text,
+            target: target
+        )
 
         #expect(menu.items.count == 3)
         let spaceItems = Array(menu.items.prefix(2))
@@ -1268,49 +1278,73 @@ struct SpacePickerTests {
     func attributedTitlesFollowStyle() {
         let entry = makeEntry(appIcons: [NSImage(), NSImage()])
 
-        #expect(MenuBuilder.attributedTitle(for: entry, style: .name) == nil)
+        #expect(MenuBuilder.attributedTitle(for: entry, style: .name, emptyIndicator: .text) == nil)
 
         let fullscreen = makeEntry(targetSpace: nil, appIcons: [NSImage()])
-        #expect(MenuBuilder.attributedTitle(for: fullscreen, style: .icons) == nil)
-        #expect(MenuBuilder.attributedTitle(for: fullscreen, style: .both) == nil)
+        #expect(MenuBuilder.attributedTitle(for: fullscreen, style: .icons, emptyIndicator: .none) == nil)
+        #expect(MenuBuilder.attributedTitle(for: fullscreen, style: .both, emptyIndicator: .none) == nil)
 
-        let both = MenuBuilder.attributedTitle(for: entry, style: .both)
+        let both = MenuBuilder.attributedTitle(for: entry, style: .both, emptyIndicator: .text)
         #expect(both?.string.hasPrefix("Desktop 1") == true)
         #expect(attachmentCount(both) == 2)
 
-        let iconsOnly = MenuBuilder.attributedTitle(for: entry, style: .icons)
+        let iconsOnly = MenuBuilder.attributedTitle(for: entry, style: .icons, emptyIndicator: .text)
         #expect(iconsOnly?.string.contains("Desktop") == false)
         #expect(attachmentCount(iconsOnly) == 2)
     }
 
-    @Test("empty Spaces show a dim placeholder in icons mode and stay plain in the combined mode")
-    func emptySpacesShowPlaceholderInIconsMode() {
-        let empty = makeEntry()
+    @Test("empty Spaces show a dim indicator in icons mode", arguments: [
+        (SpacePickerEmptyIndicator.text, Localization.labelPickerEmpty),
+        (.dash, "\u{2014}"),
+    ])
+    func emptySpacesShowIndicatorInIconsMode(indicator: SpacePickerEmptyIndicator, expected: String) {
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: [makeEntry()],
+            style: .icons,
+            emptyIndicator: indicator,
+            target: NSObject()
+        )
 
-        let iconsOnly = MenuBuilder.attributedTitle(for: empty, style: .icons)
-        #expect(iconsOnly?.string == Localization.labelPickerEmpty)
-        let color = iconsOnly?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+        let title = menu.items[0].attributedTitle
+        #expect(title?.string == expected)
+        let color = title?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
         #expect(color == .secondaryLabelColor)
-
-        #expect(MenuBuilder.attributedTitle(for: empty, style: .both) == nil)
-
-        // The placeholder does not name the Space, so the row keeps the
+        // The indicator does not name the Space, so the row keeps the
         // Desktop name as a tooltip
-        let menu = MenuBuilder.buildSpacePickerMenu(entries: [empty], style: .icons, target: NSObject())
-        #expect(menu.items[0].attributedTitle?.string == Localization.labelPickerEmpty)
         #expect(menu.items[0].toolTip == "Desktop 1")
+    }
+
+    @Test("no indicator blanks empty Spaces alone and keeps the name as a tooltip")
+    func noIndicatorBlanksEmptySpaces() {
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: [makeEntry(), makeEntry(appIcons: [NSImage()])],
+            style: .icons,
+            emptyIndicator: .none,
+            target: NSObject()
+        )
+
+        #expect(menu.items[0].title.isEmpty)
+        #expect(menu.items[0].attributedTitle == nil)
+        #expect(menu.items[0].toolTip == "Desktop 1")
+        #expect(attachmentCount(menu.items[1].attributedTitle) == 1)
+    }
+
+    @Test("the combined style shows no indicator", arguments: SpacePickerEmptyIndicator.allCases)
+    func combinedStyleShowsNoIndicator(indicator: SpacePickerEmptyIndicator) {
+        #expect(MenuBuilder.attributedTitle(for: makeEntry(), style: .both, emptyIndicator: indicator) == nil)
     }
 
     @Test("the none style blanks every row and keeps the name as a tooltip")
     func noneStyleBlanksAllRows() {
         let withIcons = makeEntry(appIcons: [NSImage()])
 
-        let title = MenuBuilder.attributedTitle(for: withIcons, style: SpacePickerStyle.none)
+        let title = MenuBuilder.attributedTitle(for: withIcons, style: .none, emptyIndicator: .text)
         #expect(title?.string.isEmpty == true)
 
         let menu = MenuBuilder.buildSpacePickerMenu(
             entries: [withIcons],
-            style: SpacePickerStyle.none,
+            style: .none,
+            emptyIndicator: .text,
             target: NSObject()
         )
         #expect(menu.items[0].title.isEmpty)
@@ -1322,7 +1356,7 @@ struct SpacePickerTests {
     func overflowAppendsSuffix() {
         let entry = makeEntry(appIcons: [NSImage()], overflowCount: 3)
 
-        let title = MenuBuilder.attributedTitle(for: entry, style: .both)
+        let title = MenuBuilder.attributedTitle(for: entry, style: .both, emptyIndicator: .text)
 
         #expect(title?.string.hasSuffix(" +3") == true)
     }

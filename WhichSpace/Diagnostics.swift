@@ -244,6 +244,7 @@ enum Diagnostics {
             ("Skip empty Spaces (move)", string(store.hotkeysMoveSkipEmptySpaces)),
             ("Skip empty Spaces (send)", string(store.hotkeysSendSkipEmptySpaces)),
             ("Space picker style", store.spacePickerStyle.rawValue),
+            ("Space picker empty indicator", store.spacePickerEmptyIndicator.rawValue),
             ("Nightly updates", string(store.includeNightlyUpdates)),
         ]
     }

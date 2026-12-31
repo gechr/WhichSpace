@@ -572,6 +572,7 @@ enum Localization {
         String.localizedStringWithFormat(String(localized: "label_only_show_displays"), minimum)
     }
 
+    static let labelMissionControl = String(localized: "label_mission_control")
     static let labelMoveWindow = String(localized: "label_move_window")
     static let labelNever = String(localized: "label_never")
     static let labelNone = String(localized: "label_none")
@@ -587,6 +588,7 @@ enum Localization {
     static let labelOutside = String(localized: "label_outside")
     static let labelPickerAppIcons = String(localized: "label_picker_app_icons")
     static let labelPickerEmpty = String(localized: "label_picker_empty")
+    static let labelPickerEmptyIndicator = String(localized: "label_picker_empty_indicator")
     static let labelPickerStyle = String(localized: "label_picker_style")
     static let labelPickerStyleBoth = String(localized: "label_picker_style_both")
     static let labelPickerStyleIcons = String(localized: "label_picker_style_icons")
@@ -715,6 +717,7 @@ enum Localization {
     static let tipNumberingPerDisplay = String(localized: "tip_numbering_per_display")
     static let tipNumberingScreenOrder = String(localized: "tip_numbering_screen_order")
     static let tipPickerAppIcons = String(localized: "tip_picker_app_icons")
+    static let tipPickerEmptyIndicator = String(localized: "tip_picker_empty_indicator")
     static let tipPickerStyle = String(localized: "tip_picker_style")
     static let tipPreserveSystemSpaceNumbers = String(localized: "tip_preserve_system_space_numbers")
     static let tipQuit = String(localized: "tip_quit")

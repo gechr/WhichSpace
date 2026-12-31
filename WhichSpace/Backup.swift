@@ -125,6 +125,7 @@ struct BackupSettings: Codable {
     var shrinkIconToFit: Bool
     var sizeScale: Double
     var soundName: String
+    var spacePickerEmptyIndicator: String?
     var spacePickerMaxAppIcons: Int
     var spacePickerStyle: String?
     /// Present only in backups from versions with the per-display toggle;
@@ -154,7 +155,8 @@ struct BackupSettings: Codable {
         case scrollHapticFeedback, scrollHapticIntensity, scrollSensitivity, scrollWrapAround
         case separatorColor, separatorStyle, showAllDisplays, showAllSpaces, shrinkIconToFit
         case showLabelsInMissionControl
-        case sizeScale, soundName, spacePickerMaxAppIcons, spacePickerStyle, uniqueIconsPerDisplay
+        case sizeScale, soundName, spacePickerEmptyIndicator, spacePickerMaxAppIcons, spacePickerStyle
+        case uniqueIconsPerDisplay
         case verticalScrollEnabled
     }
 
@@ -223,6 +225,7 @@ struct BackupSettings: Codable {
         shrinkIconToFit = try container.decodeIfPresent(Bool.self, forKey: .shrinkIconToFit) ?? false
         sizeScale = try container.decodeIfPresent(Double.self, forKey: .sizeScale) ?? Layout.defaultSizeScale
         soundName = try container.decodeIfPresent(String.self, forKey: .soundName) ?? ""
+        spacePickerEmptyIndicator = try container.decodeIfPresent(String.self, forKey: .spacePickerEmptyIndicator)
         spacePickerMaxAppIcons = try container.decodeIfPresent(Int.self, forKey: .spacePickerMaxAppIcons)
             ?? Layout.defaultSpacePickerMaxAppIcons
         spacePickerStyle = try container.decodeIfPresent(String.self, forKey: .spacePickerStyle)
@@ -276,6 +279,7 @@ struct BackupSettings: Codable {
         shrinkIconToFit: Bool,
         sizeScale: Double,
         soundName: String,
+        spacePickerEmptyIndicator: String?,
         spacePickerMaxAppIcons: Int,
         spacePickerStyle: String?,
         verticalScrollEnabled: Bool
@@ -323,6 +327,7 @@ struct BackupSettings: Codable {
         self.shrinkIconToFit = shrinkIconToFit
         self.sizeScale = sizeScale
         self.soundName = soundName
+        self.spacePickerEmptyIndicator = spacePickerEmptyIndicator
         self.spacePickerMaxAppIcons = spacePickerMaxAppIcons
         self.spacePickerStyle = spacePickerStyle
         self.verticalScrollEnabled = verticalScrollEnabled
@@ -776,6 +781,7 @@ enum BackupManager {
             shrinkIconToFit: store.shrinkIconToFit,
             sizeScale: store.sizeScale,
             soundName: store.soundName,
+            spacePickerEmptyIndicator: store.spacePickerEmptyIndicator.rawValue,
             spacePickerMaxAppIcons: store.spacePickerMaxAppIcons,
             spacePickerStyle: store.spacePickerStyle.rawValue,
             verticalScrollEnabled: store.verticalScrollEnabled
@@ -954,6 +960,8 @@ enum BackupManager {
         store.sizeScale = backup.settings.sizeScale.clamped(to: Layout.sizeScaleRange)
         store.showLabelsInMissionControl = backup.settings.showLabelsInMissionControl
         store.soundName = backup.settings.soundName
+        store.spacePickerEmptyIndicator = backup.settings.spacePickerEmptyIndicator
+            .flatMap { SpacePickerEmptyIndicator(rawValue: $0) } ?? .text
         store.spacePickerMaxAppIcons = backup.settings.spacePickerMaxAppIcons
         store.spacePickerStyle = backup.settings.spacePickerStyle
             .flatMap { SpacePickerStyle(rawValue: $0) } ?? .icons

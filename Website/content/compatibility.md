@@ -62,6 +62,6 @@ Each Display has its own group. Dragging past the divider stops at the edge of t
 
 [Menu bar labels](appearance.md#labels) work on every supported version. On macOS 27 and later, they also appear in Mission Control.
 
-<app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
+<app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Mission Control → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
 
 A Space without a [custom label, symbol or emoji](appearance.md#mission-control) shows its number instead.

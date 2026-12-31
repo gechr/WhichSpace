@@ -125,6 +125,7 @@ enum MenuBuilder {
     static func buildSpacePickerMenu(
         entries: [SpacePickerEntry],
         style: SpacePickerStyle,
+        emptyIndicator: SpacePickerEmptyIndicator,
         target: AnyObject
     ) -> NSMenu {
         let menu = NSMenu()
@@ -140,7 +141,7 @@ enum MenuBuilder {
             item.image = entry.icon
             item.state = entry.isActive ? .on : .off
             item.representedObject = entry
-            if let attributed = attributedTitle(for: entry, style: style) {
+            if let attributed = attributedTitle(for: entry, style: style, emptyIndicator: emptyIndicator) {
                 // AppKit draws the plain title in place of an empty
                 // attributed one, so a blanked row clears the title itself
                 // and keeps the Space name as a tooltip
@@ -149,7 +150,7 @@ enum MenuBuilder {
                     item.toolTip = entry.title
                 } else {
                     item.attributedTitle = attributed
-                    // The "(empty)" placeholder does not name the Space
+                    // The empty Space indicator does not name the Space
                     // either, so those rows keep the tooltip too
                     if entry.appIcons.isEmpty, entry.overflowCount == 0 {
                         item.toolTip = entry.title
@@ -180,8 +181,12 @@ enum MenuBuilder {
     /// The attributed row title carrying the app icons, or nil when the plain
     /// title already says everything: name mode, fullscreen rows, and an
     /// iconless row in the combined style. An empty string blanks the row
-    /// entirely in the none style.
-    static func attributedTitle(for entry: SpacePickerEntry, style: SpacePickerStyle) -> NSAttributedString? {
+    /// entirely, in the none style or for an empty Space with no indicator.
+    static func attributedTitle(
+        for entry: SpacePickerEntry,
+        style: SpacePickerStyle,
+        emptyIndicator: SpacePickerEmptyIndicator
+    ) -> NSAttributedString? {
         if style == .none {
             return NSAttributedString(string: "")
         }
@@ -193,9 +198,9 @@ enum MenuBuilder {
             guard style == .icons else {
                 return nil
             }
-            // Empty Space in icons mode: a dim placeholder in place of icons
+            // Empty Space in icons mode: a dim indicator in place of icons
             return NSAttributedString(
-                string: Localization.labelPickerEmpty,
+                string: emptyIndicator.placeholder,
                 attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
             )
         }

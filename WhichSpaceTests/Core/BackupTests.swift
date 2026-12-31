@@ -981,16 +981,19 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
     }
 
     func testSpacePickerRoundTrip() throws {
+        store.spacePickerEmptyIndicator = .dash
         store.spacePickerMaxAppIcons = 8
         store.spacePickerStyle = .both
 
         let json = try BackupManager.encode(store: store)
         store.resetAll()
+        XCTAssertEqual(store.spacePickerEmptyIndicator, .text)
         XCTAssertEqual(store.spacePickerMaxAppIcons, Layout.defaultSpacePickerMaxAppIcons)
         XCTAssertEqual(store.spacePickerStyle, .icons)
 
         let backup = try BackupManager.decode(jsonString: json)
         BackupManager.apply(backup, to: store)
+        XCTAssertEqual(store.spacePickerEmptyIndicator, .dash)
         XCTAssertEqual(store.spacePickerMaxAppIcons, 8)
         XCTAssertEqual(store.spacePickerStyle, .both)
     }
@@ -1028,6 +1031,25 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         let backup = try BackupManager.decode(jsonString: json)
         BackupManager.apply(backup, to: store)
         XCTAssertFalse(store.showLabelsInMissionControl)
+    }
+
+    func testSpacePickerEmptyIndicatorMissingOrUnknownValueFallsBack() throws {
+        let json = try BackupManager.encode(store: store)
+
+        for value in [nil, "bogus"] {
+            store.spacePickerEmptyIndicator = .dash
+            var object = try XCTUnwrap(
+                JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+            )
+            var settings = try XCTUnwrap(object["settings"] as? [String: Any])
+            settings["spacePickerEmptyIndicator"] = value
+            object["settings"] = settings
+            let mangled = try JSONSerialization.data(withJSONObject: object)
+
+            let backup = try BackupManager.decode(jsonString: XCTUnwrap(String(bytes: mangled, encoding: .utf8)))
+            BackupManager.apply(backup, to: store)
+            XCTAssertEqual(store.spacePickerEmptyIndicator, .text)
+        }
     }
 
     func testSpacePickerStyleUnknownValueFallsBack() throws {

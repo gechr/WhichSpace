@@ -157,6 +157,10 @@ enum KeySpecs {
     static let spaceLabels = TypedKeySpec(name: "spaceLabels", defaultValue: [Int: String]())
     static let spaceLabelStyles = TypedKeySpec(name: "spaceLabelStyles", defaultValue: [Int: IconStyle]())
     static let spaceOrders = TypedKeySpec(name: "spaceOrders", defaultValue: [String: [String]]())
+    static let spacePickerEmptyIndicator = TypedKeySpec(
+        name: "spacePickerEmptyIndicator",
+        defaultValue: SpacePickerEmptyIndicator.text
+    )
     static let spacePickerMaxAppIcons = TypedKeySpec(
         name: "spacePickerMaxAppIcons",
         defaultValue: Layout.defaultSpacePickerMaxAppIcons
@@ -237,6 +241,7 @@ enum KeySpecs {
         spaceLabels,
         spaceLabelStyles,
         spaceOrders,
+        spacePickerEmptyIndicator,
         spacePickerMaxAppIcons,
         spacePickerStyle,
         spaceSkinTones,
@@ -276,6 +281,7 @@ enum KeySpecs {
         showLabelsInMissionControl.name,
         soundName.name,
         spaceOrders.name,
+        spacePickerEmptyIndicator.name,
         spacePickerMaxAppIcons.name,
         spacePickerStyle.name,
         spaceSounds.name,
@@ -793,6 +799,11 @@ final class DefaultsStore {
     var spaceOrders: [String: [String]] {
         get { self[KeySpecs.spaceOrders] }
         set { self[KeySpecs.spaceOrders] = newValue }
+    }
+
+    var spacePickerEmptyIndicator: SpacePickerEmptyIndicator {
+        get { self[KeySpecs.spacePickerEmptyIndicator] }
+        set { self[KeySpecs.spacePickerEmptyIndicator] = newValue }
     }
 
     var spacePickerMaxAppIcons: Int {
