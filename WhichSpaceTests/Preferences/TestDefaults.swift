@@ -265,6 +265,29 @@ struct DefaultsIsolationGuardTests {
         #expect(legacy.suite.persistentDomain(forName: legacy.suiteName)?["hideSingleSpace"] == nil)
     }
 
+    @Test(
+        "a Space picker limit of zero migrates to a style without app icons",
+        arguments: [(nil, .name), (.both, .name), (SpacePickerStyle.none, .none)]
+        as [(SpacePickerStyle?, SpacePickerStyle)]
+    )
+    func migrateSpacePickerWithoutAppIcons(saved: SpacePickerStyle?, expected: SpacePickerStyle) {
+        let legacy = TestSuiteFactory.createSuite()
+        defer { TestSuiteFactory.destroySuite(legacy) }
+        legacy.suite.set(0, forKey: "spacePickerMaxAppIcons")
+        if let saved {
+            legacy.suite.set(saved.rawValue, forKey: "spacePickerStyle")
+        }
+
+        let migrated = DefaultsStore(suite: legacy.suite, domainName: legacy.suiteName)
+        #expect(migrated.spacePickerStyle == expected)
+        #expect(migrated.spacePickerMaxAppIcons == Layout.defaultSpacePickerMaxAppIcons)
+
+        // A style chosen later survives the next launch
+        migrated.spacePickerStyle = .icons
+        let reopened = DefaultsStore(suite: legacy.suite, domainName: legacy.suiteName)
+        #expect(reopened.spacePickerStyle == .icons)
+    }
+
     /// Verifies that KeySpecs matches Defaults.Keys definitions.
     @Test("KeySpecs.allKeyNames matches Defaults.Keys")
     func keySpecsMatchDefaultsKeys() {

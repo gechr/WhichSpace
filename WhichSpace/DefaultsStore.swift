@@ -355,6 +355,24 @@ final class DefaultsStore {
     init(suite: UserDefaults, domainName: String? = Bundle.main.bundleIdentifier) {
         self.suite = suite
         migrateLegacyPreferences(in: domainName)
+        migrateSpacePickerWithoutAppIcons(in: domainName)
+    }
+
+    private func migrateSpacePickerWithoutAppIcons(in domainName: String?) {
+        let name = KeySpecs.spacePickerMaxAppIcons.name
+        guard let domainName, let saved = suite.persistentDomain(forName: domainName),
+              (saved[name] as? NSNumber)?.intValue == 0
+        else { return }
+
+        restoreSpacePicker(style: spacePickerStyle, maxAppIcons: 0)
+    }
+
+    /// Applies a saved style and cap, reading a cap of 0 as a style without
+    /// app icons.
+    func restoreSpacePicker(style: SpacePickerStyle, maxAppIcons: Int) {
+        let iconsOff = maxAppIcons == 0
+        spacePickerStyle = iconsOff && style.showsAppIcons ? .name : style
+        spacePickerMaxAppIcons = iconsOff ? Layout.defaultSpacePickerMaxAppIcons : maxAppIcons
     }
 
     private func migrateLegacyPreferences(in domainName: String?) {
@@ -807,7 +825,7 @@ final class DefaultsStore {
     }
 
     var spacePickerMaxAppIcons: Int {
-        get { self[KeySpecs.spacePickerMaxAppIcons] }
+        get { self[KeySpecs.spacePickerMaxAppIcons].clamped(to: Layout.spacePickerMaxAppIconsRange) }
         set { self[KeySpecs.spacePickerMaxAppIcons] = newValue.clamped(to: Layout.spacePickerMaxAppIconsRange) }
     }
 

@@ -2,8 +2,9 @@ import AppKit
 import SwiftUI
 
 /// The Menu Bar settings pane: which Spaces appear in the status item, how
-/// each icon is drawn, and how the item as a whole behaves. Container-agnostic
-/// - it knows nothing about the window chrome hosting it.
+/// each icon is drawn, how the item as a whole behaves, and what its Space
+/// picker lists. Container-agnostic - it knows nothing about the window chrome
+/// hosting it.
 ///
 /// The sections are ordered so that a row always appears below the toggles
 /// that gate it. Both visibility masters lead the pane, which puts the rows
@@ -18,6 +19,7 @@ struct MenuBarPane: View {
             spacesSection
             appearanceSection
             behaviorSection
+            spacePickerSection
         }
     }
 
@@ -193,51 +195,59 @@ struct MenuBarPane: View {
                 subtitle: Localization.tipKeepOneIconVisible,
                 anchor: .keepOneIconVisible
             )
+        }
+    }
+
+    // MARK: - Space Picker
+
+    /// What the left-click picker menu lists for each Space. The menu mostly
+    /// appears in single-icon mode, so the rows fade while the bar shows every
+    /// Space. They stay live because a shrunken icon opens the picker too.
+    private var spacePickerSection: some View {
+        SettingsSection(Localization.labelSpacePicker) {
+            spacePickerStyleRow
             SettingsRowDivider()
             SettingsSliderRow(
                 title: Localization.labelPickerAppIcons,
                 value: integerBinding(\.spacePickerMaxAppIcons),
-                range: 0 ... Double(Layout.spacePickerMaxAppIconsRange.upperBound),
+                range: Double(Layout.spacePickerMaxAppIconsRange.lowerBound)
+                    ... Double(Layout.spacePickerMaxAppIconsRange.upperBound),
                 step: 1,
                 defaultValue: Double(Layout.defaultSpacePickerMaxAppIcons),
                 icon: "app.badge",
-                // The picker menu only appears in single-icon mode, so the
-                // rows fade while the bar shows every Space
+                indented: true,
+                disabled: !model.value(\.spacePickerStyle).showsAppIcons,
                 dimmed: !showsCurrentSpaceOnly,
                 subtitle: Localization.tipPickerAppIcons,
                 anchor: .spacePickerIcons,
                 // Explicit so the trailing closure reads as the formatter
                 // rather than the parser
                 valueParser: SettingsSliderRow.parseNumber
-            ) { $0 == 0 ? Localization.labelOff : String(Int($0)) }
-            SettingsRowDivider()
-            spacePickerStyleRow
+            ) { String(Int($0)) }
             SettingsRowDivider()
             spacePickerEmptyIndicatorRow
         }
     }
 
-    /// What each picker row shows beside its Space icon, nested under the
-    /// slider that decides whether app icons appear at all.
+    /// What each Space shows beside its icon, which decides whether the rows
+    /// nested under it apply.
     private var spacePickerStyleRow: some View {
         let dimmed = !showsCurrentSpaceOnly
-            || (model.value(\.spacePickerMaxAppIcons) == 0 && model.value(\.spacePickerStyle) != SpacePickerStyle.none)
         return SettingsRow(
             icon: "list.bullet.rectangle",
             subtitle: Localization.tipPickerStyle,
             dimmed: dimmed,
-            indented: true,
             anchor: .spacePickerStyle
         ) {
             Text(Localization.labelPickerStyle)
                 .foregroundStyle(dimmed ? .tertiary : .primary)
         } control: {
             Picker(Localization.labelPickerStyle, selection: model.binding(\.spacePickerStyle)) {
-                Text(SpacePickerStyle.none.localizedName).tag(SpacePickerStyle.none)
-                Divider()
                 ForEach(SpacePickerStyle.allCases.filter { $0 != .none }, id: \.self) { style in
                     Text(style.localizedName).tag(style)
                 }
+                Divider()
+                Text(SpacePickerStyle.none.localizedName).tag(SpacePickerStyle.none)
             }
             .pickerStyle(.menu)
             .labelsHidden()
@@ -248,18 +258,18 @@ struct MenuBarPane: View {
     /// What an empty Space shows in place of app icons, so it applies only
     /// while the picker rows show app icons alone.
     private var spacePickerEmptyIndicatorRow: some View {
-        let disabled = !showsCurrentSpaceOnly
-            || model.value(\.spacePickerMaxAppIcons) == 0
-            || model.value(\.spacePickerStyle) != .icons
+        let disabled = model.value(\.spacePickerStyle) != .icons
+        let dimmed = !showsCurrentSpaceOnly
         return SettingsRow(
             icon: "square.dashed",
             subtitle: Localization.tipPickerEmptyIndicator,
             disabled: disabled,
+            dimmed: dimmed,
             indented: true,
             anchor: .spacePickerEmptyIndicator
         ) {
             Text(Localization.labelPickerEmptyIndicator)
-                .foregroundStyle(disabled ? .tertiary : .primary)
+                .foregroundStyle(disabled || dimmed ? .tertiary : .primary)
         } control: {
             Picker(Localization.labelPickerEmptyIndicator, selection: model.binding(\.spacePickerEmptyIndicator)) {
                 ForEach(SpacePickerEmptyIndicator.allCases.filter { $0 != .none }, id: \.self) { indicator in
@@ -373,13 +383,13 @@ struct MenuBarPane: View {
                 .foregroundStyle(disabled ? .tertiary : .primary)
         } control: {
             Picker(Localization.labelSeparatorStyle, selection: model.binding(\.separatorStyle)) {
-                // Drawing nothing is set apart from the glyphs that draw
-                // something, the same way the sound picker sets None apart
-                Text(SeparatorStyle.blank.localizedName).tag(SeparatorStyle.blank)
-                Divider()
                 ForEach(SeparatorStyle.allCases.filter { $0 != .blank }, id: \.self) { style in
                     Text("\(style.pickerGlyph)  \(style.localizedName)").tag(style)
                 }
+                // Drawing nothing is set apart from the glyphs that draw
+                // something
+                Divider()
+                Text(SeparatorStyle.blank.localizedName).tag(SeparatorStyle.blank)
             }
             .pickerStyle(.menu)
             .labelsHidden()

@@ -206,8 +206,8 @@ enum Layout {
     /// Space picker menu app icons
     /// App icons shown per picker row before the list is truncated
     static let defaultSpacePickerMaxAppIcons = 5
-    /// Slider bounds, where 0 hides the app icons entirely
-    static let spacePickerMaxAppIconsRange = 0 ... 10
+    /// Slider bounds for the app icons shown per picker row
+    static let spacePickerMaxAppIconsRange = 1 ... 10
     /// Point size of the app icons embedded in picker menu item titles
     static let spacePickerAppIconSize = 16.0
 
@@ -613,6 +613,7 @@ enum Localization {
     static let labelSeparatorSlash = String(localized: "label_separator_slash")
     static let labelSeparatorStyle = String(localized: "label_separator_style")
     static let labelSpaceNumber = String(localized: "label_space_number")
+    static let labelSpacePicker = String(localized: "label_space_picker")
     static let labelSpaces = String(localized: "label_spaces")
     static let labelSwitch = String(localized: "label_switch")
     static let labelSymbol = String(localized: "label_symbol")

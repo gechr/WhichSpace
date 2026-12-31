@@ -53742,13 +53742,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Icons"
+            "value" : "App icons"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Icons"
+            "value" : "App icons"
           }
         },
         "es" : {
@@ -53796,7 +53796,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikon Aplikasi"
+            "value" : "Ikon aplikasi"
           }
         },
         "it" : {
@@ -53826,7 +53826,7 @@
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikon Aplikasi"
+            "value" : "Ikon aplikasi"
           }
         },
         "nb" : {
@@ -53916,7 +53916,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulama Simgeleri"
+            "value" : "Uygulama simgeleri"
           }
         },
         "uk" : {
@@ -54486,259 +54486,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمط قائمة الاختيار"
+            "value" : "النمط"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стил на менюто за избор"
+            "value" : "Стил"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estil del menú de selecció"
+            "value" : "Estil"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styl nabídky výběru"
+            "value" : "Styl"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valgmenuens stil"
+            "value" : "Format"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil des Auswahlmenüs"
+            "value" : "Stil"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στιλ μενού επιλογής"
+            "value" : "Στιλ"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Picker Style"
+            "value" : "Style"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Picker Style"
+            "value" : "Style"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo del menú de selección"
+            "value" : "Estilo"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سبک انتخابگر"
+            "value" : "سبک"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valintavalikon tyyli"
+            "value" : "Tyyli"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Style du menu de sélection"
+            "value" : "Style"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "סגנון תפריט הבחירה"
+            "value" : "סגנון"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चुनने वाले मेनू की शैली"
+            "value" : "शैली"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Választómenü stílusa"
+            "value" : "Stílus"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gaya Menu Pemilih"
+            "value" : "Gaya"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile del menu di selezione"
+            "value" : "Stile"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択メニューのスタイル"
+            "value" : "スタイル"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택 메뉴 스타일"
+            "value" : "스타일"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стил на менито за избор"
+            "value" : "Стил"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gaya Menu Pemilih"
+            "value" : "Gaya"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil for valgmenyen"
+            "value" : "Stil"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stijl van keuzemenu"
+            "value" : "Stijl"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil for valmenyen"
+            "value" : "Stil"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چوݨ مینیو دا انداز"
+            "value" : "انداز"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styl menu wyboru"
+            "value" : "Styl"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "د ټاکلو د مېنو بڼه"
+            "value" : "بڼه"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo do menu de seleção"
+            "value" : "Estilo"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo do menu de seleção"
+            "value" : "Estilo"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stilul meniului de selectare"
+            "value" : "Stil"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стиль меню выбора"
+            "value" : "Стиль"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Štýl ponuky výberu"
+            "value" : "Štýl"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil menija za izbor"
+            "value" : "Stil"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valmenyns stil"
+            "value" : "Stil"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สไตล์เมนูเลือก"
+            "value" : "สไตล์"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçim Menüsü Stili"
+            "value" : "Stil"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стиль меню вибору"
+            "value" : "Стиль"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتخب کرنے کے مینو کا انداز"
+            "value" : "انداز"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kiểu menu chọn"
+            "value" : "Kiểu"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择菜单样式"
+            "value" : "样式"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇選單樣式"
+            "value" : "樣式"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇器樣式"
+            "value" : "樣式"
           }
         }
       }
@@ -60503,6 +60503,268 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空間 %lld"
+          }
+        }
+      }
+    },
+    "label_space_picker" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منتقي المساحات"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избор на Пространство"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selector de Spaces"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výběr Plochy"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-vælger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-Auswahl"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλογέας Space"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space Picker"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space Picker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selector de Spaces"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتخابگر فضا"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilan valitsin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélecteur de Spaces"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בורר Spaces"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space चयनिका"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces-íróasztal-választó"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemilih Space"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selettore Spazi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作スペースピッカー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space 선택기"
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избор на Простор"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemilih Space"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-velger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-kiezer"
+          }
+        },
+        "nn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-veljar"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سپیس دی چوݨ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybór Przestrzeni"
+          }
+        },
+        "ps" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "د سپېس ټاکونکی"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seletor de Spaces"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seletor de Spaces"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selector de Spaces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбор Пространства"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výber Space"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbor Prostora"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space-väljare"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตัวเลือก Space"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces Alanı seçicisi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибір Space"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسپیس کا انتخاب"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ chọn Space"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间选择器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間選擇器"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間選擇器"
           }
         }
       }
@@ -91183,259 +91445,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عدد أيقونات التطبيقات المعروضة لكل مساحة"
+            "value" : "الحد الأقصى للعدد المعروض لكل مساحة"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Брой икони на приложения за всяко Пространство"
+            "value" : "Максимален брой за всяко Пространство"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre d'icones d'aplicacions per Space"
+            "value" : "Nombre màxim que es mostra per a cada Space"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Počet ikon aplikací u každé Plochy"
+            "value" : "Maximální počet zobrazený u každé Plochy"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antal app-ikoner pr. Space"
+            "value" : "Maksimalt antal, der vises for hvert Space"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anzahl der App-Icons pro Space"
+            "value" : "Maximale Anzahl pro Space"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αριθμός εικονιδίων εφαρμογών ανά Space"
+            "value" : "Μέγιστος αριθμός που εμφανίζεται για κάθε Space"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Number of app icons to show per Space"
+            "value" : "Maximum number to show for each Space"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Number of app icons to show per Space"
+            "value" : "Maximum number to show for each Space"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Número de iconos de aplicaciones por Space"
+            "value" : "Número máximo que se muestra para cada Space"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعداد آیکون‌های برنامه که در هر فضا نمایش داده می‌شوند"
+            "value" : "حداکثر تعداد برای نمایش در هر فضا"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sovelluskuvakkeiden määrä Tilaa kohden"
+            "value" : "Kunkin Tilan kohdalla näytettävien kuvakkeiden enimmäismäärä"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre d'icônes d'applications par Space"
+            "value" : "Nombre maximum à afficher pour chaque Space"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מספר סמלי היישומים לכל Space"
+            "value" : "המספר המרבי להצגה עבור כל Space"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रति Space दिखाए जाने वाले ऐप आइकन की संख्या"
+            "value" : "हर Space के लिए दिखाई जाने वाली अधिकतम संख्या"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spaces-íróasztalonként megjelenő alkalmazásikonok száma"
+            "value" : "Legfeljebb ennyi jelenik meg Spaces-íróasztalonként"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumlah ikon aplikasi per Space"
+            "value" : "Jumlah maksimum yang ditampilkan untuk setiap Space"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numero di icone delle app per Spazio"
+            "value" : "Numero massimo da mostrare per ogni Spazio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "操作スペースごとに表示するアプリアイコンの数"
+            "value" : "操作スペースごとに表示する最大数"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space당 표시할 앱 아이콘 수"
+            "value" : "각 Space에 표시할 최대 개수"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Број на икони на апликации по Простор"
+            "value" : "Максимален број за секој Простор"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bilangan ikon aplikasi bagi setiap Space"
+            "value" : "Bilangan maksimum untuk ditunjukkan bagi setiap Space"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antall appikoner per Space"
+            "value" : "Maksimalt antall som vises for hvert Space"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aantal app-pictogrammen per Space"
+            "value" : "Maximumaantal appsymbolen per Space"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tal på programikon per Space"
+            "value" : "Høgste tal som blir vist for kvar Space"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ہر سپیس لئی وکھائے جاݨ والے ایپ آئیکن دی گݨتی"
+            "value" : "ہر سپیس لئی وکھائی جاݨ والی ودھ توں ودھ گݨتی"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba ikon aplikacji na Przestrzeń"
+            "value" : "Maksymalna liczba wyświetlana dla każdej Przestrzeni"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "د هر سپېس لپاره د اپلېکېشن د نښو شمېر"
+            "value" : "د هر سپېس لپاره د ښودلو تر ټولو زیات شمېر"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Número de ícones de aplicações por Space"
+            "value" : "Número máximo a mostrar para cada Space"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Número de ícones de aplicativos por Space"
+            "value" : "Número máximo a mostrar para cada Space"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numărul de pictograme de aplicații pentru fiecare Space"
+            "value" : "Numărul maxim afișat pentru fiecare Space"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Количество значков приложений для каждого Пространства"
+            "value" : "Максимальное количество для каждого Пространства"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Počet ikon aplikácií na Space"
+            "value" : "Maximálny počet zobrazený pre každý Space"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broj ikona aplikacija po Prostoru"
+            "value" : "Najveći broj koji se prikazuje za svaki Prostor"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antal appikoner per Space"
+            "value" : "Högsta antal som visas för varje Space"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "จำนวนไอคอนแอปที่แสดงต่อ Space"
+            "value" : "จำนวนสูงสุดที่แสดงสำหรับแต่ละ Space"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her Spaces Alanı için gösterilecek uygulama simgesi sayısı"
+            "value" : "Her Spaces Alanı için gösterilecek en fazla simge sayısı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кількість значків застосунків на Space"
+            "value" : "Максимальна кількість для кожного Space"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ہر اسپیس کے لیے دکھائے جانے والے ایپ آئیکن کی تعداد"
+            "value" : "ہر اسپیس کے لیے دکھائی جانے والی زیادہ سے زیادہ تعداد"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Số biểu tượng ứng dụng hiển thị trên mỗi Space"
+            "value" : "Số lượng tối đa hiển thị cho mỗi Space"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每个空间显示的应用图标数量"
+            "value" : "每个空间显示的最大数量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個空間顯示的應用程式圖示數量"
+            "value" : "每個空間顯示的最大數量"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個空間顯示的應用程式圖示數量"
+            "value" : "每個空間顯示的數量上限"
           }
         }
       }
@@ -91445,259 +91707,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما تعرضه قائمة الاختيار للمساحات الفارغة"
+            "value" : "ما يُعرض لمساحة لا تحتوي على تطبيقات"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какво показва менюто за избор за празните Пространства"
+            "value" : "Какво да се показва за Пространство без приложения"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Què mostra el menú de selecció per als Spaces buits"
+            "value" : "Què es mostra per a un Space sense apps"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co zobrazuje nabídka výběru u prázdných Ploch"
+            "value" : "Co zobrazit u Plochy bez aplikací"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvad valgmenuen viser for tomme Spaces"
+            "value" : "Hvad der vises for et Space uden apps"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was das Auswahlmenü für leere Spaces anzeigt"
+            "value" : "Was für einen Space ohne Apps angezeigt wird"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι εμφανίζει το μενού επιλογής για άδεια Spaces"
+            "value" : "Τι εμφανίζεται για ένα Space χωρίς εφαρμογές"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the picker shows for empty Spaces"
+            "value" : "What to show for a Space with no apps"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the picker shows for empty Spaces"
+            "value" : "What to show for a Space with no apps"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué muestra el menú de selección para los Spaces vacíos"
+            "value" : "Qué mostrar para un Space sin apps"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آنچه منوی انتخاب برای فضاهای خالی نمایش می‌دهد"
+            "value" : "آنچه برای فضای بدون برنامه نمایش داده می‌شود"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitä valintavalikko näyttää tyhjien Tilojen kohdalla"
+            "value" : "Mitä näytetään Tilasta, jossa ei ole appeja"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qu'affiche le menu de sélection pour les Spaces vides"
+            "value" : "Ce qui s'affiche pour un Space sans app"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מה מציג תפריט הבחירה עבור Spaces ריקים"
+            "value" : "מה להציג עבור Space ללא יישומים"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चुनने वाला मेनू खाली Spaces के लिए क्या दिखाता है"
+            "value" : "बिना ऐप वाले Space के लिए क्या दिखाएँ"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit mutat a választómenü az üres Spaces-íróasztaloknál"
+            "value" : "Mi jelenjen meg az app nélküli Spaces-íróasztaloknál"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yang ditampilkan menu pemilih untuk Space kosong"
+            "value" : "Yang ditampilkan untuk Space tanpa app"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa mostra il menu di selezione per gli Spazi vuoti"
+            "value" : "Cosa mostrare per uno Spazio senza app"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択メニューで空の操作スペースに表示する内容"
+            "value" : "アプリのない操作スペースに表示する内容"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택 메뉴에서 빈 Spaces에 표시할 내용"
+            "value" : "앱이 없는 Space에 표시할 내용"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Што прикажува менито за избор за празните Простори"
+            "value" : "Што да се прикаже за Простор без апликации"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa yang ditunjukkan menu pemilih untuk Spaces kosong"
+            "value" : "Apa yang ditunjukkan untuk Space tanpa app"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hva valgmenyen viser for tomme Spaces"
+            "value" : "Hva som vises for et Space uten apper"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat het keuzemenu toont voor lege Spaces"
+            "value" : "Wat er voor een Space zonder apps wordt getoond"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kva valmenyen viser for tomme Spaces"
+            "value" : "Kva som blir vist for ein Space utan appar"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چوݨ مینیو خالی سپیسز لئی کیہ وکھاندا اے"
+            "value" : "بغیر ایپاں والے سپیس لئی کیہ وکھاݨا اے"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co pokazuje menu wyboru dla pustych Przestrzeni"
+            "value" : "Co pokazywać dla Przestrzeni bez aplikacji"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "د ټاکلو مېنو د خالي سپېسونو لپاره څه ښيي"
+            "value" : "د بې اپلېکېشنه سپېس لپاره څه ښودل کېږي"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que o menu de seleção mostra para Spaces vazios"
+            "value" : "O que mostrar para um Space sem aplicações"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que o menu de seleção mostra para Spaces vazios"
+            "value" : "O que mostrar para um Space sem apps"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce afișează meniul de selectare pentru Spaces goale"
+            "value" : "Ce se afișează pentru un Space fără aplicații"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что показывает меню выбора для пустых Пространств"
+            "value" : "Что показывать для Пространства без приложений"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čo zobrazuje ponuka výberu pre prázdne Spaces"
+            "value" : "Čo zobraziť pre Space bez apiek"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šta meni za izbor prikazuje za prazne Prostore"
+            "value" : "Šta prikazati za Prostor bez aplikacija"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vad valmenyn visar för tomma Spaces"
+            "value" : "Vad som visas för ett Space utan appar"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งที่เมนูเลือกแสดงสำหรับ Space ว่าง"
+            "value" : "สิ่งที่จะแสดงสำหรับ Space ที่ไม่มีแอป"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçim menüsünün boş Spaces Alanları için ne göstereceği"
+            "value" : "Uygulama olmayan bir Spaces Alanı için ne gösterileceği"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що показує меню вибору для порожніх Spaces"
+            "value" : "Що показувати для Space без програм"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتخب کرنے کا مینو خالی اسپیسز کے لیے کیا دکھاتا ہے"
+            "value" : "بغیر ایپس والے اسپیس کے لیے کیا دکھانا ہے"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nội dung menu chọn hiển thị cho Spaces trống"
+            "value" : "Nội dung hiển thị cho Space không có ứng dụng"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择菜单中为空白空间显示的内容"
+            "value" : "没有 App 的空间显示的内容"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇選單中為空白空間顯示的內容"
+            "value" : "沒有 App 的空間顯示的內容"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇選單中為空白空間顯示的內容"
+            "value" : "沒有 App 的空間顯示的內容"
           }
         }
       }
@@ -91707,259 +91969,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما يعرضه كل صف في قائمة الاختيار"
+            "value" : "ما تعرضه كل مساحة في القائمة"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какво показва всеки ред в менюто за избор"
+            "value" : "Какво показва всяко Пространство в списъка"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Què mostra cada fila del menú de selecció"
+            "value" : "Què mostra cada Space a la llista"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co zobrazuje každý řádek nabídky výběru"
+            "value" : "Co se v seznamu zobrazuje u každé Plochy"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvad hver række i valgmenuen viser"
+            "value" : "Hvad hvert Space viser på listen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was jede Zeile des Auswahlmenüs anzeigt"
+            "value" : "Was jeder Space in der Liste anzeigt"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι εμφανίζει κάθε σειρά του μενού επιλογής"
+            "value" : "Τι εμφανίζει κάθε Space στη λίστα"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What each picker row shows"
+            "value" : "What each Space shows in the list"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What each picker row shows"
+            "value" : "What each Space shows in the list"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué muestra cada fila del menú de selección"
+            "value" : "Qué muestra cada Space en la lista"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آنچه هر ردیف منوی انتخاب نمایش می‌دهد"
+            "value" : "آنچه هر فضا در فهرست نمایش می‌دهد"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitä valintavalikon kukin rivi näyttää"
+            "value" : "Mitä kustakin Tilasta näytetään luettelossa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qu'affiche chaque ligne du menu de sélection"
+            "value" : "Ce que chaque Space affiche dans la liste"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מה מציגה כל שורה בתפריט הבחירה"
+            "value" : "מה כל Space מציג ברשימה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चुनने वाले मेनू की हर पंक्ति क्या दिखाती है"
+            "value" : "सूची में हर Space क्या दिखाता है"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit mutat a választómenü minden sora"
+            "value" : "Mi jelenjen meg az egyes Spaces-íróasztaloknál a listában"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yang ditampilkan setiap baris menu pemilih"
+            "value" : "Yang ditampilkan setiap Space dalam daftar"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa mostra ogni riga del menu di selezione"
+            "value" : "Cosa mostra ogni Spazio nell'elenco"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択メニューの各行に表示する内容"
+            "value" : "リストで各操作スペースに表示する内容"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택 메뉴의 각 행에 표시할 내용"
+            "value" : "목록에서 각 Space에 표시할 내용"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Што прикажува секој ред од менито за избор"
+            "value" : "Што прикажува секој Простор во списокот"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa yang ditunjukkan setiap baris menu pemilih"
+            "value" : "Apa yang ditunjukkan setiap Space dalam senarai"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hva hver rad i valgmenyen viser"
+            "value" : "Hva hvert Space viser i listen"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat elke rij in het keuzemenu toont"
+            "value" : "Wat elke Space in de lijst toont"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kva kvar rad i valmenyen viser"
+            "value" : "Kva kvar Space viser i lista"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چوݨ مینیو دی ہر قطار کیہ وکھاندی اے"
+            "value" : "لسٹ وچ ہر سپیس کیہ وکھاندا اے"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co pokazuje każdy wiersz menu wyboru"
+            "value" : "Co pokazuje każda Przestrzeń na liście"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "د ټاکونکي هره کرښه څه ښيي"
+            "value" : "هر سپېس په لېست کې څه ښيي"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que cada linha do menu de seleção mostra"
+            "value" : "O que cada Space mostra na lista"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que cada linha do menu de seleção mostra"
+            "value" : "O que cada Space mostra na lista"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce afișează fiecare rând din meniul de selectare"
+            "value" : "Ce afișează fiecare Space în listă"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что показывает каждая строка меню выбора"
+            "value" : "Что показывает каждое Пространство в списке"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čo zobrazuje každý riadok ponuky výberu"
+            "value" : "Čo zobrazuje každý Space v zozname"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šta prikazuje svaki red menija za izbor"
+            "value" : "Šta svaki Prostor prikazuje na spisku"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vad varje rad i valmenyn visar"
+            "value" : "Vad varje Space visar i listan"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งที่แต่ละแถวในเมนูเลือกแสดง"
+            "value" : "สิ่งที่แต่ละ Space แสดงในรายการ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçim menüsündeki her satırın ne göstereceği"
+            "value" : "Listede her Spaces Alanının ne göstereceği"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що показує кожен рядок меню вибору"
+            "value" : "Що показує кожен Space у списку"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتخب کرنے کے مینو کی ہر قطار کیا دکھاتی ہے"
+            "value" : "فہرست میں ہر اسپیس کیا دکھاتا ہے"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nội dung hiển thị trên mỗi hàng của menu chọn"
+            "value" : "Nội dung mỗi Space hiển thị trong danh sách"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择菜单每行显示的内容"
+            "value" : "列表中每个空间显示的内容"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇選單每列顯示的內容"
+            "value" : "列表中每個空間顯示的內容"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇選單每列顯示的內容"
+            "value" : "列表中每個空間顯示的內容"
           }
         }
       }

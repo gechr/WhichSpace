@@ -24,9 +24,9 @@ When the menu bar shows only the Space you're on, left-click it to list every Sp
 
 Each Space has the icons of the apps open on it, so you can see what is where. You can change what the list shows:
 
-- <app-ui to="menubar/space-picker-icons">Menu Bar → Behavior → App Icons</app-ui> sets how many apps to show for each Space
-- <app-ui to="menubar/space-picker-style">Menu Bar → Behavior → Picker Style</app-ui> shows app icons, names, both or neither
-- <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.8.1">Menu Bar → Behavior → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
+- <app-ui to="menubar/space-picker-style">Menu Bar → Space Picker → Style</app-ui> shows app icons, names, both or neither
+- <app-ui to="menubar/space-picker-icons">Menu Bar → Space Picker → App icons</app-ui> sets how many app icons to show for each Space
+- <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.8.1">Menu Bar → Space Picker → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
 
 ## Hide a Space
 

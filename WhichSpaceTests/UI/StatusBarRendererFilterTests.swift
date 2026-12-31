@@ -1154,16 +1154,15 @@ struct SpacePickerTests {
         #expect(StatusBarRenderer.mainBundleID(forHelper: helper, among: []) == nil)
     }
 
-    @Test("a cap of zero and name mode both skip the window scan")
-    func capZeroAndNameModeSkipScan() {
+    @Test("styles without app icons skip the window scan")
+    func stylesWithoutAppIconsSkipScan() {
         stub.windowOwnerPIDsMap = [100: [1]]
         let appState = makeAppState(spaces: [(id: 100, isFullscreen: false)], activeSpaceID: 100)
 
-        store.spacePickerMaxAppIcons = 0
+        store.spacePickerStyle = .none
         _ = appState.spacePickerEntries()
         #expect(stub.windowOwnerPIDsCallCount == 0)
 
-        store.spacePickerMaxAppIcons = 5
         store.spacePickerStyle = .name
         _ = appState.spacePickerEntries()
         #expect(stub.windowOwnerPIDsCallCount == 0)

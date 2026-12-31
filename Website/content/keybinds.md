@@ -53,8 +53,8 @@ While <app-ui>Move</app-ui> follows the window there:
 
 <div class="actions green">
 
-| Shortcut                                                                           | What it does                    |
-| ---------------------------------------------------------------------------------- | ------------------------------- |
+| Shortcut                                                                         | What it does                    |
+| -------------------------------------------------------------------------------- | ------------------------------- |
 | [**Desktop 1, 2, 3…**](whichspace://settings/keyboard?highlight=numbered-spaces) | Switch straight to that Desktop |
 
 </div>

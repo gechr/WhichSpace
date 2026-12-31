@@ -370,8 +370,8 @@ final class StatusBarRenderer {
             includeHidden: true
         )
         let cap = store.spacePickerMaxAppIcons
-        // Name mode and a cap of 0 both leave nothing to scan for
-        let wantsIcons = cap > 0 && store.spacePickerStyle != .name
+        // The other styles leave nothing to scan for
+        let wantsIcons = store.spacePickerStyle.showsAppIcons
         var ownersBySpace: [Int: [pid_t]] = [:]
         if wantsIcons {
             let regularSpaceIDs = renderedIcons.filter { !$0.slot.isFullscreen }.map(\.slot.spaceID)

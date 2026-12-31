@@ -162,6 +162,10 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
     /// The name followed by the app icons
     case both
 
+    var showsAppIcons: Bool {
+        self == .icons || self == .both
+    }
+
     /// The localized name shown in the settings dropdown.
     var localizedName: String {
         switch self {

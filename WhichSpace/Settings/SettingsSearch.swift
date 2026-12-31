@@ -361,22 +361,22 @@ enum SettingsSearchIndex {
             keywords: [.display, .icon, .hide]
         ),
         SettingsSearchEntry(
-            anchor: .spacePickerIcons,
-            section: Localization.labelBehavior,
-            title: Localization.labelPickerAppIcons,
-            subtitle: Localization.tipPickerAppIcons,
-            keywords: [.icon, .space, .window]
-        ),
-        SettingsSearchEntry(
             anchor: .spacePickerStyle,
-            section: Localization.labelBehavior,
+            section: Localization.labelSpacePicker,
             title: Localization.labelPickerStyle,
             subtitle: Localization.tipPickerStyle,
             keywords: [.icon, .space]
         ),
         SettingsSearchEntry(
+            anchor: .spacePickerIcons,
+            section: Localization.labelSpacePicker,
+            title: Localization.labelPickerAppIcons,
+            subtitle: Localization.tipPickerAppIcons,
+            keywords: [.icon, .space, .window]
+        ),
+        SettingsSearchEntry(
             anchor: .spacePickerEmptyIndicator,
-            section: Localization.labelBehavior,
+            section: Localization.labelSpacePicker,
             title: Localization.labelPickerEmptyIndicator,
             subtitle: Localization.tipPickerEmptyIndicator,
             keywords: [.icon, .space, .window]

@@ -998,6 +998,28 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         XCTAssertEqual(store.spacePickerStyle, .both)
     }
 
+    func testSpacePickerWithoutAppIconsRestoresAsName() throws {
+        let json = try BackupManager.encode(store: store)
+
+        for (saved, expected) in [
+            ("icons", SpacePickerStyle.name), ("both", .name), ("name", .name), ("none", .none),
+        ] {
+            var object = try XCTUnwrap(
+                JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+            )
+            var settings = try XCTUnwrap(object["settings"] as? [String: Any])
+            settings["spacePickerMaxAppIcons"] = 0
+            settings["spacePickerStyle"] = saved
+            object["settings"] = settings
+            let mangled = try JSONSerialization.data(withJSONObject: object)
+
+            let backup = try BackupManager.decode(jsonString: XCTUnwrap(String(bytes: mangled, encoding: .utf8)))
+            BackupManager.apply(backup, to: store)
+            XCTAssertEqual(store.spacePickerStyle, expected)
+            XCTAssertEqual(store.spacePickerMaxAppIcons, Layout.defaultSpacePickerMaxAppIcons)
+        }
+    }
+
     func testClickActionsRoundTrip() throws {
         store.leftClickAction = .closeSpace
         store.rightClickAction = .missionControl

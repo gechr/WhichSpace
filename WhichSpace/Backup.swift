@@ -962,9 +962,10 @@ enum BackupManager {
         store.soundName = backup.settings.soundName
         store.spacePickerEmptyIndicator = backup.settings.spacePickerEmptyIndicator
             .flatMap { SpacePickerEmptyIndicator(rawValue: $0) } ?? .text
-        store.spacePickerMaxAppIcons = backup.settings.spacePickerMaxAppIcons
-        store.spacePickerStyle = backup.settings.spacePickerStyle
-            .flatMap { SpacePickerStyle(rawValue: $0) } ?? .icons
+        store.restoreSpacePicker(
+            style: backup.settings.spacePickerStyle.flatMap { SpacePickerStyle(rawValue: $0) } ?? .icons,
+            maxAppIcons: backup.settings.spacePickerMaxAppIcons
+        )
         store.verticalScrollEnabled = backup.settings.verticalScrollEnabled
 
         // Apply shared space preferences

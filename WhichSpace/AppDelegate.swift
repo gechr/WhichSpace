@@ -1796,15 +1796,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             Self.logger.info("no picker: \(entries.count) Space(s) available")
             return
         }
-        // A cap of 0 turns the app icons off entirely, so icon styles fall
-        // back to the name; the none style shows no icons to begin with
-        var style = appState.store.spacePickerStyle
-        if style != .none, appState.store.spacePickerMaxAppIcons == 0 {
-            style = .name
-        }
         let menu = MenuBuilder.buildSpacePickerMenu(
             entries: entries,
-            style: style,
+            style: appState.store.spacePickerStyle,
             emptyIndicator: appState.store.spacePickerEmptyIndicator,
             target: actionHandler
         )
