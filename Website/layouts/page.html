@@ -26,13 +26,18 @@
     {{- $apple := printf "<mac-ui>%s" (partial "apple.html" 13 | strings.TrimSpace) }}
     {{- $content = $content | replaceRE `<mac-ui>` $apple }}
     {{- /* <app-ui to="mouse/middle-click"> opens that setting in WhichSpace. The names come from SettingsPaneID and SettingsAnchor. */}}
-    {{- $link := `<a class="app-link" href="whichspace://settings/$1" title="Open in WhichSpace"><app-ui>$2</app-ui></a>` }}
+    {{- /* Each link shows the icon of its settings tab */}}
+    {{- $icon := printf `<svg aria-hidden="true"><use href="%s#tab-$1"/></svg>` ("icons.svg" | relURL) }}
+    {{- $link := printf `<a class="app-link" href="whichspace://settings/$1" title="Open in WhichSpace"><app-ui>%s$2</app-ui></a>` $icon }}
     {{- $content = $content | replaceRE `<app-ui to="([a-z]+)">(.*?)</app-ui>` $link }}
-    {{- $link = `<a class="app-link" href="whichspace://settings/$1?highlight=$2" title="Open in WhichSpace"><app-ui>$3</app-ui></a>` }}
+    {{- $link = printf `<a class="app-link" href="whichspace://settings/$1?highlight=$2" title="Open in WhichSpace"><app-ui>%s$3</app-ui></a>` $icon }}
     {{- $content = $content | replaceRE `<app-ui to="([a-z]+)/([a-z-]+)">(.*?)</app-ui>` $link }}
     {{- /* For a new setting, needs="macos=27&amp;version=1.7.0" tells an older WhichSpace what to ask for */}}
-    {{- $link = `<a class="app-link" href="whichspace://settings/$1?highlight=$2&amp;$3" title="Open in WhichSpace"><app-ui>$4</app-ui></a>` }}
+    {{- $link = printf `<a class="app-link" href="whichspace://settings/$1?highlight=$2&amp;$3" title="Open in WhichSpace"><app-ui>%s$4</app-ui></a>` $icon }}
     {{- $content = $content | replaceRE `<app-ui to="([a-z]+)/([a-z-]+)" needs="([^"]+)">(.*?)</app-ui>` $link }}
+    {{- /* Settings in tables are Markdown links */}}
+    {{- $link = printf `<a href="whichspace://settings/$1$2><strong>%s` $icon }}
+    {{- $content = $content | replaceRE `<a href="whichspace://settings/([a-z]+)([^>]*)><strong>` $link }}
     {{- /* Screenshots belong to the version being built */}}
     {{- $content = $content | replaceRE `src="/` (printf `src="%s` (relURL "")) }}
     {{ $content | safeHTML }}

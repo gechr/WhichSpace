@@ -870,12 +870,13 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
 /* The mint from the app icon marks a name that opens a setting */
 .app-link app-ui { --mint: light-dark(oklch(48% 0.09 180), oklch(82% 0.12 178)); background: color-mix(in srgb, var(--mint) 11%, transparent); box-shadow: none; color: var(--mint); }
 .app-link .arrow { color: light-dark(oklch(66% 0.13 178), oklch(93% 0.13 174)); }
-/* Names that open a setting have a dotted border and the app icon. Phones and tablets have no WhichSpace to open. */
+/* The icon of the settings tab */
+.prose a[href^="whichspace:"] svg { width: 1.15em; height: 1.15em; margin-right: 0.35em; fill: currentColor; vertical-align: -0.2em; }
+/* Names that open a setting have a dotted border. Phones and tablets have no WhichSpace to open. */
 @media (hover: hover) {
   .prose a[href^="whichspace:"] > app-ui { border: 1px dotted color-mix(in srgb, var(--mint) 75%, transparent); }
   .prose .actions a[href^="whichspace:"] strong { border: 1px dotted color-mix(in srgb, var(--tint) 75%, transparent); text-decoration: none; }
   .prose a[href^="whichspace:"]:hover > app-ui, .prose .actions a[href^="whichspace:"]:hover strong { border-color: currentColor; }
-  .prose a[href^="whichspace:"] > :is(app-ui, strong)::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; background: var(--app-icon) center / contain no-repeat; vertical-align: -0.13em; }
 }
 .app-link app-ui { transition: background 150ms; }
 .app-link:hover app-ui { background: color-mix(in srgb, var(--mint) 24%, transparent); }
