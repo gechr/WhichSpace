@@ -10,13 +10,14 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.8.0-nightly.782</title>
+        <title>Version 1.8.0-nightly.783</title>
         <sparkle:channel>nightly</sparkle:channel>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
-          <section data-sparkle-version="1.8.0-nightly.782">
-            <h3>Nightly (v1.8.0-nightly.782)</h3>
+          <section data-sparkle-version="1.8.0-nightly.783">
+            <h3>Nightly (v1.8.0-nightly.783)</h3>
             <ul>
+              <li>spaces: Fix icon width after animating</li>
               <li>settings: Change keyboard icon</li>
               <li>spaces: Fix build with Xcode 26</li>
             </ul>
@@ -1268,13 +1269,13 @@ This file is signed. Run sign_update on it after every change.
           </section>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
-        <pubDate>Thu, 31 Dec 2026 00:25:48 +0000</pubDate>
+        <pubDate>Thu, 31 Dec 2026 02:20:05 +0000</pubDate>
         <enclosure
           url="https://github.com/gechr/WhichSpace/releases/download/nightly/WhichSpace.zip"
-          sparkle:version="1.8.0-nightly.782"
-          sparkle:shortVersionString="1.8.0-nightly.782"
-          sparkle:edSignature="22XS/l8RAFyXMisaGzPFuhWrZhwsIPjlNoh1D3uiwDjkL8en4hIrZGX/IHzojrUIVy7r8ohVHXAzhTmOcJ29Cg=="
-          length="6811762"
+          sparkle:version="1.8.0-nightly.783"
+          sparkle:shortVersionString="1.8.0-nightly.783"
+          sparkle:edSignature="8x7mrPDCngA8R7sRuYX/WcZGKPzes9fXPO3fprIdN+MlW/OugJa1bOnR30bqgWGc2u/iaeGDTvXUeAatZvGqDQ=="
+          length="6821430"
           type="application/octet-stream" />
         <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       </item>
@@ -5887,6 +5888,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: opHpY5n5ZhLCHGaMSQbEp1XdiMwbPAJDB7kPr4e/+OAVpCQqovWz8+NWuoy2+EGWS38u+O5xB4U7+sdQnQ/KAQ==
-length: 268559
+edSignature: X73v45DaFqxNohiFKZlQmL6qduSdjGsdVkkTlzyZaIxTJbTqHWbeh430n+oBYkvI7+0YwKiRWRNPR71xj35eDQ==
+length: 268621
 -->
