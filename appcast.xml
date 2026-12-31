@@ -10,9 +10,15 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.8.1</title>
+        <title>Version 1.8.2</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.8.2">
+            <h3>v1.8.2</h3>
+            <ul>
+              <li>settings: Add Space Picker section</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.8.1">
             <h3>v1.8.1</h3>
             <ul>
@@ -1267,6 +1273,28 @@ This file is signed. Run sign_update on it after every change.
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Thu, 31 Dec 2026 20:09:23 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.8.2/WhichSpace.zip"
+          sparkle:version="1.8.2"
+          sparkle:shortVersionString="1.8.2"
+          sparkle:edSignature="2U8O53gfa4vbw4T805KxpHwn/AzpV9t1MsRlM13jUDF6603lvvUNz4mCAVIK88FPJb0+qEWZYYVelxlDp1xqCA=="
+          length="6830875"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.8.1</title>
+        <description><![CDATA[
+          <h3>v1.8.1</h3>
+          <ul>
+            <li>settings: Add empty Space indicator</li>
+            <li>spaces: Fix icon width after animating</li>
+            <li>settings: Change keyboard icon</li>
+            <li>spaces: Fix build with Xcode 26</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Thu, 31 Dec 2026 13:36:23 +0000</pubDate>
@@ -4649,6 +4677,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: qLAoTZDx3UQSxrTGbVMhYn7p78IjNKABJirwPt9x69z0+ZmbJ2hhwD5DP59zL5xXJSfh/RYiPUc1/zPko4CHBg==
-length: 215166
+edSignature: e4GogpTOOmTFS+8zEnBK2I6B7zqg5jqf2kcGFxMorBorbh78DN471+/nzfJXoQl3iC3fGqYduzZe+j3V+pBRBw==
+length: 216385
 -->
