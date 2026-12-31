@@ -26,6 +26,8 @@ Choose what left-click, right-click and middle-click do when you point at a Spac
 
 </div>
 
+If the menu bar shows only the Space you're on, <app-ui>Switch to Space</app-ui> opens a [list of your Spaces](spaces.md#pick-a-space-from-a-list) instead.
+
 Two more clicks always work, whatever you choose above:
 
 <div class="actions orange">

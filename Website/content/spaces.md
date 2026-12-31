@@ -16,6 +16,18 @@ searchWords: [monitor, screen, virtual desktop, workspace]
 > [!TIP]
 > <app-ui to="menubar/dim-inactive-spaces">Menu Bar → Spaces → Inactive Space opacity</app-ui> sets how dim inactive Spaces are.
 
+## Pick a Space from a list
+
+{{< picker-demo >}}
+
+When the menu bar shows only the Space you're on, left-click it to list every Space on that Display. Click the one you want, or press its number.
+
+Each Space has the icons of the apps open on it, so you can see what is where. You can change what the list shows:
+
+- <app-ui to="menubar/space-picker-icons">Menu Bar → Behavior → App Icons</app-ui> sets how many apps to show for each Space
+- <app-ui to="menubar/space-picker-style">Menu Bar → Behavior → Picker Style</app-ui> shows app icons, names, both or neither
+- <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.9.0">Menu Bar → Behavior → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
+
 ## Hide a Space
 
 If you won't need a Space for a while, hide it from the menu bar without closing it:

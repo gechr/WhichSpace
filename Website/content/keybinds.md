@@ -83,4 +83,4 @@ These work while the WhichSpace menu is open. To open it, right-click a Space in
 
 </div>
 
-If the menu bar shows [only the active Space](spaces.md#show-only-the-active-space-or-every-space), left-click it to list them all, then press a number from <kbd>1</kbd> to <kbd>9</kbd> to switch to that Space.
+If the menu bar shows [only the active Space](spaces.md#show-only-the-active-space-or-every-space), [left-click it to list them all](spaces.md#pick-a-space-from-a-list), then press a number from <kbd>1</kbd> to <kbd>9</kbd> to switch to that Space.
