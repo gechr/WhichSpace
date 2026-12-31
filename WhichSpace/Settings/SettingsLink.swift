@@ -45,7 +45,7 @@ enum SettingsPaneID: String, CaseIterable {
         case .mouse:
             "computermouse"
         case .keyboard:
-            "command"
+            "keyboard"
         case .extras:
             "sparkles"
         }
