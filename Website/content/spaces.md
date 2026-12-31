@@ -26,7 +26,7 @@ Each Space has the icons of the apps open on it, so you can see what is where. Y
 
 - <app-ui to="menubar/space-picker-icons">Menu Bar → Behavior → App Icons</app-ui> sets how many apps to show for each Space
 - <app-ui to="menubar/space-picker-style">Menu Bar → Behavior → Picker Style</app-ui> shows app icons, names, both or neither
-- <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.9.0">Menu Bar → Behavior → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
+- <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.8.1">Menu Bar → Behavior → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
 
 ## Hide a Space
 
