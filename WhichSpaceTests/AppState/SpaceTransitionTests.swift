@@ -91,6 +91,19 @@ struct SpaceTransitionTests {
         #expect(transition.isFinished(at: 10 + Transition.duration))
     }
 
+    @Test("every width is a whole number of points from the final one", arguments: [48, 50.3], [false, true])
+    func wholePointWidths(kept: Double, opening: Bool) throws {
+        let wide = (icon(kept + 48), layout([(1, 24), (2, 24), (3, kept - 24), (4, 24)]))
+        let narrow = (icon(kept), layout([(1, 24), (3, kept - 24)]))
+        let transition = try #require(
+            Transition(from: opening ? narrow : wide, to: opening ? wide : narrow, now: 0, systemSlides: false)
+        )
+        for part in stride(from: 0, through: 1, by: 0.01) {
+            let change = transition.image(at: part * Transition.duration).size.width - kept
+            #expect(abs(change - change.rounded()) < 0.001)
+        }
+    }
+
     @Test("where macOS slides the icon itself, it is full width as Spaces join and narrows as they leave")
     func followsSystemSlide() throws {
         let wide = (icon(72), layout([(1, 24), (2, 24), (3, 24)]))

@@ -114,8 +114,10 @@ struct SpaceTransition {
         let eased = followsSlide
             ? min(1, Self.slide.value(target: 1.0, time: time * Self.duration))
             : time * time * (3 - 2 * time)
-        // How much of each gap shows
-        let part = isOpening ? eased : 1 - eased
+        // How much of each gap shows. Whole points in all, as macOS keeps what it
+        // draws at a fraction of a point and reuses it for the icon at rest.
+        let gaps = pieces.reduce(0) { $0 + ($1.isGap ? $1.width : 0) }
+        let part = (gaps * (isOpening ? eased : 1 - eased)).rounded() / gaps
         let width = followsSlide
             ? icon.size.width
             : pieces.reduce(0) { $0 + $1.width * ($1.isGap ? part : 1) }
