@@ -570,9 +570,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         requiresSetting && !usesClassicSwitching && !gestureEnabled
     }
 
+    /// Shows Settings when the app is opened while already running.
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        // Prevent macOS/SwiftUI from opening any windows when the app is relaunched
-        false
+        if !isShowingUpdate {
+            let isSettingsVisible = settingsCoordinator?.isWindowVisible == true
+            showSettingsWindow(pane: isSettingsVisible ? nil : .general)
+        }
+        // Prevent macOS/SwiftUI from opening its own windows
+        return false
     }
 
     func application(_: NSApplication, open urls: [URL]) {
