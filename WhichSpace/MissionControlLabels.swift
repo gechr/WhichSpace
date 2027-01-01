@@ -56,8 +56,8 @@ final class MissionControlLabels {
         let frame: CGRect
         /// The size of the icon and corners, which shrink with their cell
         let scale: Double
-        /// The opaque backing behind the gaps when the native highlight
-        /// is wider than its cell.
+        /// The opaque backing behind a gap that the native highlight reaches
+        /// across, when the label has no room to cover it.
         let highlightCover: CGRect?
     }
 
@@ -99,6 +99,9 @@ final class MissionControlLabels {
     /// point off centre and be a point wider than measured, so the sides need
     /// more.
     private nonisolated static let highlightMargin = CGSize(width: 2, height: 0.5)
+    /// How far a label reaches past the highlight when its neighbours have to
+    /// make room for it
+    private nonisolated static let crowdedHighlightMargin = 1.0
     /// How much narrower a label can be without a highlight to hide
     private nonisolated static let plainInset = 4.0
     /// The strip between a full-size preview's outline and its cell's bottom
@@ -720,7 +723,14 @@ final class MissionControlLabels {
             return []
         }
         let collapsed = isCollapsed(bar)
-        return zip(entries, zip(bar.cells, titleSlots(in: bar))).compactMap { entry, pair in
+        var slots = titleSlots(in: bar)
+        var highlightCover: CGRect?
+        if collapsed, bar.cells.count > 1,
+           let active = entries.firstIndex(where: { $0.id == activeSpaceID && $0.regularIndex != nil })
+        {
+            highlightCover = coverHighlight(ofCell: active, in: bar, slots: &slots)
+        }
+        return zip(entries, zip(bar.cells, slots)).compactMap { entry, pair in
             let (cell, slot) = pair
             guard entry.regularIndex != nil,
                   let look = look(entry.id),
@@ -731,7 +741,6 @@ final class MissionControlLabels {
             // Never narrower than the native title, which would show
             // either side of a short label
             let isHighlighted = collapsed && entry.id == activeSpaceID
-            let highlight = MissionControlLabelsPanel.width(of: cell.title)
             let width: Double
             if !collapsed || bar.cells.count == 1 {
                 let room = MissionControlLabelsPanel.width(of: withTwoDigits(cell.title))
@@ -740,16 +749,6 @@ final class MissionControlLabels {
             } else {
                 width = slot.frame.width
             }
-            // Centred on the title, which the label can be a little off
-            let covered = highlight + highlightMargin.width * 2
-            // In steps, as Xcode 26.3 finds this ambiguous as one expression
-            let offset: Double = slot.frame.midX - cell.frame.minX
-            let reach: Double = width - 2 * abs(offset)
-            let cover = isHighlighted && bar.cells.count > 1 && reach < covered
-                ? CGRect(
-                    x: cell.frame.minX - covered / 2, y: slot.frame.minY, width: covered, height: slot.frame.height
-                )
-                : nil
             return Badge(
                 spaceID: entry.id,
                 background: look.background,
@@ -762,9 +761,64 @@ final class MissionControlLabels {
                     height: slot.frame.height
                 ),
                 scale: slot.scale,
-                highlightCover: cover
+                highlightCover: isHighlighted ? highlightCover : nil
             )
         }
+    }
+
+    /// Widens the current Space's slot over the native highlight, and narrows
+    /// those beside it to keep the gaps even. A neighbour whose own title would
+    /// show keeps its slot, and the backing returned here fills that gap.
+    private static func coverHighlight(
+        ofCell index: Int,
+        in bar: Bar,
+        slots: inout [(frame: CGRect, scale: Double)]
+    ) -> CGRect? {
+        let cells = bar.cells
+        let centre: Double = cells[index].frame.minX
+        let reach: Double = MissionControlLabelsPanel.width(of: cells[index].title) / 2 + crowdedHighlightMargin
+        let slot = slots[index].frame
+        // To the pixel on a Retina display, like the slots
+        var left: Double = min(((centre - reach) * 2).rounded(.down) / 2, slot.minX)
+        var right: Double = max(((centre + reach) * 2).rounded(.up) / 2, slot.maxX)
+        var cover: (left: Double, right: Double) = (slot.midX, slot.midX)
+        if index > 0, left < slot.minX {
+            let neighbour = slots[index - 1].frame
+            let edge: Double = left - titleSpacing
+            let titleEnd: Double = cells[index - 1].frame.minX + titleReach(of: cells[index - 1])
+            if edge >= titleEnd {
+                slots[index - 1].frame.size.width = edge - neighbour.minX
+            } else {
+                cover.left = left
+                left = slot.minX
+            }
+        }
+        if index < cells.count - 1, right > slot.maxX {
+            let neighbour = slots[index + 1].frame
+            let edge: Double = right + titleSpacing
+            let titleStart: Double = cells[index + 1].frame.minX - titleReach(of: cells[index + 1])
+            if edge <= titleStart {
+                slots[index + 1].frame = CGRect(
+                    x: edge, y: neighbour.minY, width: neighbour.maxX - edge, height: neighbour.height
+                )
+            } else {
+                cover.right = right
+                right = slot.maxX
+            }
+        }
+        slots[index].frame = CGRect(x: left, y: slot.minY, width: right - left, height: slot.height)
+        guard cover.left < cover.right else {
+            return nil
+        }
+        return CGRect(x: cover.left, y: slot.minY, width: cover.right - cover.left, height: slot.height)
+    }
+
+    /// How far a native title's text reaches either side of its centre. One
+    /// that Accessibility could not read may reach any distance.
+    private static func titleReach(of cell: Cell) -> Double {
+        cell.title.isEmpty
+            ? .infinity
+            : MissionControlLabelsPanel.width(of: cell.title) / 2 - MissionControlLabelsPanel.padding
     }
 
     /// The title with a two-digit number, which gives every label the same
@@ -1032,7 +1086,7 @@ private final class MissionControlLabelsPanel: NSPanel {
     /// sized for text this wide. Their digits all have the same width.
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
     /// Wide enough to cover the highlight behind the current Space's title
-    private static let padding = 12.0
+    static let padding = 12.0
     /// Measured from the native highlight on macOS 27.3
     private static let cornerRadius = 5.0
     /// Fitted to the previews' movement as recorded on macOS 27.3
