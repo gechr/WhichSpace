@@ -54748,521 +54748,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الاسم والأيقونات"
+            "value" : "كلاهما"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Име и икони"
+            "value" : "И двете"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom i icones"
+            "value" : "Tots dos"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Název a ikony"
+            "value" : "Obojí"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navn og ikoner"
+            "value" : "Begge"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name und Symbole"
+            "value" : "Beides"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όνομα και εικονίδια"
+            "value" : "Και τα δύο"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name and Icons"
+            "value" : "Both"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name and Icons"
+            "value" : "Both"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre e iconos"
+            "value" : "Ambos"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نام و آیکون‌ها"
+            "value" : "هر دو"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimi ja kuvakkeet"
+            "value" : "Molemmat"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom et icônes"
+            "value" : "Les deux"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שם וסמלים"
+            "value" : "גם וגם"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नाम और आइकन"
+            "value" : "दोनों"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Név és ikonok"
+            "value" : "Mindkettő"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nama dan Ikon"
+            "value" : "Keduanya"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome e icone"
+            "value" : "Entrambi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前とアイコン"
+            "value" : "両方"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이름 및 아이콘"
+            "value" : "둘 다"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Име и икони"
+            "value" : "И двете"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nama dan Ikon"
+            "value" : "Kedua-dua"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navn og ikoner"
+            "value" : "Begge"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naam en symbolen"
+            "value" : "Beide"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Namn og ikon"
+            "value" : "Begge"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ناں تے آئیکنز"
+            "value" : "دوویں"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nazwa i ikony"
+            "value" : "Oba"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نوم او نښې"
+            "value" : "دواړه"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome e ícones"
+            "value" : "Ambos"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome e ícones"
+            "value" : "Ambos"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nume și pictograme"
+            "value" : "Ambele"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Название и значки"
+            "value" : "Оба"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Názov a ikony"
+            "value" : "Oboje"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naziv i ikone"
+            "value" : "I jedno i drugo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Namn och ikoner"
+            "value" : "Båda"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ชื่อและไอคอน"
+            "value" : "ทั้งคู่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad ve Simgeler"
+            "value" : "Her ikisi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назва і значки"
+            "value" : "Обидва"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نام اور آئیکنز"
+            "value" : "دونوں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tên và biểu tượng"
+            "value" : "Cả hai"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名称和图标"
+            "value" : "两者"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名稱和圖示"
+            "value" : "兩者"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名稱和圖示"
-          }
-        }
-      }
-    },
-    "label_picker_style_icons" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أيقونات"
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Икони"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icones"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikony"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikoner"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symbole"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εικονίδια"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icons"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icons"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iconos"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آیکون‌ها"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kuvakkeet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icônes"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אייקונים"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आइकॉन"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikonok"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikon"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icone"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイコン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아이콘"
-          }
-        },
-        "mk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Икони"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikon"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikoner"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symbolen"
-          }
-        },
-        "nn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikon"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آئیکنز"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikony"
-          }
-        },
-        "ps" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نښې"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ícones"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ícones"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pictograme"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Значки"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikony"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikone"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikoner"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ไอคอน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simgeler"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Іконки"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آئیکنز"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Biểu tượng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "图标"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圖像"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圖像"
+            "value" : "兩者"
           }
         }
       }
@@ -55272,259 +55010,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الاسم"
+            "value" : "اسم سطح المكتب"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Име"
+            "value" : "Име на работния плот"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom"
+            "value" : "Nom de l'escriptori"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Název"
+            "value" : "Název plochy"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navn"
+            "value" : "Skrivebordsnavn"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name"
+            "value" : "Schreibtischname"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όνομα"
+            "value" : "Όνομα γραφείου εργασίας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name"
+            "value" : "Desktop name"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name"
+            "value" : "Desktop name"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre"
+            "value" : "Nombre del escritorio"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نام"
+            "value" : "نام دسکتاپ"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimi"
+            "value" : "Työpöydän nimi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom"
+            "value" : "Nom du bureau"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שם"
+            "value" : "שם המכתבה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नाम"
+            "value" : "डेस्कटॉप का नाम"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Név"
+            "value" : "Íróasztal neve"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nama"
+            "value" : "Nama Desktop"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome"
+            "value" : "Nome scrivania"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前"
+            "value" : "デスクトップ名"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이름"
+            "value" : "데스크탑 이름"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Име"
+            "value" : "Име на десктопот"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nama"
+            "value" : "Nama Desktop"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navn"
+            "value" : "Skrivebordsnavn"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naam"
+            "value" : "Bureaubladnaam"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Namn"
+            "value" : "Skrivebordsnamn"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ناں"
+            "value" : "ڈیسک ٹاپ دا ناں"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nazwa"
+            "value" : "Nazwa biurka"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نوم"
+            "value" : "د ډیسکټاپ نوم"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome"
+            "value" : "Nome da secretária"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome"
+            "value" : "Nome da mesa"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nume"
+            "value" : "Numele desktopului"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Название"
+            "value" : "Название рабочего стола"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Názov"
+            "value" : "Názov plochy"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naziv"
+            "value" : "Naziv desktopa"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Namn"
+            "value" : "Skrivbordsnamn"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ชื่อ"
+            "value" : "ชื่อเดสก์ท็อป"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad"
+            "value" : "Masaüstü adı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назва"
+            "value" : "Назва робочого стола"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نام"
+            "value" : "ڈیسک ٹاپ کا نام"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tên"
+            "value" : "Tên màn hình nền"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名称"
+            "value" : "桌面名称"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名稱"
+            "value" : "桌面名稱"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名稱"
+            "value" : "桌面名稱"
           }
         }
       }
@@ -91969,259 +91707,259 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما تعرضه كل مساحة في القائمة"
+            "value" : "ما يُعرض بجانب كل مساحة"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какво показва всяко Пространство в списъка"
+            "value" : "Какво да се показва до всяко Пространство"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Què mostra cada Space a la llista"
+            "value" : "Què es mostra al costat de cada Space"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co se v seznamu zobrazuje u každé Plochy"
+            "value" : "Co zobrazit vedle každé Plochy"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvad hvert Space viser på listen"
+            "value" : "Hvad der vises ud for hvert Space"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was jeder Space in der Liste anzeigt"
+            "value" : "Was neben jedem Space angezeigt wird"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι εμφανίζει κάθε Space στη λίστα"
+            "value" : "Τι εμφανίζεται δίπλα σε κάθε Space"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What each Space shows in the list"
+            "value" : "What to show beside each Space"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What each Space shows in the list"
+            "value" : "What to show beside each Space"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué muestra cada Space en la lista"
+            "value" : "Qué mostrar junto a cada Space"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آنچه هر فضا در فهرست نمایش می‌دهد"
+            "value" : "آنچه در کنار هر فضا نمایش داده می‌شود"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitä kustakin Tilasta näytetään luettelossa"
+            "value" : "Mitä näytetään jokaisen Tilan vieressä"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que chaque Space affiche dans la liste"
+            "value" : "Ce qui s'affiche à côté de chaque Space"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מה כל Space מציג ברשימה"
+            "value" : "מה להציג לצד כל Space"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सूची में हर Space क्या दिखाता है"
+            "value" : "हर Space के पास क्या दिखाएँ"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi jelenjen meg az egyes Spaces-íróasztaloknál a listában"
+            "value" : "Mi jelenjen meg az egyes Spaces-íróasztalok mellett"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yang ditampilkan setiap Space dalam daftar"
+            "value" : "Yang ditampilkan di samping setiap Space"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa mostra ogni Spazio nell'elenco"
+            "value" : "Cosa mostrare accanto a ogni Spazio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストで各操作スペースに表示する内容"
+            "value" : "各操作スペースの横に表示する内容"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목록에서 각 Space에 표시할 내용"
+            "value" : "각 Space 옆에 표시할 내용"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Што прикажува секој Простор во списокот"
+            "value" : "Што да се прикаже до секој Простор"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa yang ditunjukkan setiap Space dalam senarai"
+            "value" : "Apa yang ditunjukkan di sebelah setiap Space"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hva hvert Space viser i listen"
+            "value" : "Hva som vises ved siden av hvert Space"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat elke Space in de lijst toont"
+            "value" : "Wat er naast elke Space wordt getoond"
           }
         },
         "nn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kva kvar Space viser i lista"
+            "value" : "Kva som blir vist ved sida av kvart Space"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لسٹ وچ ہر سپیس کیہ وکھاندا اے"
+            "value" : "ہر سپیس دے نال کیہ وکھاݨا اے"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co pokazuje każda Przestrzeń na liście"
+            "value" : "Co pokazywać obok każdej Przestrzeni"
           }
         },
         "ps" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هر سپېس په لېست کې څه ښيي"
+            "value" : "د هر سپېس ترڅنګ څه ښودل کېږي"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que cada Space mostra na lista"
+            "value" : "O que mostrar ao lado de cada Space"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que cada Space mostra na lista"
+            "value" : "O que mostrar ao lado de cada Space"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce afișează fiecare Space în listă"
+            "value" : "Ce se afișează lângă fiecare Space"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что показывает каждое Пространство в списке"
+            "value" : "Что показывать рядом с каждым Пространством"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čo zobrazuje každý Space v zozname"
+            "value" : "Čo zobraziť vedľa každého Space"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šta svaki Prostor prikazuje na spisku"
+            "value" : "Šta prikazati pored svakog Prostora"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vad varje Space visar i listan"
+            "value" : "Vad som visas bredvid varje Space"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งที่แต่ละ Space แสดงในรายการ"
+            "value" : "สิ่งที่จะแสดงข้างแต่ละ Space"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listede her Spaces Alanının ne göstereceği"
+            "value" : "Her Spaces Alanının yanında ne gösterileceği"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що показує кожен Space у списку"
+            "value" : "Що показувати поруч із кожним Space"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فہرست میں ہر اسپیس کیا دکھاتا ہے"
+            "value" : "ہر اسپیس کے ساتھ کیا دکھانا ہے"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nội dung mỗi Space hiển thị trong danh sách"
+            "value" : "Nội dung hiển thị bên cạnh mỗi Space"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "列表中每个空间显示的内容"
+            "value" : "每个空间旁显示的内容"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "列表中每個空間顯示的內容"
+            "value" : "每個空間旁顯示的內容"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "列表中每個空間顯示的內容"
+            "value" : "每個空間旁顯示的內容"
           }
         }
       }

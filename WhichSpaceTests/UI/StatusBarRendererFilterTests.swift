@@ -811,8 +811,8 @@ struct SpacePickerTests {
         #expect(entries.map(\.keyEquivalent) == ["1", "2", "3"])
     }
 
-    @Test("picker names respect display overrides, label templates, and explicit empty labels")
-    func entriesPreferCustomLabels() {
+    @Test("picker rows keep the Desktop name beside an icon that shows the custom label")
+    func entriesKeepDesktopNames() {
         store.spaceLabels = [0: "Desk {#}", 1: "Shared"]
         store.displaySpaceLabels = ["Main": [1: "Draft", 2: "Fullscreen", 4: ""]]
         let appState = makeAppState(
@@ -827,7 +827,8 @@ struct SpacePickerTests {
 
         let entries = appState.spacePickerEntries()
 
-        #expect(entries.map(\.title) == ["Draft", "", "Desk 2", String(format: Localization.labelDesktopNumber, 3)])
+        let names = (1 ... 3).map { String(format: Localization.labelDesktopNumber, $0) }
+        #expect(entries.map(\.title) == [names[0], "", names[1], names[2]])
         #expect(entries.map(\.keyEquivalent) == ["1", "", "2", "3"])
     }
 

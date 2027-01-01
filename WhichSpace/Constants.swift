@@ -591,7 +591,6 @@ enum Localization {
     static let labelPickerEmptyIndicator = String(localized: "label_picker_empty_indicator")
     static let labelPickerStyle = String(localized: "label_picker_style")
     static let labelPickerStyleBoth = String(localized: "label_picker_style_both")
-    static let labelPickerStyleIcons = String(localized: "label_picker_style_icons")
     static let labelPickerStyleName = String(localized: "label_picker_style_name")
     static let labelPreview = String(localized: "label_preview")
     static let labelPrevious = String(localized: "label_previous")

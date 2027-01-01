@@ -155,11 +155,11 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
     /// The Space icon alone, with no title beside it
     // swiftlint:disable:next discouraged_none_name
     case none
-    /// The Space name only, using its custom label when available
+    /// The Desktop name only
     case name
     /// The app icons only; an empty Space shows the empty Space indicator
     case icons
-    /// The name followed by the app icons, or by the empty Space indicator
+    /// The Desktop name followed by the app icons, or by the empty Space indicator
     case both
 
     var showsAppIcons: Bool {
@@ -174,7 +174,7 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
         case .name:
             Localization.labelPickerStyleName
         case .icons:
-            Localization.labelPickerStyleIcons
+            Localization.labelPickerAppIcons
         case .both:
             Localization.labelPickerStyleBoth
         }

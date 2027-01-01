@@ -22,9 +22,9 @@ searchWords: [monitor, screen, virtual desktop, workspace]
 
 When the menu bar shows only the Space you're on, left-click it to list every Space on that Display. Click the one you want, or press its keyboard shortcut (shown on the right-hand side).
 
-Each Space has the icons of the apps open on it, so you can see what is where. You can change what the list shows:
+Each Space shows its menu bar icon, including any label, then the icons of the apps open on it. You can change what the list shows:
 
-- <app-ui to="menubar/space-picker-style">Menu Bar → Space Picker → Style</app-ui> shows app icons, names, both or neither
+- <app-ui to="menubar/space-picker-style">Menu Bar → Space Picker → Style</app-ui> adds app icons, the macOS Desktop name, both or neither
 - <app-ui to="menubar/space-picker-icons">Menu Bar → Space Picker → App icons</app-ui> sets how many app icons to show for each Space
 - <app-ui to="menubar/space-picker-empty-indicator" needs="version=1.8.1">Menu Bar → Space Picker → Empty Space indicator</app-ui> marks an empty Space with `(empty)`, a dash or nothing
 

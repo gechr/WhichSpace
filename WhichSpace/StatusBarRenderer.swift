@@ -4,8 +4,8 @@ import Cocoa
 /// exactly as it would appear in the status bar.
 struct SpacePickerEntry {
     let icon: NSImage
-    /// The custom label or localized Desktop name for a regular Space, or
-    /// the owning app's name for a fullscreen Space (empty if unknown)
+    /// The localized Desktop name for a regular Space, or the owning app's
+    /// name for a fullscreen Space (empty if unknown)
     let title: String
     /// The bare digit that picks this Space while the menu is open, or
     /// empty when the Space number is not a single digit
@@ -428,12 +428,11 @@ final class StatusBarRenderer {
         appState.allDisplaysSpaceInfo.reduce(0) { $0 + $1.regularSpaceCount }
     }
 
+    /// The Desktop name, even for a Space with a custom label: the Space icon
+    /// beside it already shows the label.
     private func pickerTitle(for slot: ResolvedSlot, desktopCount: Int) -> String {
         if slot.isFullscreen {
             return fullscreenAppName(forSpaceID: slot.spaceID) ?? ""
-        }
-        if let label = SpacePreferences.label(forSpace: slot.localIndex, display: slot.displayID, store: store) {
-            return LabelTemplate.resolve(label, space: slot.displayNumber)
         }
         return desktopCount == 1
             ? Localization.labelDesktop
