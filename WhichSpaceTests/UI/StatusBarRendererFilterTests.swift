@@ -1328,6 +1328,26 @@ struct SpacePickerTests {
         #expect(attachmentCount(menu.items[1].attributedTitle) == 1)
     }
 
+    #if compiler(>=6.4)
+        @Test("every row keeps its Space icon visible", arguments: SpacePickerStyle.allCases)
+        func rowsKeepSpaceIconVisible(style: SpacePickerStyle) {
+            guard #available(macOS 27, *) else {
+                return
+            }
+            let menu = MenuBuilder.buildSpacePickerMenu(
+                entries: [makeEntry(), makeEntry(appIcons: [NSImage()]), makeEntry(targetSpace: nil)],
+                style: style,
+                emptyIndicator: .text,
+                target: NSObject()
+            )
+
+            let rows = menu.items.filter { $0.representedObject is SpacePickerEntry }
+            #expect(rows.count == 3)
+            #expect(rows.allSatisfy { $0.image != nil })
+            #expect(rows.allSatisfy { $0.preferredImageVisibility == .visible })
+        }
+    #endif
+
     @Test("the combined style shows no indicator", arguments: SpacePickerEmptyIndicator.allCases)
     func combinedStyleShowsNoIndicator(indicator: SpacePickerEmptyIndicator) {
         #expect(MenuBuilder.attributedTitle(for: makeEntry(), style: .both, emptyIndicator: indicator) == nil)

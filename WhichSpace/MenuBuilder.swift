@@ -139,6 +139,7 @@ enum MenuBuilder {
             item.keyEquivalentModifierMask = []
             item.target = target
             item.image = entry.icon
+            showImage(of: item)
             item.state = entry.isActive ? .on : .off
             item.representedObject = entry
             if let attributed = attributedTitle(for: entry, style: style, emptyIndicator: emptyIndicator) {
@@ -323,7 +324,7 @@ enum MenuBuilder {
     }
 
     /// macOS 27 hides item images unless the system setting shows them;
-    /// the status menu shows its own regardless. Builds against an older
+    /// the app's menus show their own regardless. Builds against an older
     /// SDK, which has no such setting, skip it.
     private static func showImage(of item: NSMenuItem) {
         #if compiler(>=6.4)
