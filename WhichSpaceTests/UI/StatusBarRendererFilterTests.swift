@@ -1005,14 +1005,14 @@ struct SpacePickerTests {
         let menu = MenuBuilder.buildSpacePickerMenu(
             entries: entries,
             style: .both,
-            emptyIndicator: .text,
+            emptyIndicator: .none,
             target: target
         )
 
         #expect(menu.items.count == 3)
         let spaceItems = Array(menu.items.prefix(2))
-        // No occupancy configured, so the combined style stays on the plain
-        // titles the picker always had
+        // No occupancy configured and no indicator, so the combined style
+        // stays on the plain titles
         #expect(spaceItems.allSatisfy { $0.attributedTitle == nil })
         #expect(spaceItems.map(\.state) == [.off, .on])
         #expect(spaceItems.map(\.title) == (1 ... 2).map {
@@ -1348,9 +1348,39 @@ struct SpacePickerTests {
         }
     #endif
 
-    @Test("the combined style shows no indicator", arguments: SpacePickerEmptyIndicator.allCases)
-    func combinedStyleShowsNoIndicator(indicator: SpacePickerEmptyIndicator) {
-        #expect(MenuBuilder.attributedTitle(for: makeEntry(), style: .both, emptyIndicator: indicator) == nil)
+    @Test("empty Spaces show their name and a dim indicator in the combined mode", arguments: [
+        (SpacePickerEmptyIndicator.text, Localization.labelPickerEmpty),
+        (.dash, "\u{2014}"),
+    ])
+    func emptySpacesShowNameAndIndicatorInCombinedMode(indicator: SpacePickerEmptyIndicator, expected: String) {
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: [makeEntry()],
+            style: .both,
+            emptyIndicator: indicator,
+            target: NSObject()
+        )
+
+        let title = menu.items[0].attributedTitle
+        #expect(title?.string == "Desktop 1  " + expected)
+        // The name keeps the menu's own color, so only the indicator is dim
+        let name = title?.attribute(.foregroundColor, at: 0, effectiveRange: nil)
+        #expect(name == nil)
+        let color = title?.attribute(.foregroundColor, at: "Desktop 1  ".count, effectiveRange: nil) as? NSColor
+        #expect(color == .secondaryLabelColor)
+        #expect(menu.items[0].toolTip == nil)
+    }
+
+    @Test("no indicator leaves empty Spaces with their plain name in the combined mode")
+    func noIndicatorKeepsNameInCombinedMode() {
+        let menu = MenuBuilder.buildSpacePickerMenu(
+            entries: [makeEntry()],
+            style: .both,
+            emptyIndicator: .none,
+            target: NSObject()
+        )
+
+        #expect(menu.items[0].title == "Desktop 1")
+        #expect(menu.items[0].attributedTitle == nil)
     }
 
     @Test("the none style blanks every row and keeps the name as a tooltip")

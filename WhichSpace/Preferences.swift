@@ -159,7 +159,7 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
     case name
     /// The app icons only; an empty Space shows the empty Space indicator
     case icons
-    /// The name followed by the app icons
+    /// The name followed by the app icons, or by the empty Space indicator
     case both
 
     var showsAppIcons: Bool {
@@ -184,10 +184,10 @@ enum SpacePickerStyle: String, CaseIterable, Defaults.Serializable {
 // MARK: - SpacePickerEmptyIndicator
 
 /// What the Space picker menu shows for a Space with no windows when its rows
-/// show app icons alone. String-backed so future indicators can be added
+/// show app icons. String-backed so future indicators can be added
 /// without a key migration; an absent key resolves to `.text`.
 enum SpacePickerEmptyIndicator: String, CaseIterable, Defaults.Serializable {
-    /// Nothing beside the Space icon
+    /// Nothing in place of the app icons
     // swiftlint:disable:next discouraged_none_name
     case none
     /// The localized "(empty)"

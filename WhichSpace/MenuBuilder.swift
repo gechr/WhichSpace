@@ -151,9 +151,9 @@ enum MenuBuilder {
                     item.toolTip = entry.title
                 } else {
                     item.attributedTitle = attributed
-                    // The empty Space indicator does not name the Space
-                    // either, so those rows keep the tooltip too
-                    if entry.appIcons.isEmpty, entry.overflowCount == 0 {
+                    // An empty Space indicator on its own does not name the
+                    // Space either, so those rows keep the tooltip too
+                    if style == .icons, entry.appIcons.isEmpty, entry.overflowCount == 0 {
                         item.toolTip = entry.title
                     }
                 }
@@ -180,9 +180,10 @@ enum MenuBuilder {
     }
 
     /// The attributed row title carrying the app icons, or nil when the plain
-    /// title already says everything: name mode, fullscreen rows, and an
-    /// iconless row in the combined style. An empty string blanks the row
-    /// entirely, in the none style or for an empty Space with no indicator.
+    /// title already says everything: name mode, fullscreen rows, and an empty
+    /// Space with no indicator in the combined style. An empty string blanks
+    /// the row entirely, in the none style or for an empty Space with no
+    /// indicator in icons mode.
     static func attributedTitle(
         for entry: SpacePickerEntry,
         style: SpacePickerStyle,
@@ -194,22 +195,24 @@ enum MenuBuilder {
         guard style != .name, entry.targetSpace != nil else {
             return nil
         }
-        let font = NSFont.menuFont(ofSize: 0)
-        if entry.appIcons.isEmpty, entry.overflowCount == 0 {
-            guard style == .icons else {
-                return nil
-            }
-            // Empty Space in icons mode: a dim indicator in place of icons
-            return NSAttributedString(
-                string: emptyIndicator.placeholder,
-                attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
-            )
+        let isEmpty = entry.appIcons.isEmpty && entry.overflowCount == 0
+        if isEmpty, style == .both, emptyIndicator == .none {
+            return nil
         }
+        let font = NSFont.menuFont(ofSize: 0)
         let result = NSMutableAttributedString()
         if style == .both {
             // No foreground color on the name run: the menu substitutes the
             // highlight and dark-mode colors only for unstyled text
             result.append(NSAttributedString(string: entry.title + "  ", attributes: [.font: font]))
+        }
+        if isEmpty {
+            // A dim indicator in place of the app icons
+            result.append(NSAttributedString(
+                string: emptyIndicator.placeholder,
+                attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
+            ))
+            return result
         }
         let side = Layout.spacePickerAppIconSize
         for (index, icon) in entry.appIcons.enumerated() {

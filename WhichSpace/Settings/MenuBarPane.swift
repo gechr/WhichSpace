@@ -256,9 +256,9 @@ struct MenuBarPane: View {
     }
 
     /// What an empty Space shows in place of app icons, so it applies only
-    /// while the picker rows show app icons alone.
+    /// while the picker rows show them.
     private var spacePickerEmptyIndicatorRow: some View {
-        let disabled = model.value(\.spacePickerStyle) != .icons
+        let disabled = !model.value(\.spacePickerStyle).showsAppIcons
         let dimmed = !showsCurrentSpaceOnly
         return SettingsRow(
             icon: "square.dashed",
