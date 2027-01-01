@@ -5,7 +5,6 @@ description: Why switching Spaces needs system-wide access on macOS 27.3 and lat
 weight: 80
 icon: shield-check
 searchWords: [accessibility, security, privacy, access, not working]
-separators: true
 ---
 
 > [!IMPORTANT]

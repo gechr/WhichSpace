@@ -7,13 +7,13 @@
       {{- end }}
     </ul>
   </nav>
-  <main id="main" class="prose{{ if .Params.separators }} separated{{ end }}">
+  <main id="main" class="prose">
     <h1>{{ .Title }}</h1>
     {{- if gt (len .Fragments.Headings) 0 }}
     {{- $headings := (index .Fragments.Headings 0).Headings }}
     {{- if gt (len $headings) 2 }}
-    <details class="contents">
-      <summary>Contents</summary>
+    <details class="contents"{{ if .Params.openContents }} open{{ end }}>
+      <summary>On this page</summary>
       {{ .TableOfContents }}
     </details>
     {{- end }}
