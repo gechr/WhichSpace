@@ -33,6 +33,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoo
 img { max-width: 100%; height: auto; }
 a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:not(:hover) { text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+/* Marks a text link that opens in a new tab. Links drawn as badges go without. */
+.external-icon { white-space: nowrap; }
+.actions .external-icon, mac-ui + .external-icon { display: none; }
+.external-icon svg { width: 0.48em; height: 0.48em; margin-left: 0.24em; vertical-align: 0.04em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 h1, h2 { line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; margin: 0; }
 p { text-wrap: pretty; }

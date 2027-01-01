@@ -6,8 +6,8 @@
   {{- $html := .RawContent | replaceRE `(?m)^\{\{<.*?>\}\}$` "" | .RenderString (dict "display" "block") -}}
   {{- /* The Yes and No cells make little sense without the column headings. */ -}}
   {{- $html = $html | replaceRE `(?s)<div class="compatibility" [^>]*aria-label="([^"]+)"[^>]*>.*?</div>` "$1. " -}}
-  {{- /* Leaves out what is not worth finding: table headers, the titles on notes, and version pills */ -}}
-  {{- range slice `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` `<span class="macos-version">.*?</span>` -}}
+  {{- /* Leaves out what is not worth finding: table headers, the titles on notes, version pills and link icons */ -}}
+  {{- range slice `(?s)<thead>.*?</thead>` `(?s)<div class="copy-hint">.*?</div>` `(?s)<p class="callout-title">.*?</p>` `<span class="macos-version">.*?</span>` `(?s)<span class="external-icon">.*?</span>` -}}
     {{- $html = $html | replaceRE . "" -}}
   {{- end -}}
   {{- /* Keeps paragraphs, list items and table cells apart once the tags are gone */ -}}

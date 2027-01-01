@@ -99,12 +99,12 @@
     {{ block "main" . }}{{ end }}
     <footer class="site-footer">
       <div class="wrap">
-        <p>WhichSpace is free, open source and <a href="{{ site.Params.repository }}/blob/main/LICENSE">MIT licensed</a>.</p>
+        <p>WhichSpace is free, open source and <a href="{{ site.Params.repository }}/blob/main/LICENSE" target="_blank" rel="noopener">MIT licensed{{ partial "external-icon.html" . }}</a>.</p>
         <nav aria-label="Footer">
           <a href="{{ "docs/" | relURL }}">Documentation</a>
           <a href="{{ "permissions/" | relURL }}">Permissions</a>
-          <a href="{{ site.Params.repository }}/releases">Release notes</a>
-          <a href="{{ site.Params.repository }}/issues/new/choose">Report a problem</a>
+          <a href="{{ site.Params.repository }}/releases" target="_blank" rel="noopener">Release notes{{ partial "external-icon.html" . }}</a>
+          <a href="{{ site.Params.repository }}/issues/new/choose" target="_blank" rel="noopener">Report a problem{{ partial "external-icon.html" . }}</a>
         </nav>
       </div>
     </footer>
