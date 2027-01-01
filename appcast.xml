@@ -10,9 +10,16 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.8.4</title>
+        <title>Version 1.8.5</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.8.5">
+            <h3>v1.8.5</h3>
+            <ul>
+              <li>spaces: Fix grey Mission Control label edges</li>
+              <li>menubar: Show Desktop names in picker</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.8.4">
             <h3>v1.8.4</h3>
             <ul>
@@ -1286,6 +1293,26 @@ This file is signed. Run sign_update on it after every change.
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Fri, 01 Jan 2027 21:50:31 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.8.5/WhichSpace.zip"
+          sparkle:version="1.8.5"
+          sparkle:shortVersionString="1.8.5"
+          sparkle:edSignature="kqKC7yTi8fu6Qoxqtvc1uAgVFO5mFfzS4BVoMIiVwpyezxYqoF9YU/Z+ADuSo5RaT7izXWeskCt4sPniQzjeCg=="
+          length="6832211"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.8.4</title>
+        <description><![CDATA[
+          <h3>v1.8.4</h3>
+          <ul>
+            <li>menubar: Show empty Space indicator beside names</li>
+            <li>menubar: Fix Space icons in picker on macOS 27</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Fri, 01 Jan 2027 20:34:03 +0000</pubDate>
@@ -4728,6 +4755,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: pWQsDVeHPGZHBFyvkAIzWUkmZIzrjewCsQbbjhq2xJZw1Ddfqb9+mafT8RtjTSz3oOuuHR3AthnWZFiId/bGBw==
-length: 218579
+edSignature: G6ZM5YJsDZJgOlC7g+D9zoEuOAMJa7JegW41jBqj7mZQxiCFpLM0svQrsZ7L/+1fU4mlpH3mrxHgxDFj/DnRDw==
+length: 219785
 -->
