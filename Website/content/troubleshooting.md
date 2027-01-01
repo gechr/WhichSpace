@@ -32,7 +32,7 @@ If you have more than one Display, try <app-ui>Screen order</app-ui> when you [c
 
 - On macOS 27.3 and later, [enable switching](permissions.md#how-do-i-enable-switching)
 - On earlier versions, [give WhichSpace access](compatibility.md#permissions)
-- Check that [left-click](mouse.md#clicks) is set to <app-ui>Switch to Space</app-ui>
+- Set <app-ui to="mouse/left-click">Mouse → Click → Left-click</app-ui> to <app-ui>Switch to Space</app-ui>
 
 ## Spaces keep changing order
 
