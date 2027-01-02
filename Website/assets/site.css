@@ -351,14 +351,15 @@ kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2
 .mouse { position: relative; width: 27px; height: 41px; border: 2.4px solid #fff; border-radius: 14px; }
 .mouse i { position: absolute; left: calc(50% - 2.5px); top: 6px; width: 5px; height: 11px; border-radius: 2px; background: #fff; }
 
-/* Sized from the demo's own width, so the names always fit */
+/* Laid out from the demo's own width */
 :is(.close, .reorder, .scroll, .overview) { container-type: inline-size; }
-:is(.close, .reorder, .overview) .bar { --w: clamp(49px, 15.8cqw, 86px); }
+:is(.close, .reorder) .bar { --w: 86px; } .overview .bar { --w: clamp(49px, 15.8cqw, 86px); }
 .mouse-demo:is(.close, .reorder, .overview) :where(.row) b { display: flex; justify-content: center; align-items: center; gap: 0.3em; width: var(--w); font-size: clamp(10px, 3cqw, 16px); white-space: nowrap; opacity: var(--dim); }
 :is(.close, .reorder, .overview) :where(.row) b svg { flex: none; width: 1.15em; height: 1.15em; }
 .close .pointer { right: calc(var(--w) / 2 - 30px); }
-@container (max-width: 430px) { :is(.close, .reorder) .bar > svg:first-of-type { display: none; } }
-@container (max-width: 340px) { .scroll .bar > svg:first-of-type { display: none; } }
+/* Symbols alone when the names no longer fit. Widths in cqw would also leave a running animation with the old distances after a resize. */
+@container (max-width: 500px) { :is(.close, .reorder) .bar { --w: var(--tile); } :is(.close, .reorder) .row b span { display: none; } :is(.close, .reorder) .row b svg { width: 62%; height: 62%; } }
+@container (max-width: 340px) { :is(.close, .reorder, .scroll) .bar > svg:first-of-type { display: none; } }
 @container (max-width: 320px) { :is(.close, .reorder, .scroll) .bar > svg { display: none; } }
 .mouse-demo:is(.close, .reorder) .space-1 { opacity: 1; }
 .mouse-demo.close { --still: -1.2s; }
