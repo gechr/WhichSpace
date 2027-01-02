@@ -545,6 +545,7 @@
 				CFDA6735DBAE469AA9406B7D /* Sources */,
 				A76D40689EF84924BADD3725 /* Frameworks */,
 				65C1A5E4DFD94BAEAC89A050 /* Resources */,
+				EDBA8AE8E23C4E549362B999 /* Copy Languages */,
 				1FB5D74E9B4D450984CF986C /* CopyFiles */,
 			);
 			buildRules = (
@@ -627,6 +628,7 @@
 				nl,
 				nn,
 				pa,
+				"pa-Aran",
 				pl,
 				ps,
 				pt,
@@ -635,6 +637,7 @@
 				ru,
 				sk,
 				sr,
+				"sr-Latn",
 				sv,
 				th,
 				tr,
@@ -686,6 +689,37 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		EDBA8AE8E23C4E549362B999 /* Copy Languages */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr.lproj/AppMover.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr.lproj/AppShortcuts.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/AppMover.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/AppShortcuts.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.stringsdict",
+			);
+			name = "Copy Languages";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr-Latn.lproj/AppMover.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr-Latn.lproj/AppShortcuts.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sr-Latn.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/pa.lproj/AppMover.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/pa.lproj/AppShortcuts.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/pa.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/pa.lproj/Localizable.stringsdict",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# macOS only matches a language written in the script the user reads.\n# - Serbian text is in Latin script, which every reader of Serbian knows.\n# - Punjabi text is in Arabic script (pa-Aran). Without a second Punjabi, macOS\n#   shows it to readers of Gurmukhi too, so those get English.\ni=0\nwhile [ \"$i\" -lt \"$SCRIPT_INPUT_FILE_COUNT\" ]; do\n  eval \"from=\\$SCRIPT_INPUT_FILE_$i to=\\$SCRIPT_OUTPUT_FILE_$i\"\n  mkdir -p \"${to%/*}\"\n  cp \"$from\" \"$to\"\n  i=$((i + 1))\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		CFDA6735DBAE469AA9406B7D /* Sources */ = {

@@ -153,7 +153,7 @@
             "value" : "Brukar eit merketeikn på gjeldande Space (\"#\" viser Space-nummeret). Eit tomt merke tilbakestiller det."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس اُتے بیج دا حرف لاندا اے (\"#\" سپیس نمبر وکھاندا اے)۔ خالی بیج اوہنوں ری سیٹ کر دیندا اے۔"
@@ -415,7 +415,7 @@
             "value" : "Brukar ein tilpassa etikett på gjeldande Space. Ein tom etikett tilbakestiller han til standard."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس اُتے اپنی مرضی دا لیبل لاندا اے۔ خالی لیبل اوہنوں ڈیفالٹ تے ری سیٹ کر دیندا اے۔"
@@ -677,7 +677,7 @@
             "value" : "Merke"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیج"
@@ -939,7 +939,7 @@
             "value" : "Gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس"
@@ -1201,7 +1201,7 @@
             "value" : "Følg vindauge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو دے نال جاؤ"
@@ -1463,7 +1463,7 @@
             "value" : "Hent merket til gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا بیج لوو"
@@ -1725,7 +1725,7 @@
             "value" : "Hent etiketten til gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل لوو"
@@ -1987,7 +1987,7 @@
             "value" : "Hent nummeret til gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا نمبر لوو"
@@ -2249,7 +2249,7 @@
             "value" : "Etikett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لیبل"
@@ -2511,7 +2511,7 @@
             "value" : "Flytt vindauge til venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو نوں کھبے پاسے لجاؤ"
@@ -2773,7 +2773,7 @@
             "value" : "Flytt vindauge til høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو نوں سجے پاسے لجاؤ"
@@ -3035,7 +3035,7 @@
             "value" : "Flytt vindauge til Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو نوں سپیس تے لجاؤ"
@@ -3297,7 +3297,7 @@
             "value" : "Flytt det fremste vindauget til Space ${spaceNumber}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامنے والی ونڈو نوں سپیس ${spaceNumber} تے لجاؤ"
@@ -3559,7 +3559,7 @@
             "value" : "Flyttar det fremste vindauget til eit Space på gjeldande skjerm og byter eventuelt til det."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ ڈسپلے اُتے سامنے والی ونڈو نوں کسے سپیس تے لجاندا اے، تے چاہو تے اوہدے تے وی جاندا اے۔"
@@ -3821,7 +3821,7 @@
             "value" : "Flyttar det fremste vindauget til Spacet til venstre og byter eventuelt til det."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامنے والی ونڈو نوں کھبے پاسے والی سپیس تے لجاندا اے، تے چاہو تے اوہدے تے وی جاندا اے۔"
@@ -4083,7 +4083,7 @@
             "value" : "Flyttar det fremste vindauget til Spacet til høgre og byter eventuelt til det."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامنے والی ونڈو نوں سجے پاسے والی سپیس تے لجاندا اے، تے چاہو تے اوہدے تے وی جاندا اے۔"
@@ -4345,7 +4345,7 @@
             "value" : "Tilbakestill alle Space-merke"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے سپیس بیج ری سیٹ کرو"
@@ -4607,7 +4607,7 @@
             "value" : "Tilbakestill alle Space-etikettar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے سپیس لیبل ری سیٹ کرو"
@@ -4869,7 +4869,7 @@
             "value" : "Tilbakestill merke for gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا بیج ری سیٹ کرو"
@@ -5131,7 +5131,7 @@
             "value" : "Tilbakestill etikett for gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل ری سیٹ کرو"
@@ -5393,7 +5393,7 @@
             "value" : "Tilbakestiller merka til alle Spaces til standard."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے سپیساں دے بیج ڈیفالٹ تے ری سیٹ کردا اے۔"
@@ -5655,7 +5655,7 @@
             "value" : "Tilbakestiller merket til gjeldande Space til standard."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا بیج ڈیفالٹ تے ری سیٹ کردا اے۔"
@@ -5917,7 +5917,7 @@
             "value" : "Tilbakestiller etiketten til gjeldande Space til standard."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل ڈیفالٹ تے ری سیٹ کردا اے۔"
@@ -6179,7 +6179,7 @@
             "value" : "Tilbakestiller etikettane til alle Spaces til standard."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے سپیساں دے لیبل ڈیفالٹ تے ری سیٹ کردا اے۔"
@@ -6441,7 +6441,7 @@
             "value" : "Returnerer merketeiknet til gjeldande Space, eller ein tom streng dersom ikkje noko merke er angitt."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دے بیج دا حرف واپس دیندا اے، یا جے کوئی بیج نئیں تے خالی سٹرنگ۔"
@@ -6703,7 +6703,7 @@
             "value" : "Returnerer etiketten til gjeldande Space slik han blir vist i menylinja."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل واپس دیندا اے، جویں مینیو بار وچ دِسدا اے۔"
@@ -6965,7 +6965,7 @@
             "value" : "Returnerer nummeret til gjeldande Space."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا نمبر واپس دیندا اے۔"
@@ -7227,7 +7227,7 @@
             "value" : "Angi merke for gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا بیج مقرر کرو"
@@ -7489,7 +7489,7 @@
             "value" : "Angi etikett for gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل مقرر کرو"
@@ -7751,7 +7751,7 @@
             "value" : "Angi merket for gjeldande Space til ${badge}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا بیج ${badge} مقرر کرو"
@@ -8013,7 +8013,7 @@
             "value" : "Angi etiketten for gjeldande Space til ${label}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دا لیبل ${label} مقرر کرو"
@@ -8275,7 +8275,7 @@
             "value" : "Space-nummer"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس نمبر"
@@ -8537,7 +8537,7 @@
             "value" : "Byt til venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبے پاسے جاؤ"
@@ -8799,7 +8799,7 @@
             "value" : "Byt til høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سجے پاسے جاؤ"
@@ -9061,7 +9061,7 @@
             "value" : "Byt Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس بدلو"
@@ -9323,7 +9323,7 @@
             "value" : "Byt til Space ${spaceNumber}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس ${spaceNumber} تے جاؤ"
@@ -9585,7 +9585,7 @@
             "value" : "Byter til eit Space på gjeldande skjerm og brukar eventuelt ein etikett og eit merke."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ ڈسپلے اُتے کسے سپیس تے جاندا اے، تے چاہو تے لیبل اتے بیج وی لاندا اے۔"
@@ -9847,7 +9847,7 @@
             "value" : "Byter til Spacet til venstre."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبے پاسے والی سپیس تے جاندا اے۔"
@@ -10109,7 +10109,7 @@
             "value" : "Byter til Spacet til høgre."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سجے پاسے والی سپیس تے جاندا اے۔"
@@ -10371,7 +10371,7 @@
             "value" : "Gjeldande Space: %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس: %@"
@@ -10633,7 +10633,7 @@
             "value" : "Sjå etter oppdateringar…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپ ڈیٹس چیک کرو…"
@@ -10895,7 +10895,7 @@
             "value" : "Fjern Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس ہٹاؤ"
@@ -11157,7 +11157,7 @@
             "value" : "Kopiert"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کاپی ہو گیا"
@@ -11419,7 +11419,7 @@
             "value" : "Kopier frå…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "توں کاپی کرو…"
@@ -11681,7 +11681,7 @@
             "value" : "Kopier til…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اُتے کاپی کرو…"
@@ -11943,7 +11943,7 @@
             "value" : "Eksporter…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایکسپورٹ…"
@@ -12205,7 +12205,7 @@
             "value" : "Skjul inaktive Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غیر فعال سپیسز لکاؤ"
@@ -12467,7 +12467,7 @@
             "value" : "Gøym Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس لکاؤ"
@@ -12729,7 +12729,7 @@
             "value" : "Importer…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "امپورٹ…"
@@ -12991,7 +12991,7 @@
             "value" : "Inverter fargar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رنگ اُلٹو"
@@ -13253,7 +13253,7 @@
             "value" : "Opne Systeminnstillingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سسٹم سیٹنگز کھولو"
@@ -13515,7 +13515,7 @@
             "value" : "Avslutt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چھڈو"
@@ -13777,7 +13777,7 @@
             "value" : "Tilbakestill…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ری سیٹ…"
@@ -14039,7 +14039,7 @@
             "value" : "Alle tilpassingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ساریاں کسٹمائزیشنز"
@@ -14301,7 +14301,7 @@
             "value" : "Alle Spaces til [Standard]"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ساریاں سپیسز [ڈیفالٹ] تے"
@@ -14563,7 +14563,7 @@
             "value" : "Gjeldande Space til [Standard]"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس [ڈیفالٹ] تے"
@@ -14825,7 +14825,7 @@
             "value" : "Vis inaktive Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غیر فعال سپیسز وکھاؤ"
@@ -15087,7 +15087,7 @@
             "value" : "Sett som standard"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ وجوں سیٹ کرو"
@@ -15349,7 +15349,7 @@
             "value" : "Vis alle"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے دکھاؤ"
@@ -15611,7 +15611,7 @@
             "value" : "Vis Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس دکھاؤ"
@@ -15873,7 +15873,7 @@
             "value" : "Oppdatering tilgjengeleg…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپ ڈیٹ دستیاب اے…"
@@ -16135,7 +16135,7 @@
             "value" : "Byte mellom Spaces krev tilgjengelegheitsløyve.\n\nEtter at du klikkar Hald fram, vil macOS be om løyve. Klikk på \"Opne Systeminnstillingar\", finn %@ i lista og slå det på."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی ایکسیسبلٹی اجازت دی لوڑ ہے۔\n\n\"جاری رکھو\" تے کلک کرن مگروں، macOS اجازت منگے گا۔ \"سسٹم سیٹنگز کھولو\" تے کلک کرو، فیر لسٹ وچ %@ لبھو تے اینوں چالو کرو۔"
@@ -16397,7 +16397,7 @@
             "value" : "Løyve krevst"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اجازت ضروری ہے"
@@ -16659,7 +16659,7 @@
             "value" : "Klarte ikkje å bruke Space-utsjånad"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس دی شکل لاگو نہیں ہو سکی"
@@ -16921,7 +16921,7 @@
             "value" : "Du kan endre dette når som helst i Innstillingar."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسیں ایہنوں کدے وی ترتیبات وچ بدل سکدے او۔"
@@ -17183,7 +17183,7 @@
             "value" : "Venstreklikke for å byte Spaces?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی کھبا کلک؟"
@@ -17445,7 +17445,7 @@
             "value" : "For å leggje til tilpassa lydar, kopier lydfiler til mappa ~/Library/Sounds. Dei blir viste under \"Brukar\"-delen i menyen Lyd."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنی مرضی دیاں آوازاں شامل کرن لئی، آڈیو فائلاں نوں ~/Library/Sounds فولڈر وچ کاپی کرو۔ اوہ آواز مینیو دے \"صارف\" حصے وچ نظر آون گیاں۔"
@@ -17707,7 +17707,7 @@
             "value" : "Tilpassa lydar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنی مرضی دیاں آوازاں"
@@ -17969,7 +17969,7 @@
             "value" : "Snarvegkonflikt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تکراری شارٹ کٹ"
@@ -18231,7 +18231,7 @@
             "value" : "\"%1$@\" vert allereie brukt av \"%2$@\""
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "\"%1$@\" پہلاں ای \"%2$@\" لئی ورتیا جا رہیا اے"
@@ -18493,7 +18493,7 @@
             "value" : "Klarte ikkje å eksportere innstillingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات ایکسپورٹ نہیں ہو سکیاں"
@@ -18755,7 +18755,7 @@
             "value" : "Klarte ikkje å importere innstillingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات امپورٹ نہیں ہو سکیاں"
@@ -19017,7 +19017,7 @@
             "value" : "Ho krev kanskje ein nyare versjon av %@."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس لئی %@ دے نویں ورژن دی لوڑ ہو سکدی اے۔"
@@ -19279,7 +19279,7 @@
             "value" : "Ho krev macOS %lld eller nyare."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس لئی macOS %lld یا اوس توں نواں ورژن چاہیدا اے۔"
@@ -19541,7 +19541,7 @@
             "value" : "Ho krev %1$@ v%2$@ eller nyare."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس لئی %1$@ v%2$@ یا اوس توں نواں ورژن چاہیدا اے۔"
@@ -19803,7 +19803,7 @@
             "value" : "Denne innstillinga er ikkje tilgjengeleg"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سیٹنگ دستیاب نئیں"
@@ -20065,7 +20065,7 @@
             "value" : "I macOS 27 krev straksbyte av Space at \"Sveip mellom fullskjermsprogram\" er slått på i styreflateinnstillingane.\n\n%@ kan slå innstillinga på med fire fingrar. Klassisk byte fungerer utan henne, men er tregare."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 27 اُتے فوری سپیس بدلن لئی ٹریک پیڈ دیاں ترتیباں وچ \"پوری سکرین ایپلی کیشناں دے درمیان سوائپ کرو\" چالو ہونا ضروری اے۔\n\n%@ ایہہ چار اُنگلاں نال چالو کر سکدا اے۔ کلاسک سوئچنگ ایہدے بغیر وی کم کردی اے، پر ہولی اے۔"
@@ -20327,7 +20327,7 @@
             "value" : "Slå på sveiperørsler mellom Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز وچکار سوائپ اشارے چالو کرو"
@@ -20589,7 +20589,7 @@
             "value" : "Byte mellom Spaces krev tilgjengelegheitsløyve"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی ایکسیسبلٹی اجازت دی لوڑ ہے"
@@ -20851,7 +20851,7 @@
             "value" : "Spaces brukar denne stilen med mindre dei allereie har vorte tilpassa"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز ایہ سٹائل ورتن گیاں جے اوہناں دی پہلاں کسٹمائزیشن نہیں ہوئی"
@@ -21113,7 +21113,7 @@
             "value" : "Byte mellom Spaces krev \"%@\""
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی \"%@\" دی لوڑ ہے"
@@ -21375,7 +21375,7 @@
             "value" : "Om dette løyvet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس اجازت بارے"
@@ -21637,7 +21637,7 @@
             "value" : "For å byte mellom Spaces sender %@ rørsler eller tastatursnarvegar på systemnivå.\nSysteminnstillingar → Personvern og tryggleik%@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی %@ پورے سسٹم نوں اشارے یا کی بورڈ شارٹ کٹ بھیجدا اے۔\nسسٹم سیٹنگز → پرائیویسی تے سیکیورٹی%@"
@@ -21899,7 +21899,7 @@
             "value" : "Avbryt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "منسوخ"
@@ -22161,7 +22161,7 @@
             "value" : "Hald fram"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جاری رکھو"
@@ -22423,7 +22423,7 @@
             "value" : "Kopier"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کاپی کرو"
@@ -22685,7 +22685,7 @@
             "value" : "Slå på sveiperørsler"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوائپ اشارے چالو کرو"
@@ -22947,7 +22947,7 @@
             "value" : "La det vere av"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بند رہن دیو"
@@ -23209,7 +23209,7 @@
             "value" : "OK"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹھیک ہے"
@@ -23471,7 +23471,7 @@
             "value" : "Opne"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھولو"
@@ -23733,7 +23733,7 @@
             "value" : "Erstatt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بدلو"
@@ -23995,7 +23995,7 @@
             "value" : "Tilbakestill"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ری سیٹ"
@@ -24257,7 +24257,7 @@
             "value" : "Tilbakestill alle"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سب ری سیٹ کرو"
@@ -24519,7 +24519,7 @@
             "value" : "Byt om"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ادلا بدلی"
@@ -24781,7 +24781,7 @@
             "value" : "Slå på"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چالو کرو"
@@ -25043,7 +25043,7 @@
             "value" : "Oppdater"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپ ڈیٹ کرو"
@@ -25305,7 +25305,7 @@
             "value" : "Bruk klassisk byte"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلاسک سوئچنگ ورتو"
@@ -25567,7 +25567,7 @@
             "value" : "Svart"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کالا"
@@ -25829,7 +25829,7 @@
             "value" : "Blå"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نیلا"
@@ -26091,7 +26091,7 @@
             "value" : "Grøn"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہرا"
@@ -26353,7 +26353,7 @@
             "value" : "Oransje"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سنتری"
@@ -26615,7 +26615,7 @@
             "value" : "Fargeveljar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رنگ چونڈن والا"
@@ -26877,7 +26877,7 @@
             "value" : "Lilla"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جامنی"
@@ -27139,7 +27139,7 @@
             "value" : "Raud"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لال"
@@ -27401,7 +27401,7 @@
             "value" : "Gjennomsiktig"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شفاف"
@@ -27663,7 +27663,7 @@
             "value" : "Kvit"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چٹا"
@@ -27925,7 +27925,7 @@
             "value" : "Gul"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پیلا"
@@ -28187,7 +28187,7 @@
             "value" : "Fjerne dette Spacet?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سپیس ہٹائیے؟"
@@ -28449,7 +28449,7 @@
             "value" : "Kopier frå valt Space?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چُنی ہوئی سپیس توں کاپی کریے؟"
@@ -28711,7 +28711,7 @@
             "value" : "Kopier til alle Spaces på alle skjermar?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام ڈسپلےآں دے تمام سپیسز 'تے کاپی کریے؟"
@@ -28973,7 +28973,7 @@
             "value" : "Kopier til alle Spaces?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام سپیسز اُتے کاپی کریے؟"
@@ -29235,7 +29235,7 @@
             "value" : "Kopier til valt Space?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چُنی ہوئی سپیس اُتے کاپی کریے؟"
@@ -29497,7 +29497,7 @@
             "value" : "Kopier til alle Spaces på denne skjermen?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس ڈسپلے دے تمام سپیسز 'تے کاپی کریے؟"
@@ -29759,7 +29759,7 @@
             "value" : "Tilbakestille alle Spaces?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام سپیسز ری سیٹ کریے؟"
@@ -30021,7 +30021,7 @@
             "value" : "Tilbakestille standardstilen?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ سٹائل ری سیٹ کریے؟"
@@ -30283,7 +30283,7 @@
             "value" : "Tilbakestille alle innstillingar?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام ترتیبات ری سیٹ کریے؟"
@@ -30545,7 +30545,7 @@
             "value" : "Tilbakestille dette Spacet?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سپیس ری سیٹ کریے؟"
@@ -30807,7 +30807,7 @@
             "value" : "Setje som standardstil?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ سٹائل وجوں سیٹ کریے؟"
@@ -31069,7 +31069,7 @@
             "value" : "Vindauga blir flytta til eit anna Space."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہدیاں ونڈواں کسے ہور سپیس تے چلیاں جان گیاں۔"
@@ -31331,7 +31331,7 @@
             "value" : "Dette byter ut fargen, stilen, symbolet og skrifttypen til dette Spacet med dei frå det valde Spacet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ اِس سپیس دے رنگ، سٹائل، نشان تے فونٹ نوں چُنی ہوئی سپیس دیاں نال بدل دے گا۔"
@@ -31593,7 +31593,7 @@
             "value" : "Dette oppdaterer alle Spaces på alle skjermar slik at dei matchar farge, stil, symbol og skrifttype til dette Spacet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ تمام ڈسپلےآں دے سارے سپیسز نوں اس سپیس دے رنگ، سٹائل، نشان تے فونٹ نال میچ کرے گا۔"
@@ -31855,7 +31855,7 @@
             "value" : "Dette oppdaterer alle andre Spaces slik at dei får same farge, stil, symbol og skrifttype som dette Spacet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ ہور ساریاں سپیسز نوں اِس سپیس دے رنگ، سٹائل، نشان تے فونٹ نال ملا دے گا۔"
@@ -32117,7 +32117,7 @@
             "value" : "Dette oppdaterer det valde Spacet slik at det får same farge, stil, symbol og skrifttype som dette Spacet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ چُنی ہوئی سپیس نوں اِس سپیس دے رنگ، سٹائل، نشان تے فونٹ نال ملا دے گا۔"
@@ -32379,7 +32379,7 @@
             "value" : "Dette oppdaterer alle andre Spaces på denne skjermen slik at dei matchar farge, stil, symbol og skrifttype til dette Spacet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ اس ڈسپلے دے ہور سارے سپیسز نوں اس سپیس دے رنگ، سٹائل، نشان تے فونٹ نال میچ کرے گا۔"
@@ -32641,7 +32641,7 @@
             "value" : "Dette fjernar tilpassingar av farge, stil, skrifttype, storleik, symbol og lyd for kvart Space på alle skjermar, inkludert stilen [Standard]."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ ہر ڈسپلے 'تے ہر سپیس لئی رنگ، سٹائل، فونٹ، سائز، نشان تے آواز دیاں کسٹمائزیشن ختم کرے گا، جس وچ [ڈیفالٹ] سٹائل وی شامل اے۔"
@@ -32903,7 +32903,7 @@
             "value" : "Dette fjernar tilpassingane for kvart Space på alle skjermar, slik at alle følgjer stilen [Standard]."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سارے ڈسپلے اُتے ہر سپیس دیاں کسٹمائزیشنز ختم کرے گا، تاں جو ساریاں سپیسز [ڈیفالٹ] سٹائل تے چلن۔"
@@ -33165,7 +33165,7 @@
             "value" : "Dette fjernar den lagra standardstilen. Spaces utan eigen stil blir viste utan tilpassingar."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ محفوظ کیتا ڈیفالٹ سٹائل ختم کرے گا۔ جنہاں سپیسز دا اپنا سٹائل نہیں اوہ بغیر کسٹمائزیشن دے ظاہر ہون گیاں۔"
@@ -33427,7 +33427,7 @@
             "value" : "Dette tilbakestiller alle innstillingar til standardverdien, fjernar alle Space-tilpassingar på alle skjermar og slår av start ved pålogging."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ ہر ترتیب نوں اوہدی ڈیفالٹ ویلیو 'تے واپس کرے گا، ہر ڈسپلے 'تے سپیسز دیاں تمام کسٹمائزیشن ختم کرے گا، تے لاگ اِن 'تے چلاؤ بند کر دے گا۔"
@@ -33689,7 +33689,7 @@
             "value" : "Dette fjernar tilpassingar av farge, stil, symbol og skrifttype for gjeldande Space, slik at det følgjer stilen [Standard] igjen."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ موجودہ سپیس لئی رنگ، سٹائل، نشان تے فونٹ دیاں کسٹمائزیشن ختم کرے گا، تاں جو اوہ فیر [ڈیفالٹ] سٹائل تے چلے۔"
@@ -33951,7 +33951,7 @@
             "value" : "Farge, stil, symbol og skrifttype frå dette Spacet vil bli brukte av alle Spaces utan eigen stil."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس سپیس دا رنگ، سٹائل، نشان تے فونٹ ہر اوس سپیس لئی ورتے جان گے جیہدا اپنا سٹائل نہیں۔"
@@ -34213,7 +34213,7 @@
             "value" : "Kunne ikkje dekode innstillingar: %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات ڈی کوڈ کرن وچ ناکامی: %@"
@@ -34475,7 +34475,7 @@
             "value" : "Kunne ikkje kode innstillingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات اینکوڈ کرن وچ ناکامی"
@@ -34737,7 +34737,7 @@
             "value" : "Kunne ikkje lese %@: %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ پڑھن وچ ناکامی: %@"
@@ -34999,7 +34999,7 @@
             "value" : "Kunne ikkje skrive %@: %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ لکھن وچ ناکامی: %@"
@@ -35261,7 +35261,7 @@
             "value" : "Ugyldige tryggingskopieringsdata"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غلط بیک اپ ڈیٹا"
@@ -35523,7 +35523,7 @@
             "value" : "Tilgjengelegheitsløyve krevst. Gi det i Systeminnstillingar → Personvern og tryggleik%@."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رسائی دی اجازت لوڑیدی اے۔ ایہنوں سسٹم سیٹنگز → پرائیویسی تے سیکیورٹی%@ وچ دیو۔"
@@ -35785,7 +35785,7 @@
             "value" : "Merket må vere eitt enkelt teikn."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیج اک ای اکھر دا ہونا چاہی دا اے۔"
@@ -36047,7 +36047,7 @@
             "value" : "Fargar kan ikkje fjernast enkeltvis. Bruk kommandoen reset color i staden."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رنگ اک اک کر کے مٹائے نہیں جا سکدے۔ ایہدی بجائے reset color کمانڈ ورتو۔"
@@ -36309,7 +36309,7 @@
             "value" : "Skjerm %1$d finst ikkje (1-%2$d)."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈسپلے %1$d موجود نئیں (1-%2$d)۔"
@@ -36571,7 +36571,7 @@
             "value" : "Venta ein farge som RRGGBB eller RRGGBBAA."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "RRGGBB یا RRGGBBAA ورگا رنگ چاہیدا سی۔"
@@ -36833,7 +36833,7 @@
             "value" : "Venta éin enkelt emoji."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اک ای ایموجی چاہیدا سی۔"
@@ -37095,7 +37095,7 @@
             "value" : "Forventa eit Space-nummer."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اک سپیس نمبر دی لوڑ اے۔"
@@ -37357,7 +37357,7 @@
             "value" : "Vindauget kunne ikkje flyttast til Space %d."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو نوں سپیس %d تے نئیں لجایا جا سکیا۔"
@@ -37619,7 +37619,7 @@
             "value" : "Flytting av vindauge mellom Spaces er ikkje støtta i denne macOS-versjonen."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS دے ایس ورژن وچ سپیسز وچکار ونڈوز نوں لجانا سپورٹ نئیں کیتا جاندا۔"
@@ -37881,7 +37881,7 @@
             "value" : "Ikkje noko tidlegare besøkt Space."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پہلاں ویکھی گئی کوئی سپیس نئیں۔"
@@ -38143,7 +38143,7 @@
             "value" : "Ingen Spaces tilgjengelege."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کوئی سپیس دستیاب نئیں۔"
@@ -38405,7 +38405,7 @@
             "value" : "Det finst ikkje noko vindauge å flytte."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لجان لئی کوئی ونڈو نئیں۔"
@@ -38667,7 +38667,7 @@
             "value" : "Space %d er eit fullskjerm-Space og kan ikkje ta imot vindauge."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس %d اک فُل سکرین سپیس اے تے ونڈو نئیں لے سکدی۔"
@@ -38929,7 +38929,7 @@
             "value" : "Space %1$d finst ikkje (1-%2$d)."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس %1$d موجود نئیں (1-%2$d)۔"
@@ -39191,7 +39191,7 @@
             "value" : "Ingen SF Symbol har det namnet."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس ناں دا کوئی SF نشان نئیں۔"
@@ -39453,7 +39453,7 @@
             "value" : "Det fremste vindauget er i fullskjerm og kan ikkje flyttast mellom Spaces."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامنے والی ونڈو فُل سکرین اے تے اوہنوں سپیسز وچکار نئیں لجایا جا سکدا۔"
@@ -39715,7 +39715,7 @@
             "value" : "Tilgjengelegheit"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رسائی"
@@ -39977,7 +39977,7 @@
             "value" : "Tilstøytande Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نال دیاں سپیسز"
@@ -40239,7 +40239,7 @@
             "value" : "Alle"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام"
@@ -40501,7 +40501,7 @@
             "value" : "Alle Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام سپیسز"
@@ -40763,7 +40763,7 @@
             "value" : "Alle Spaces på alle skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام ڈسپلےآں دے تمام سپیسز"
@@ -41025,7 +41025,7 @@
             "value" : "Alle Spaces på denne skjermen"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس ڈسپلے دے تمام سپیسز"
@@ -41287,7 +41287,7 @@
             "value" : "Utsjånad"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ظاہری شکل"
@@ -41549,7 +41549,7 @@
             "value" : "Tryggingskopi"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیک اپ"
@@ -41811,7 +41811,7 @@
             "value" : "Posisjon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پوزیشن"
@@ -42073,7 +42073,7 @@
             "value" : "Åtferd"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رویہ"
@@ -42335,7 +42335,7 @@
             "value" : "Klikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلک"
@@ -42597,7 +42597,7 @@
             "value" : "Standard"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ"
@@ -42859,7 +42859,7 @@
             "value" : "Standardstil"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ سٹائل"
@@ -43121,7 +43121,7 @@
             "value" : "Skrivebord"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیسک ٹاپ"
@@ -43383,7 +43383,7 @@
             "value" : "Skrivebord %lld"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیسک ٹاپ %lld"
@@ -43645,7 +43645,7 @@
             "value" : "Diagnostikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تشخیص"
@@ -43907,7 +43907,7 @@
             "value" : "Sorter skjermar frå venstre mot høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈسپلے نوں کھبے توں سجے ترتیب دیو"
@@ -44169,7 +44169,7 @@
             "value" : "Skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈسپلے"
@@ -44431,7 +44431,7 @@
             "value" : "Dokumentasjon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ورتوں دی گائیڈ"
@@ -44693,7 +44693,7 @@
             "value" : "Skrifttype"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فونٹ"
@@ -44955,7 +44955,7 @@
             "value" : "Skrivebord i fullskjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پوری سکرین والیاں تھاواں"
@@ -45217,7 +45217,7 @@
             "value" : "Glyf"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "گلیف"
@@ -45479,7 +45479,7 @@
             "value" : "Lett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہلکا"
@@ -45741,7 +45741,7 @@
             "value" : "Maksimal"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ودھ توں ودھ"
@@ -46003,7 +46003,7 @@
             "value" : "Middels"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "درمیانہ"
@@ -46265,7 +46265,7 @@
             "value" : "Kraftig"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تکڑا"
@@ -46527,7 +46527,7 @@
             "value" : "Svært lett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بہت ہلکا"
@@ -46789,7 +46789,7 @@
             "value" : "Svært kraftig"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بہت تکڑا"
@@ -47051,7 +47051,7 @@
             "value" : "Heimeside"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مکھ صفحہ"
@@ -47313,7 +47313,7 @@
             "value" : "Vassrett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "افقی"
@@ -47575,7 +47575,7 @@
             "value" : "Opasitet for inaktive Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غیر فعال سپیسز دی غیر شفافیت"
@@ -47837,7 +47837,7 @@
             "value" : "Innanfor"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اندر"
@@ -48099,7 +48099,7 @@
             "value" : "Etikett (Bakgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لیبل (پس منظر)"
@@ -48361,7 +48361,7 @@
             "value" : "Etikett (Framgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لیبل (پیش منظر)"
@@ -48623,7 +48623,7 @@
             "value" : "Venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبے"
@@ -48885,7 +48885,7 @@
             "value" : "Venstreklikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبا کلک"
@@ -49147,7 +49147,7 @@
             "value" : "Midtklikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "وچکارلا کلک"
@@ -49409,7 +49409,7 @@
             "value" : "Minste tal på Spaces per skjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ڈسپلے لئی سپیساں دی گھٹ توں گھٹ گنتی"
@@ -49671,7 +49671,7 @@
             "value" : "Mission Control"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control"
@@ -49933,7 +49933,7 @@
             "value" : "Flytt vindauge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو لے جاؤ"
@@ -50195,7 +50195,7 @@
             "value" : "aldri"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کدے نہیں"
@@ -50457,7 +50457,7 @@
             "value" : "Ingen"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کجھ نہیں"
@@ -50719,7 +50719,7 @@
             "value" : "Nummer"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر"
@@ -50981,7 +50981,7 @@
             "value" : "Nummer (Bakgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر (پس منظر)"
@@ -51243,7 +51243,7 @@
             "value" : "Nummer (Framgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر (پیش منظر)"
@@ -51505,7 +51505,7 @@
             "value" : "Nummererte Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر والیاں سپیسز"
@@ -51767,7 +51767,7 @@
             "value" : "Nummerering"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبرنگ"
@@ -52029,7 +52029,7 @@
             "value" : "På tvers av skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سارے ڈسپلے وچ"
@@ -52291,7 +52291,7 @@
             "value" : "Per skjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ڈسپلے لئی"
@@ -52553,7 +52553,7 @@
             "value" : "Skjermrekkjefølgje"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سکرین دی ترتیب"
@@ -52815,7 +52815,7 @@
             "value" : "Av"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بند"
@@ -53257,7 +53257,7 @@
             }
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -53585,7 +53585,7 @@
             "value" : "Utanfor"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "باہر"
@@ -53847,7 +53847,7 @@
             "value" : "Programikon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایپ آئیکنز"
@@ -54109,7 +54109,7 @@
             "value" : "(tomt)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "(خالی)"
@@ -54371,7 +54371,7 @@
             "value" : "Indikator for tomt Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "خالی سپیس دا اشارہ"
@@ -54633,7 +54633,7 @@
             "value" : "Stil"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "انداز"
@@ -54895,7 +54895,7 @@
             "value" : "Begge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "دوویں"
@@ -55157,7 +55157,7 @@
             "value" : "Skrivebordsnamn"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیسک ٹاپ دا ناں"
@@ -55419,7 +55419,7 @@
             "value" : "Førehandsvising"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پیش نظارہ"
@@ -55681,7 +55681,7 @@
             "value" : "Førre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پچھلی"
@@ -55943,7 +55943,7 @@
             "value" : "Førre Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پچھلی سپیس"
@@ -56205,7 +56205,7 @@
             "value" : "Tilbakestill innstillingar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات ری سیٹ کرو"
@@ -56467,7 +56467,7 @@
             "value" : "Høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سجے"
@@ -56729,7 +56729,7 @@
             "value" : "Høgreklikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سجا کلک"
@@ -56991,7 +56991,7 @@
             "value" : "Send vindauge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ونڈو بھیجو"
@@ -57253,7 +57253,7 @@
             "value" : "Følsemd"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "حساسیت"
@@ -57515,7 +57515,7 @@
             "value" : "Farge på skiljeteiknet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جداکار دا رنگ"
@@ -57777,7 +57777,7 @@
             "value" : "Punktteikn"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بلٹ"
@@ -58039,7 +58039,7 @@
             "value" : "Prikk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نقطہ"
@@ -58301,7 +58301,7 @@
             "value" : "Linje"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لکیر"
@@ -58563,7 +58563,7 @@
             "value" : "Ingen"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کجھ نہیں"
@@ -58825,7 +58825,7 @@
             "value" : "Skråstrek"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سلیش"
@@ -59087,7 +59087,7 @@
             "value" : "Stil på skiljeteiknet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جداکار دا سٹائل"
@@ -59349,7 +59349,7 @@
             "value" : "Vis meny"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مینو دکھاؤ"
@@ -59611,7 +59611,7 @@
             "value" : "Vis Mission Control"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control دکھاؤ"
@@ -59873,7 +59873,7 @@
             "value" : "Hudtone"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چمڑی دا رنگ"
@@ -60135,7 +60135,7 @@
             "value" : "Space %lld"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس %lld"
@@ -60397,7 +60397,7 @@
             "value" : "Space-veljar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس دی چوݨ"
@@ -60659,7 +60659,7 @@
             "value" : "Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز"
@@ -60921,7 +60921,7 @@
             "value" : "Boks"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "باکس"
@@ -61183,7 +61183,7 @@
             "value" : "Boks (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "باکس (آؤٹ لائن)"
@@ -61445,7 +61445,7 @@
             "value" : "Kapsel"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کیپسول"
@@ -61707,7 +61707,7 @@
             "value" : "Kapsel (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کیپسول (آؤٹ لائن)"
@@ -61969,7 +61969,7 @@
             "value" : "Byte"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوئچ"
@@ -62231,7 +62231,7 @@
             "value" : "Byt til Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیس تے سوئچ کرو"
@@ -62493,7 +62493,7 @@
             "value" : "Symbol"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان"
@@ -62755,7 +62755,7 @@
             "value" : "Symbol (Bakgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان (پس منظر)"
@@ -63017,7 +63017,7 @@
             "value" : "Symbol (Framgrunn)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان (پیش منظر)"
@@ -63279,7 +63279,7 @@
             "value" : "Symbolposisjon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان دی پوزیشن"
@@ -63541,7 +63541,7 @@
             "value" : "Symbolinnramming"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان دی فریمنگ"
@@ -63803,7 +63803,7 @@
             "value" : "Styreflate"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹریک پیڈ"
@@ -64065,7 +64065,7 @@
             "value" : "Utilgjengeleg skrivebord"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غیر دستیاب تھاں"
@@ -64327,7 +64327,7 @@
             "value" : "Loddrett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "عمودی"
@@ -64589,7 +64589,7 @@
             "value" : "Merke"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیج"
@@ -64851,7 +64851,7 @@
             "value" : "Farge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رنگ"
@@ -65113,7 +65113,7 @@
             "value" : "Emoji"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایموجی"
@@ -65375,7 +65375,7 @@
             "value" : "Gøymde Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لکائے ہوئے سپیسز"
@@ -65637,7 +65637,7 @@
             "value" : "Ikon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آئیکن"
@@ -65899,7 +65899,7 @@
             "value" : "Etikett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لیبل"
@@ -66161,7 +66161,7 @@
             "value" : "Nummer"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر"
@@ -66423,7 +66423,7 @@
             "value" : "Utfylling"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پیڈنگ"
@@ -66685,7 +66685,7 @@
             "value" : "Rulling"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سکرول"
@@ -66947,7 +66947,7 @@
             "value" : "Innstillingar…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات…"
@@ -67209,7 +67209,7 @@
             "value" : "Lyd"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آواز"
@@ -67471,7 +67471,7 @@
             "value" : "Symbol"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نشان"
@@ -67733,7 +67733,7 @@
             "value" : "Ekstra"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اضافی"
@@ -67995,7 +67995,7 @@
             "value" : "Generelt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "عام"
@@ -68257,7 +68257,7 @@
             "value" : "Tastatur"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ"
@@ -68519,7 +68519,7 @@
             "value" : "Menylinje"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مینو بار"
@@ -68781,7 +68781,7 @@
             "value" : "Mus"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ماؤس"
@@ -69043,7 +69043,7 @@
             "value" : "Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز"
@@ -69305,7 +69305,7 @@
             "value" : "Søk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لبّھو"
@@ -69567,7 +69567,7 @@
             "value" : "eksporter importer gjenopprett overfør flytt lagre fil"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "برآمد درآمد بحالی منتقلی نقل مکانی محفوظ فائل"
@@ -69829,7 +69829,7 @@
             "value" : "nyanse tema palett fargetone gjennomsikt falma"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رنگ رنگت تھیم پیلیٹ چھاں رنگت غیر شفافیت شفاف"
@@ -70091,7 +70091,7 @@
             "value" : "skjerm monitor ekstern display projektor"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مانیٹر سکرین بیرونی ڈسپلے پروجیکٹر"
@@ -70353,7 +70353,7 @@
             "value" : "smilefjes uttrykksikon klistremerke andlet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مسکراہٹ ایموٹیکون سٹیکر چہرہ"
@@ -70615,7 +70615,7 @@
             "value" : "skrifttype typografi tekst familie font"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹائپ فیس ٹائپوگرافی متن خاندان فونٹ"
@@ -70877,7 +70877,7 @@
             "value" : "full skjerm fullskjerm maksimert forstørra"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل سکرین پوری سکرین زیادہ توں زیادہ وڈی"
@@ -71139,7 +71139,7 @@
             "value" : "vibrasjon haptikk styreflate during berøring trykk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "وائبریشن لمسی ردعمل ٹریک پیڈ جھٹکا دباؤ"
@@ -71401,7 +71401,7 @@
             "value" : "vis synlegheit gøym gøymd usynleg fjern"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "دکھاؤ نظر آنا چھپاؤ پوشیدہ غائب ہٹاؤ"
@@ -71663,7 +71663,7 @@
             "value" : "tastatursnarveg snøggtast tastekombinasjon hotkey keybind"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شارٹ کٹ ہاٹ کی کیبائنڈ کلیدی مجموعہ"
@@ -71925,7 +71925,7 @@
             "value" : "glyf bilete figur form stil symbol"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "گلف تصویر شکل انداز نشان"
@@ -72187,7 +72187,7 @@
             "value" : "namn tittel endre namn merkelapp tekst"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ناں عنوان ناں بدلنا لیبل متن"
@@ -72449,7 +72449,7 @@
             "value" : "personvern tryggleik tillit tillat gje godkjenn tilgjenge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "رازداری سکیورٹی بھروسا اجازت منظوری رسائی"
@@ -72711,7 +72711,7 @@
             "value" : "mus styreflate rulling klikk sveip rørsle knapp"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ماؤس ٹریک پیڈ سکرول کلک اشارہ ٹیپ بٹن"
@@ -72973,7 +72973,7 @@
             "value" : "standard fabrikkinnstillingar tilbakestill gjenopprett tøm slett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیفالٹ فیکٹری واپس بحال صاف مٹاؤ"
@@ -73235,7 +73235,7 @@
             "value" : "skalering zoom større mindre breidd avstand marg"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سائز زوم وڈا چھوٹا چوڑائی فاصلہ حاشیہ"
@@ -73497,7 +73497,7 @@
             "value" : "lyd audio varsel klang pip støy volum"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آواز آڈیو اطلاع گھنٹی بیپ شور والیوم"
@@ -73759,7 +73759,7 @@
             "value" : "arbeidsområde skrivebord virtuelt desktop mission control"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ورک سپیس ڈیسک ٹاپ ورچوئل ڈیسک ٹاپ مشن کنٹرول"
@@ -74021,7 +74021,7 @@
             "value" : "innlogging oppstart autostart automatisk start opne"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لاگ ان بوٹ خودکار آغاز چلاؤ کھولو"
@@ -74283,7 +74283,7 @@
             "value" : "oppdatering oppgradering versjon utgjeving last ned installer"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپڈیٹ اپگریڈ ورژن ریلیز ڈاؤن لوڈ انسٹال"
@@ -74545,7 +74545,7 @@
             "value" : "app program vindauge fremst aktivt framgrunn"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایپ ایپلیکیشن ونڈو سامنے فعال پیش منظر"
@@ -74807,7 +74807,7 @@
             "value" : "Tilpassa…"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنی مرضی…"
@@ -75069,7 +75069,7 @@
             "value" : "System"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سسٹم"
@@ -75331,7 +75331,7 @@
             "value" : "Brukar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "صارف"
@@ -75594,7 +75594,7 @@
             "value" : "Sirkel"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "دائرہ"
@@ -75857,7 +75857,7 @@
             "value" : "Sirkel (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "دائرہ (آؤٹ لائن)"
@@ -76120,7 +76120,7 @@
             "value" : "Sekskant"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شش ضلعی"
@@ -76383,7 +76383,7 @@
             "value" : "Sekskant (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شش ضلعی (آؤٹ لائن)"
@@ -76646,7 +76646,7 @@
             "value" : "Femkant"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پنج ضلعی"
@@ -76909,7 +76909,7 @@
             "value" : "Femkant (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پنج ضلعی (آؤٹ لائن)"
@@ -77172,7 +77172,7 @@
             "value" : "Kapsel"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کیپسول"
@@ -77435,7 +77435,7 @@
             "value" : "Kapsel (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کیپسول (آؤٹ لائن)"
@@ -77698,7 +77698,7 @@
             "value" : "Slank"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "باریک"
@@ -77961,7 +77961,7 @@
             "value" : "Slank (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "باریک (آؤٹ لائن)"
@@ -78224,7 +78224,7 @@
             "value" : "Kvadrat"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چوکور"
@@ -78487,7 +78487,7 @@
             "value" : "Kvadrat (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چوکور (آؤٹ لائن)"
@@ -78750,7 +78750,7 @@
             "value" : "Strek"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لکیر"
@@ -79013,7 +79013,7 @@
             "value" : "Gjennomsiktig"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شفاف"
@@ -79276,7 +79276,7 @@
             "value" : "Trekant"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مثلث"
@@ -79539,7 +79539,7 @@
             "value" : "Trekant (Kontur)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مثلث (آؤٹ لائن)"
@@ -79801,7 +79801,7 @@
             "value" : "Alle skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام ڈسپلے"
@@ -80063,7 +80063,7 @@
             "value" : "Importer eller eksporter innstillingar i JSON-format"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات نوں JSON فارمیٹ وچ امپورٹ یا ایکسپورٹ کرو"
@@ -80325,7 +80325,7 @@
             "value" : "Eitt teikn vist over ikonet.\nBruk # for Space-nummeret"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آئیکن اُتے اِک اکھر دی اوورلے۔\nسپیس نمبر لئی # ورتو"
@@ -80587,7 +80587,7 @@
             "value" : "Merkets plassering i høve til teksten"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹیکسٹ دے نسبت بیج دی پوزیشن"
@@ -80849,7 +80849,7 @@
             "value" : "Sjå etter nye versjonar av %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ دے نویں ورژن چیک کرو"
@@ -81111,7 +81111,7 @@
             "value" : "Simulerer Mission Control-tastatursnarvegar (tregare)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control کی بورڈ شارٹ کٹاں دی نقل کردا اے (زیادہ ہولی)"
@@ -81373,7 +81373,7 @@
             "value" : "Fjern gjeldande merke"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہُن والے بیج نوں ہٹاؤ"
@@ -81635,7 +81635,7 @@
             "value" : "Fjern gjeldande etikett"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہُن والے لیبل نوں ہٹاؤ"
@@ -81897,7 +81897,7 @@
             "value" : "Fjern Spacet du klikkar på"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جس سپیس تے کلک کیتا اے اوہنوں ہٹاؤ"
@@ -82159,7 +82159,7 @@
             "value" : "Gøym kva Space du vil, bortsett frå det gjeldande"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس توں علاوہ کوئی وی سپیس لکاؤ"
@@ -82421,7 +82421,7 @@
             "value" : "Opne Mission Control"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control کھولو"
@@ -82683,7 +82683,7 @@
             "value" : "Ignorer klikket"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلک نوں نظرانداز کرو"
@@ -82945,7 +82945,7 @@
             "value" : "Opne menyen for %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ دا مینو کھولو"
@@ -83207,7 +83207,7 @@
             "value" : "Byt til Spacet du klikkar på"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جس سپیس تے کلک کیتا اے اوہتے سوئچ کرو"
@@ -83469,7 +83469,7 @@
             "value" : "Spør før eit Space med opne vindauge blir fjerna"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھلیاں ونڈواں والی سپیس ہٹاؤن توں پہلاں پچھو"
@@ -83731,7 +83731,7 @@
             "value" : "Byt ut farge, stil, symbol og skrifttype for dette Spacet med dei frå eit anna Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس سپیس دا رنگ، سٹائل، نشان تے فونٹ کسے ہور سپیس دے مطابق بدلو"
@@ -83993,7 +83993,7 @@
             "value" : "Kopier farge, stil, symbol og skrifttype frå dette Spacet til andre Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس سپیس دا رنگ، سٹائل، نشان تے فونٹ ہور سپیسز 'تے کاپی کرو"
@@ -84255,7 +84255,7 @@
             "value" : "Det aktive Spacet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہن سرگرم سپیس"
@@ -84517,7 +84517,7 @@
             "value" : "Kopier eit samandrag av oppsettet ditt for å lime inn i ein feilrapport"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بگ رپورٹ وچ پیسٹ کرن لئی اپنی ترتیب دا خلاصہ کاپی کرو"
@@ -84779,7 +84779,7 @@
             "value" : "Bruk plasseringane deira i macOS-skjermoppsettet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS دی ڈسپلے ترتیب وچ اوہناں دیاں تھاواں ورتو"
@@ -85041,7 +85041,7 @@
             "value" : "Eigendefinert skrifttype for teksten til gjeldande Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دے ٹیکسٹ لئی حسبِ منشا فونٹ"
@@ -85303,7 +85303,7 @@
             "value" : "Har sin eigen stil - klikk for å gå tilbake til standardstilen"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنا سٹائل رکھدی اے - ڈیفالٹ سٹائل تے واپس جان لئی کلک کرو"
@@ -85565,7 +85565,7 @@
             "value" : "Gøym Spaces utan opne vindauge"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اوہ سپیسز لکاؤ جیہڑے وچ کوئی کھلی ونڈو نہیں"
@@ -85827,7 +85827,7 @@
             "value" : "Gøym Spaces med program i fullskjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل اسکرین ایپس والے سپیسز لکاؤ"
@@ -86089,7 +86089,7 @@
             "value" : "Følg det fremste vindauget til Spacet til venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو دے نال کھبے پاسے دی سپیس تے جاؤ"
@@ -86351,7 +86351,7 @@
             "value" : "Følg det fremste vindauget til Spacet til høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو دے نال سجے پاسے دی سپیس تے جاؤ"
@@ -86613,7 +86613,7 @@
             "value" : "Send det fremste vindauget til Spacet til venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو نوں کھبے پاسے دی سپیس تے بھیجو"
@@ -86875,7 +86875,7 @@
             "value" : "Send det fremste vindauget til Spacet til høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو نوں سجے پاسے دی سپیس تے بھیجو"
@@ -87137,7 +87137,7 @@
             "value" : "Byt til Spacet til venstre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبے پاسے دی سپیس تے سوئچ کرو"
@@ -87399,7 +87399,7 @@
             "value" : "Byt tilbake til det sist besøkte Spacet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آخری وار ویکھی گئی سپیس تے واپس سوئچ کرو"
@@ -87661,7 +87661,7 @@
             "value" : "Byt til Spacet til høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سجے پاسے دی سپیس تے سوئچ کرو"
@@ -87923,7 +87923,7 @@
             "value" : "Tastatursnarvegar følgjer innstillingane under [%1$@](%2$@)"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ شارٹ کٹ [%1$@](%2$@) دیاں سیٹنگاں دی پابندی کردے نیں"
@@ -88185,7 +88185,7 @@
             "value" : "Vassrett luft rundt innhaldet i kvart ikon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر آئیکن دے مواد دے آلے دوآلے افقی پیڈنگ"
@@ -88447,7 +88447,7 @@
             "value" : "Storleiken på kvart Space-ikon i menylinja"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مینو بار وچ ہر سپیس آئیکن دا سائز"
@@ -88709,7 +88709,7 @@
             "value" : "Styr opasiteten til inaktive Space-ikon"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غیر فعال سپیس آئیکنز دی غیر شفافیت کنٹرول کرو"
@@ -88971,7 +88971,7 @@
             "value" : "Hopp over animasjonen når du sveiper mellom Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز وچکار سوائپ کرن ویلے اینیمیشن چھڈو"
@@ -89233,7 +89233,7 @@
             "value" : "Byt om på framgrunn og bakgrunn"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پیش منظر تے پس منظر دے رنگ اُلٹو"
@@ -89495,7 +89495,7 @@
             "value" : "Vis gjeldande Space på hovudskjermen dersom ingen skjerm når minstetalet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جے کوئی وی ڈسپلے گھٹ توں گھٹ گنتی تک نہ پہنچے، تاں مرکزی ڈسپلے دا موجودہ سپیس وکھاؤ"
@@ -89758,7 +89758,7 @@
             "value" : "Eigendefinert tekst, opptil %lld teikn.\nBruk {#} for Space-nummeret"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "حسبِ منشا ٹیکسٹ، ودھ توں ودھ %lld اکھر۔\nسپیس نمبر لئی {#} ورتو"
@@ -90020,7 +90020,7 @@
             "value" : "Sist sjekka: %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "آخری جانچ: %@"
@@ -90282,7 +90282,7 @@
             "value" : "Køyr %@ automatisk ved innlogging"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لاگ اِن تے %@ خودکار چلاؤ"
@@ -90544,7 +90544,7 @@
             "value" : "Hopp over Spaces utan opne vindauge når du flyttar det fremste vindauget"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو نوں لے جان ویلے اوہ سپیسز چھڈو جیہڑے وچ کوئی کھلی ونڈو نہیں"
@@ -90806,7 +90806,7 @@
             "value" : "Nightly-bygg kan vere mindre stabile enn vanlege versjonar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نائٹلی بلڈ عام ورژناں توں گھٹ مستحکم ہو سکدے نیں"
@@ -91068,7 +91068,7 @@
             "value" : "Numra held fram på tvers av skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمبر سارے ڈسپلے وچ اگے چلدے نیں"
@@ -91330,7 +91330,7 @@
             "value" : "Kvar skjerm startar på Space %lld"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ڈسپلے سپیس %lld توں شروع ہوندا اے"
@@ -91592,7 +91592,7 @@
             "value" : "Tel skjermar i rekkjefølgja macOS viser dei"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈسپلے نوں اوسے ترتیب نال گندا اے جیویں macOS انہاں نوں دسدا اے"
@@ -91854,7 +91854,7 @@
             "value" : "Høgste tal som blir vist for kvar Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر سپیس لئی وکھائی جاݨ والی ودھ توں ودھ گݨتی"
@@ -92116,7 +92116,7 @@
             "value" : "Kva som blir vist for ein Space utan appar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بغیر ایپاں والے سپیس لئی کیہ وکھاݨا اے"
@@ -92378,7 +92378,7 @@
             "value" : "Kva som blir vist ved sida av kvart Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر سپیس دے نال کیہ وکھاݨا اے"
@@ -92640,7 +92640,7 @@
             "value" : "Behald macOS-nummeret til kvart skrivebord når skjermane vert flytta"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈسپلےآں نوں مُڑ ترتیب دین ویلے ہر ڈیسک ٹاپ دا macOS نمبر قائم رکھو"
@@ -92902,7 +92902,7 @@
             "value" : "Avslutt %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ نوں چھڈو"
@@ -93164,7 +93164,7 @@
             "value" : "Set kvar innstilling tilbake til standardverdien sin"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ترتیب نوں اوہدی ڈیفالٹ ویلیو 'تے واپس کرو"
@@ -93426,7 +93426,7 @@
             "value" : "Fjern tilpassingane for gjeldande Space slik at det følgjer standardstilen igjen"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس دیاں کسٹمائزیشن ختم کرو تاں جو اوہ فیر ڈیفالٹ سٹائل تے چلے"
@@ -93688,7 +93688,7 @@
             "value" : "Byt Space ved å rulle over ikonet i menylinja"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مینو بار آئیکن اُتے سکرول کر کے سپیسز بدلو"
@@ -93950,7 +93950,7 @@
             "value" : "Spel av haptisk tilbakemelding når du rullar for å byte Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جدوں سکرول کرن نال سپیس بدلے تے ہیپٹک فیڈبیک چلاؤ"
@@ -94212,7 +94212,7 @@
             "value" : "Snu rulleretninga for å byte Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز بدلن لئی سکرول دی سمت اُلٹو"
@@ -94474,7 +94474,7 @@
             "value" : "Rulling forbi første eller siste Space held fram i motsett ende"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "پہلی یا آخری سپیس توں اگے سکرول کرن نال دوجے سرے توں جاری رہندا اے"
@@ -94736,7 +94736,7 @@
             "value" : "Søk i innstillingane for %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ سیٹنگز وچ لبھو"
@@ -94998,7 +94998,7 @@
             "value" : "Hopp over Spaces utan opne vindauge når du sender det fremste vindauget"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سامہنے والی ونڈو نوں بھیجن ویلے اوہ سپیسز چھڈو جیہڑے وچ کوئی کھلی ونڈو نہیں"
@@ -95260,7 +95260,7 @@
             "value" : "Høgare følsemd byter Space med mindre rulling"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ودھ حساسیت نال گھٹ سکرول کر کے سپیس بدلدی اے"
@@ -95522,7 +95522,7 @@
             "value" : "Farge på skiljet mellom Space-gruppene for dei ulike skjermane"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ڈسپلے دے سپیسز دے گروپاں وچکار کھچے جداکار دا رنگ"
@@ -95784,7 +95784,7 @@
             "value" : "Form på skiljet mellom Space-gruppene for dei ulike skjermane"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر ڈسپلے دے سپیسز دے گروپاں وچکار کھچے جداکار دی شکل"
@@ -96046,7 +96046,7 @@
             "value" : "Lagre farge, stil, symbol og skrifttype frå dette Spacet som standard for Spaces utan eigen stil"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس سپیس دا رنگ، سٹائل، نشان تے فونٹ اوہناں سپیسز لئی ڈیفالٹ وجوں محفوظ کرو جنہاں دا اپنا سٹائل نہیں"
@@ -96308,7 +96308,7 @@
             "value" : "Opne innstillingsvindauget for %@"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ دیاں سیٹنگاں دی ونڈو کھولو"
@@ -96570,7 +96570,7 @@
             "value" : "Inkluderer Spaces frå kvar skjerm i staden for berre den aktive"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف چالو ڈسپلے دی بجائے ہر ڈسپلے دے سپیسز شامل کردا اے"
@@ -96832,7 +96832,7 @@
             "value" : "Eit ikon for kvar Space i staden for berre den aktive"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف چالو سپیس دی بجائے ہر سپیس دا آئیکن"
@@ -97094,7 +97094,7 @@
             "value" : "Viser Space-etikettane i staden for skrivebordstitlane"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیسک ٹاپ دے عنواناں دی بجائے سپیسز دے لیبل دکھاندا اے"
@@ -97356,7 +97356,7 @@
             "value" : "Krymp %@ på menylinja når det ikkje lenger er plass"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جدوں %@ مینیو بار وچ فٹ نہ ہووے تاں اوہنوں چھوٹا کرو"
@@ -97618,7 +97618,7 @@
             "value" : "Hopp over Spaces utan opne vindauge når du byter til venstre eller høgre"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھبے یاں سجے سوئچ کرن ویلے اوہ سپیسز چھڈو جیہڑے وچ کوئی کھلی ونڈو نہیں"
@@ -97880,7 +97880,7 @@
             "value" : "Lyd som vert spela av når gjeldande Space endrar seg"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ سپیس بدلن ویلے وجن والی آواز"
@@ -98142,7 +98142,7 @@
             "value" : "Lyd som vert spela av når du byter til dette Spacet"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس سپیس تے جان ویلے وجن والی آواز"
@@ -98404,7 +98404,7 @@
             "value" : "Dette Spacet finst ikkje enno. Stilen blir brukt når det blir oppretta."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سپیس ہجے موجود نہیں۔ ایہدا سٹائل اوس ویلے لاگو ہووے گا جدوں ایہ بنایا جاوے گا۔"
@@ -98666,7 +98666,7 @@
             "value" : "Dette Spacet finst ikkje enno. Snarvegen verkar når det blir oppretta."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایہ سپیس ہجے موجود نہیں۔ ایہدا شارٹ کٹ اوس ویلے کم کرے گا جدوں ایہ بنایا جاوے گا۔"
@@ -98928,7 +98928,7 @@
             "value" : "Vis \"F\" i staden for programikonet på Spaces i fullskjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل اسکرین سپیسز اُتے ایپ آئیکن دی تھاں \"F\" وکھاؤ"
@@ -99190,7 +99190,7 @@
             "value" : "Sjå etter oppdateringar automatisk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپڈیٹس خودکار طور تے چیک کرو"
@@ -99452,7 +99452,7 @@
             "value" : "Installer oppdateringar automatisk"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپڈیٹس خودکار طور تے انسٹال کرو"
@@ -99714,7 +99714,7 @@
             "value" : "Klassisk byte"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلاسک سوئچنگ"
@@ -99976,7 +99976,7 @@
             "value" : "Stadfest fjerning av Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "سپیسز ہٹاؤن دی تصدیق کرو"
@@ -100238,7 +100238,7 @@
             "value" : "Tel med program i fullskjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل اسکرین ایپس وی گنتی وچ شامل کرو"
@@ -100500,7 +100500,7 @@
             "value" : "Gøym tomme Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "خالی سپیسز لکاؤ"
@@ -100762,7 +100762,7 @@
             "value" : "Gøym program i fullskjerm"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل اسکرین ایپس لکاؤ"
@@ -101024,7 +101024,7 @@
             "value" : "Augeblikkeleg sveiping"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فوری سوائپ"
@@ -101286,7 +101286,7 @@
             "value" : "Hald eitt symbol synleg"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اک آئیکن وکھائی دیندا رہے"
@@ -101548,7 +101548,7 @@
             "value" : "Start ved pålogging"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لاگ اِن 'تے چلاؤ"
@@ -101810,7 +101810,7 @@
             "value" : "Oppdater til nightly-bygg"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "نائٹلی بلڈاں تے اپڈیٹ کرو"
@@ -102072,7 +102072,7 @@
             "value" : "Behald macOS-skrivebordsnummer"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS دے ڈیسک ٹاپ نمبر قائم رکھو"
@@ -102334,7 +102334,7 @@
             "value" : "Haptisk tilbakemelding"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہیپٹک فیڈبیک"
@@ -102596,7 +102596,7 @@
             "value" : "Omvend"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اُلٹا"
@@ -102858,7 +102858,7 @@
             "value" : "Syklisk byte"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "دوجے سرے توں جاری رکھو"
@@ -103120,7 +103120,7 @@
             "value" : "Vis Spaces frå andre skjermar"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہور ڈسپلےآں دے سپیسز وکھاؤ"
@@ -103382,7 +103382,7 @@
             "value" : "Vis kvar Space"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر سپیس دکھاؤ"
@@ -103644,7 +103644,7 @@
             "value" : "Vis etikettar i Mission Control"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control وچ لیبل دکھاؤ"
@@ -103906,7 +103906,7 @@
             "value" : "Krymp så det får plass"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فٹ ہون لئی چھوٹا کرو"
@@ -104168,7 +104168,7 @@
             "value" : "Hopp over tomme Spaces"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "خالی سپیسز چھڈو"
@@ -104430,7 +104430,7 @@
             "value" : "Bruk \"F\" for fullskjermprogram"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "فل اسکرین ایپس لئی \"F\" ورتو"

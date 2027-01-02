@@ -6,7 +6,7 @@ struct LocalizationTests {
     private static let expectedLanguages: Set<String> = [
         "ar", "bg", "ca", "cs", "da", "de", "el", "en", "en-GB", "es",
         "fa", "fi", "fr", "he", "hi", "hu", "id", "it", "ja", "ko",
-        "mk", "ms", "nb", "nl", "nn", "pa", "pl", "ps", "pt", "pt-BR",
+        "mk", "ms", "nb", "nl", "nn", "pa-Aran", "pl", "ps", "pt", "pt-BR",
         "ro", "ru", "sk", "sr", "sv", "th", "tr", "uk", "ur", "vi",
         "zh-Hans", "zh-Hant", "zh-HK",
     ]
@@ -20,6 +20,28 @@ struct LocalizationTests {
         .appendingPathComponent("Localizable.xcstrings")
 
     // MARK: - Tests
+
+    /// The build copies Serbian for readers who chose Latin script, and English
+    /// for readers of Punjabi in Gurmukhi. Each falls back to German here.
+    @Test("each reader gets a script they can read", arguments: [
+        ("sr-RS", "sr"), ("sr-Cyrl-RS", "sr"), ("sr-Latn-RS", "sr-Latn"), ("sr-Latn-ME", "sr-Latn"),
+        ("pa-IN", "pa"), ("pa-Guru-IN", "pa"), ("pa-Aran", "pa-Aran"), ("pa-Aran-PK", "pa-Aran"),
+    ])
+    func matchesScript(preferred: String, expected: String) {
+        #expect(Bundle.preferredLocalizations(
+            from: Bundle.main.localizations, forPreferences: [preferred, "de"]
+        ).first == expected)
+    }
+
+    @Test("copied languages hold everything the original does", arguments: [("sr", "sr-Latn"), ("en", "pa")])
+    func copiesWholeLanguage(original: String, copy: String) throws {
+        let files = { (language: String) in
+            let url = try #require(Bundle.main.url(forResource: language, withExtension: "lproj"))
+            return try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+                .reduce(into: [String: Data]()) { $0[$1.lastPathComponent] = try Data(contentsOf: $1) }
+        }
+        #expect(try files(original) == files(copy))
+    }
 
     @Test("all expected languages exist")
     func allExpectedLanguagesExist() throws {

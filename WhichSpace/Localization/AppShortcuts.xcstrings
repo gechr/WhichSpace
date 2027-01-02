@@ -153,7 +153,7 @@
             "value" : "Byt Space med ${applicationName}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} نال سپیس بدلو"
@@ -415,7 +415,7 @@
             "value" : "Byt til eit Space med ${applicationName}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} نال کسے سپیس تے جاؤ"
@@ -677,7 +677,7 @@
             "value" : "Vis gjeldande Space med ${applicationName}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} نال موجودہ سپیس ویکھو"
@@ -939,7 +939,7 @@
             "value" : "Kva Space er eg på i ${applicationName}"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} وچ میں کہڑی سپیس تے آں"

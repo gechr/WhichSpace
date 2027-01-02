@@ -153,7 +153,7 @@
             "value" : "Ikkje flytt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "منتقل نہ کرو"
@@ -415,7 +415,7 @@
             "value" : "Flytt til Programmer-mappa"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایپلیکیشنز فولڈر وچ منتقل کرو"
@@ -677,7 +677,7 @@
             "value" : "Avslutt og erstatt"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "چھڈو تے بدل دو"
@@ -939,7 +939,7 @@
             "value" : "Klarte ikkje å flytte til Programmer-mappa."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایپلیکیشنز فولڈر وچ منتقل نہیں ہو سکیا"
@@ -1201,7 +1201,7 @@
             "value" : "Dette held Nedlastingar-mappa ryddig."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایس نال ڈاؤن لوڈز فولڈر صاف ستھرا رہے گا۔"
@@ -1463,7 +1463,7 @@
             "value" : "%@ kan flytte seg sjølv til Programmer-mappa."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ اپنے آپ نوں ایپلیکیشنز فولڈر وچ منتقل کر سکدا اے۔"
@@ -1725,7 +1725,7 @@
             "value" : "Flytte til Programmer-mappa?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایپلیکیشنز فولڈر وچ منتقل کرنا اے؟"
@@ -1987,7 +1987,7 @@
             "value" : "Flytte til Programmer-mappa i Heim-mappa di?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنے ہوم فولڈر دے ایپلیکیشنز فولڈر وچ منتقل کرنا اے؟"
@@ -2249,7 +2249,7 @@
             "value" : "Ein annan versjon av %@ køyrer allereie frå Programmer-mappa. Avslutt han for å erstatte den installerte kopien."
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ دا ہور ورژن ایپلیکیشنز فولڈر وچوں پہلے ہی چل ریا اے۔ انسٹال کیتی کاپی نوں بدلنے لئی ایہنوں چھڈ دو۔"
@@ -2511,7 +2511,7 @@
             "value" : "Erstatte den eksisterande appen?"
           }
         },
-        "pa" : {
+        "pa-Aran" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "موجودہ ایپ نوں بدلنا اے؟"
