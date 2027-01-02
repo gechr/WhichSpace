@@ -94,6 +94,7 @@ jobs:
           HUGO_PARAMS_OTHERPAGES=$(pages stable) HUGO_PARAMS_CHANNEL=nightly HUGO_BASEURL=https://whichspace.app/nightly/ make -C nightly/Website build
           mv nightly/Website/public stable/Website/public/nightly
           git -C stable rev-parse HEAD >stable/Website/public/stable.txt
+          git -C nightly rev-parse HEAD >stable/Website/public/nightly.txt
       - name: Setup Pages
         # @clover
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -121,3 +122,15 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      # Pages names a deployment after the commit that started the run, and can skip a second one with the same name
+      - name: Check the live site
+        run: |
+          stable=$(<stable/Website/public/stable.txt)
+          nightly=$(<stable/Website/public/nightly.txt)
+          live() { curl -fsS "https://whichspace.app/$1.txt?$GITHUB_RUN_ID-$SECONDS" || true; }
+          for _ in {1..12}; do
+            [[ $(live stable) == "$stable" && $(live nightly) == "$nightly" ]] && exit
+            sleep 10
+          done
+          echo "::error::The live site did not change - run: gh workflow run docs.yaml --ref <another tag> -f stable=$stable -f nightly=$nightly"
+          exit 1
