@@ -10,9 +10,15 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.8.5</title>
+        <title>Version 1.9.0</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.9.0">
+            <h3>v1.9.0</h3>
+            <ul>
+              <li>spaces: Make trackpad swipes instant</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.8.5">
             <h3>v1.8.5</h3>
             <ul>
@@ -1293,6 +1299,26 @@ This file is signed. Run sign_update on it after every change.
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Sat, 02 Jan 2027 01:51:47 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.9.0/WhichSpace.zip"
+          sparkle:version="1.9.0"
+          sparkle:shortVersionString="1.9.0"
+          sparkle:edSignature="9OYL0ALKzRnNoEWLKWBjVvBje6VgeN/je9gjP7P5a29w7emePcw4a80mWzsutzXcsaOmJM2pOrxr8I/MizREDw=="
+          length="6853317"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.8.5</title>
+        <description><![CDATA[
+          <h3>v1.8.5</h3>
+          <ul>
+            <li>spaces: Fix grey Mission Control label edges</li>
+            <li>menubar: Show Desktop names in picker</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Fri, 01 Jan 2027 21:50:31 +0000</pubDate>
@@ -4755,6 +4781,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: G6ZM5YJsDZJgOlC7g+D9zoEuOAMJa7JegW41jBqj7mZQxiCFpLM0svQrsZ7L/+1fU4mlpH3mrxHgxDFj/DnRDw==
-length: 219785
+edSignature: 3QNT3LmEznTW5p4bQOkHyyVJP0sXS5Ow9x5ObmMIVx8xYjL0Au0+QQuigPz9xpSh3XaRlsfxRAZRBDLUEhNWCQ==
+length: 220909
 -->
