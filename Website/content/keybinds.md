@@ -51,13 +51,19 @@ While <app-ui>Move</app-ui> follows the window there:
 
 ## Jump
 
+Under <app-ui to="keyboard/numbered-spaces">Keyboard → Numbered Spaces</app-ui>, choose <app-ui>Switch</app-ui>, <app-ui>Send Window</app-ui> or <app-ui>Move Window</app-ui>, then record a shortcut beside a Desktop. Each Desktop can have one of each.
+
 <div class="actions green">
 
-| Shortcut                                                                         | What it does                    |
-| -------------------------------------------------------------------------------- | ------------------------------- |
-| [**Desktop 1, 2, 3…**](whichspace://settings/keyboard?highlight=numbered-spaces) | Switch straight to that Desktop |
+| Shortcut                                                                    | What it does                                           |
+| --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [**Switch**](whichspace://settings/keyboard?highlight=numbered-spaces)      | Switch straight to that Desktop                        |
+| [**Send Window**](whichspace://settings/keyboard?highlight=numbered-spaces) | Send the front window to that Desktop                  |
+| [**Move Window**](whichspace://settings/keyboard?highlight=numbered-spaces) | Send the front window to that Desktop and switch there |
 
 </div>
+
+<app-ui>Send Window</app-ui> and <app-ui>Move Window</app-ui> work on the same macOS versions as the [window shortcuts](#window) above.
 
 ## Full-Screen Spaces
 

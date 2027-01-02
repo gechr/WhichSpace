@@ -36,7 +36,7 @@ The same limits apply when you use [keyboard shortcuts](keybinds.md), [Shortcuts
 
 ## Permissions {#permissions}
 
-You can view and customize Spaces in the menu bar without granting access. To switch, close or reorder Spaces, or show labels in [Mission Control](https://support.apple.com/guide/mac-help/mh35798/mac), give WhichSpace access under <mac-ui>System Settings → Privacy & Security</mac-ui>.
+You can view and customize Spaces in the menu bar without granting access. To switch, close or reorder Spaces, or show labels in [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac), give WhichSpace access under <mac-ui>System Settings → Privacy & Security</mac-ui>.
 
 - **Up to macOS 26**, open <mac-ui>Accessibility</mac-ui> and turn on WhichSpace.
 - **From macOS 27.0 up to 27.2**, open <mac-ui>Device Control and Data Access</mac-ui> and turn on WhichSpace.

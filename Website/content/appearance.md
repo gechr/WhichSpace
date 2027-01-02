@@ -56,7 +56,7 @@ Swap the number for a symbol under <app-ui to="spaces/symbol">Spaces → Glyph</
 
 ## Labels in Mission Control {#mission-control macos="27+"}
 
-[Mission Control](https://support.apple.com/guide/mac-help/mh35798/mac) shows your labels in place of the Desktop titles.
+[<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac) shows your labels in place of the Desktop titles.
 
 <app-ui to="extras/mission-control-labels" needs="macos=27&amp;version=1.7.0">Extras → Mission Control → Show labels in Mission Control</app-ui> switches between your labels and the macOS titles.
 
