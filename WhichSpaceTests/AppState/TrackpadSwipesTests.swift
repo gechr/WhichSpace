@@ -98,13 +98,19 @@ struct TrackpadSwipesTests {
         #expect(SpaceSwitcher.swipeNeighbors(of: 9, in: [1, 2]) == nil)
     }
 
-    @Test("clearing a swipe removes its motion from the fields and the payload", arguments: [true, false])
-    func clearsMotion(hasPayload: Bool) throws {
+    /// The last event of a swipe to the right. Made afresh for each check, as
+    /// macOS 15 adds to the payload's event count whenever the bytes are read.
+    private func endOfSwipe(hasPayload: Bool) throws -> CGEvent {
         var events: [CGEvent] = []
         _ = SpaceSwitcher.postSwipeGesture(goRight: true, velocity: 2000, usesHIDPayload: hasPayload) {
             events.append($0)
         }
-        let event = try #require(events.last)
+        return try #require(events.last)
+    }
+
+    @Test("clearing a swipe removes its motion from the fields and the payload", arguments: [true, false])
+    func clearsMotion(hasPayload: Bool) throws {
+        let event = try endOfSwipe(hasPayload: hasPayload)
         #expect(SpaceSwitcher.swipeReading(event)?.phase == .ended)
         #expect(SpaceSwitcher.swipeReading(event)?.motion != 0)
 
@@ -116,23 +122,24 @@ struct TrackpadSwipesTests {
         guard hasPayload else {
             return
         }
+        let before = try #require(endOfSwipe(hasPayload: true).data as Data?)
+        var after = before
+        #expect(SpaceSwitcher.clearPayloadMotion(in: &after))
         // A 28-byte header, a 40-byte gesture that ends in the progress, then
         // a velocity that ends in three numbers
-        let before = try payload(of: event)
-        let after = try payload(of: cleared)
-        #expect(before.subdata(in: 64 ..< 68) != Data(count: 4))
-        #expect(after.subdata(in: 64 ..< 68) == Data(count: 4))
-        #expect(before.subdata(in: 84 ..< 96) != Data(count: 12))
-        #expect(after.subdata(in: 84 ..< 96) == Data(count: 12))
-        #expect(after.subdata(in: 0 ..< 64) == before.subdata(in: 0 ..< 64))
-        #expect(after.subdata(in: 68 ..< 84) == before.subdata(in: 68 ..< 84))
+        let payload = try #require(before.range(of: Data([0, 96, 0x10, 0x6D]))).upperBound
+        let motion = [payload + 64 ..< payload + 68, payload + 84 ..< payload + 96]
+        var expected = before
+        for range in motion {
+            #expect(before.subdata(in: range) != Data(count: range.count))
+            expected.resetBytes(in: range)
+        }
+        #expect(after == expected)
     }
 
     @Test("a payload that cannot be read is not passed off as still")
     func refusesUnknownPayload() throws {
-        var events: [CGEvent] = []
-        _ = SpaceSwitcher.postSwipeGesture(goRight: true, velocity: 2000, usesHIDPayload: true) { events.append($0) }
-        var bytes = try #require(events.last?.data as Data?)
+        var bytes = try #require(endOfSwipe(hasPayload: true).data as Data?)
         let tag = try #require(bytes.range(of: Data([0, 96, 0x10, 0x6D])))
         var readable = bytes
         #expect(SpaceSwitcher.clearPayloadMotion(in: &readable))
@@ -143,12 +150,5 @@ struct TrackpadSwipesTests {
         let unknown = bytes
         #expect(!SpaceSwitcher.clearPayloadMotion(in: &bytes))
         #expect(bytes == unknown)
-    }
-
-    /// The 96-byte HID payload, which follows its size and field number.
-    private func payload(of event: CGEvent) throws -> Data {
-        let bytes = try #require(event.data as Data?)
-        let tag = try #require(bytes.range(of: Data([0, 96, 0x10, 0x6D])))
-        return Data(bytes[tag.upperBound...].prefix(96))
     }
 }
