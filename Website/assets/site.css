@@ -58,7 +58,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 /* Header and footer */
 .site-header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.6) blur(18px); border-bottom: 1px solid var(--line); }
-.site-header nav { display: flex; align-items: center; gap: 26px; height: 54px; font-size: 15px; }
+.site-header nav { --gap: 26px; --tools-gap: 18px; display: flex; align-items: center; gap: var(--gap); height: 54px; font-size: 15px; }
 .site-header a:not(.button) { display: flex; align-items: center; gap: 7px; color: var(--quiet); font-weight: 600; text-decoration: none; }
 .site-header a:not(.button):hover, .site-header .docs-link[aria-current] { color: var(--ink) !important; }
 /* An orange tint, so you can tell the nightly docs apart */
@@ -82,20 +82,45 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .versions a:hover { background: color-mix(in srgb, var(--blue) 13%, transparent); }
 .site-header .versions [aria-current] { color: var(--blue) !important; }
 .site-header .brand { display: flex; align-items: center; gap: 9px; color: var(--ink) !important; font-weight: 600; }
-.theme, .motion { display: none; place-items: center; width: 32px; height: 32px; margin-inline: -7px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--quiet); cursor: pointer; }
-.theme:hover, .motion:hover { color: var(--ink); }
+/* Each shows both choices, with a circle behind the current one */
+.theme, .motion { --circle: color-mix(in srgb, var(--ink) 12%, transparent); position: relative; display: none; grid-template-columns: 28px 28px; place-items: center; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--quiet); cursor: pointer; }
+.theme::before, .motion::before { content: ""; position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--circle); transition: translate 200ms; }
+[data-theme="dark"] .theme::before, [data-motion="paused"] .motion::before { translate: 100%; }
+/* The system's own setting goes on the left, so the circle starts there */
+@media (prefers-color-scheme: dark) {
+  .theme .sunny { order: 1; }
+  [data-theme="dark"] .theme::before { translate: none; }
+  [data-theme="light"] .theme::before { translate: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion .play { order: 1; }
+  [data-motion="paused"] .motion::before { translate: none; }
+  [data-motion="playing"] .motion::before { translate: 100%; }
+}
+.theme svg, .motion svg { position: relative; }
+/* The tools and links on the right sit closer together */
+.search-open ~ :is(button, a) { margin-left: calc(var(--tools-gap) - var(--gap)); }
+/* Touch screens keep the hover look after a tap */
+@media (hover: hover) {
+  .theme:hover, .motion:hover { color: var(--ink); border-color: color-mix(in srgb, var(--quiet) 45%, var(--line)); }
+  .nightly :is(.theme, .motion):hover { border-color: color-mix(in srgb, var(--tint) 55%, transparent); }
+}
+/* Makes them 44px tall to tap */
+.theme::after, .motion::after, .search-open::after { content: ""; position: absolute; inset: -6px 0; }
+.theme:focus-visible, .motion:focus-visible { border-radius: 99px; }
 [data-theme] :is(.theme, .motion) { display: grid; }
-[data-motion="playing"] .play, [data-motion="paused"] .pause { display: none; }
+[data-theme="light"] .sunny, [data-theme="dark"] .moon, [data-motion="playing"] .play, [data-motion="paused"] .pause { color: var(--ink); }
+.nightly :is(.theme, .motion) { --circle: color-mix(in srgb, var(--tint) 24%, transparent); border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
 /* A page that opens paused shows the frame each demo picks with --still. Playing starts from the beginning. */
 [data-still] *, [data-still] ::before, [data-still] ::after { animation-delay: var(--still, 0s) !important; }
 /* The "Copied!" box still has to appear */
 [data-motion="paused"] :not(.toast), [data-motion="paused"] ::before, [data-motion="paused"] ::after { animation-play-state: paused !important; }
 /* Demos out of view wait, which saves power */
 [data-offscreen], [data-offscreen] *, [data-offscreen] ::before, [data-offscreen] ::after { animation-play-state: paused !important; }
-[data-theme="light"] .sunny, [data-theme="dark"] .moon { display: none; }
-.search-open { display: none; align-items: center; gap: 8px; width: 216px; height: 34px; padding: 0 7px 0 11px; border: 1px solid var(--line); border-radius: 9px; background: light-dark(#f2f2f0, #1b1c1e); color: var(--quiet); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.search-open { position: relative; display: none; align-items: center; gap: 8px; width: 216px; height: 34px; padding: 0 7px 0 13px; border: 1px solid var(--line); border-radius: 99px; background: light-dark(#f2f2f0, #1b1c1e); color: var(--quiet); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 [data-theme] .search-open { display: flex; }
-.search-open kbd { margin-left: auto; }
+.search-open:focus-visible { border-radius: 99px; }
+.search-open kbd { margin-left: auto; padding-inline: 8px; border-radius: 99px; }
 .search-open:hover { color: var(--ink); border-color: color-mix(in srgb, var(--quiet) 45%, var(--line)); }
 kbd { padding: 3px 6px; border-radius: 6px; background: light-dark(#ececea, #2b2d30); font: 500 11.5px/1.2 -apple-system, system-ui, sans-serif; }
 
@@ -972,7 +997,7 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
 @media (max-width: 520px) {
   .wrap { width: calc(100% - 36px); }
   .docs-nav { margin-inline: -18px; padding-inline: 18px; }
-  .site-header nav { gap: 15px; font-size: 14px; }
+  .site-header nav { font-size: 14px; }
   .button.small { padding-inline: 12px; }
   .brew { padding: 8px 8px 8px 14px; }
   .brew code { font-size: 3.2vw; }
@@ -986,11 +1011,14 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
   .spaces { margin-right: 12px; }
   .hint { --shift: -39px; font-size: 23px; }
 }
+@media (max-width: 1000px) { .site-header nav { --gap: 18px; --tools-gap: 12px; } }
+@media (max-width: 520px) { .site-header nav { --gap: 15px; } }
 /* The home page has its own download button, and the footer links to GitHub */
 @media (max-width: 820px) {
   /* Only the magnifying glass fits */
-  .search-open { width: auto; padding: 0; margin-inline: -2px; border: 0; background: none; }
+  .search-open { width: auto; padding: 0; margin-left: -2px; border: 0; background: none; }
   .search-open span, .search-open kbd { display: none; }
+  .search-open::after { inset-inline: -8px; }
 }
 @media (max-width: 700px) { .site-header .button { display: none; } }
 /* Makes room for the version menu */
@@ -1003,4 +1031,13 @@ mac-ui .arrow, app-ui .arrow { margin: 0 0.1em; color: light-dark(#000, #fff); f
   *, ::before, ::after { transition: none !important; }
   .toast, :root:not([data-motion]) *, :root:not([data-motion]) ::before, :root:not([data-motion]) ::after { animation: none !important; }
 }
-@media (max-width: 340px) { .site-header nav { gap: 9px; font-size: 13px; } :is(.theme, .motion) { width: 28px; margin-inline: -4px; } }
+@media (max-width: 340px) { .site-header nav { --gap: 9px; font-size: 13px; } }
+/* Where both choices do not fit, each button is one icon for what it switches to */
+@media (max-width: 380px), (min-width: 411px) and (max-width: 470px), (min-width: 571px) and (max-width: 610px), (min-width: 701px) and (max-width: 745px), (min-width: 821px) and (max-width: 860px) {
+  .theme, .motion { grid-template-columns: 1fr; width: 32px; height: 32px; margin-inline: -7px; padding: 0; border: 0; }
+  .search-open ~ :is(.motion, .theme) { margin-left: -7px; }
+  .search-open ~ a { margin-left: 0; }
+  .github svg { width: 19px; height: 19px; }
+  .theme::before, .motion::before, [data-theme="light"] .sunny, [data-theme="dark"] .moon, [data-motion="playing"] .play, [data-motion="paused"] .pause { display: none; }
+}
+@media (max-width: 340px) { .theme, .motion { width: 28px; margin-inline: -4px; } .search-open ~ :is(.motion, .theme) { margin-left: -4px; } }

@@ -6,7 +6,9 @@ const systemTheme = () => (systemDark.matches ? "dark" : "light");
 
 const showTheme = (theme) => {
   root.dataset.theme = theme;
-  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
 };
 showTheme(root.dataset.theme);
 

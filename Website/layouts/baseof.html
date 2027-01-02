@@ -75,24 +75,24 @@
           <span>Search</span>
           <kbd>⌘K</kbd>
         </button>
-        <a class="github" href="{{ site.Params.repository }}" target="_blank" rel="noopener" title="GitHub">
-          <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.08-.55-.17-.55-.38 0-.27.01-1.130.01-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.08-.2.36-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.09-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.56-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.55-.51 1.070-.46.21-1.610.55-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.130.16.45.68 1.310 2.690.94 0 .67.01 1.300.01 1.490 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
-          <span class="sr">GitHub (opens in a new tab)</span>
-        </a>
         {{- $moves := .IsHome }}
         {{- range slice "mouse-demo" "mission-demo" "picker-demo" "window-demo" "displays-demo" "click-demo" "modes-demo" "size-demo" "color-demo" "font-demo" "empty-demo" "numbering-demo" "race-demo" }}
         {{- if $.HasShortcode . }}{{ $moves = true }}{{ end }}
         {{- end }}
         {{- if $moves }}
         <button class="motion" type="button" aria-label="Pause animations" title="Pause animations">
-          <svg class="pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.500" height="15" rx="1.500"/><rect x="14" y="4.5" width="4.500" height="15" rx="1.500"/></svg>
           <svg class="play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.700v12.600a1.300 1.300 0 0 0 2 1.100l9.900-6.300a1.300 1.300 0 0 0 0-2.200L9 4.600a1.300 1.300 0 0 0-2 1.100Z"/></svg>
+          <svg class="pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.500" height="15" rx="1.500"/><rect x="14" y="4.5" width="4.500" height="15" rx="1.500"/></svg>
         </button>
         {{- end }}
-        <button class="theme" type="button" aria-label="Dark mode">
-          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z"/></svg>
+        <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
           <svg class="sunny" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z"/></svg>
         </button>
+        <a class="github" href="{{ site.Params.repository }}" target="_blank" rel="noopener" title="GitHub">
+          <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.08-.55-.17-.55-.38 0-.27.01-1.130.01-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.08-.2.36-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.09-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.56-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.55-.51 1.070-.46.21-1.610.55-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.130.16.45.68 1.310 2.690.94 0 .67.01 1.300.01 1.490 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+          <span class="sr">GitHub (opens in a new tab)</span>
+        </a>
         <a class="button small" href="{{ site.Params.download }}">{{ partial "apple.html" 14 }}Download</a>
       </nav>
     </header>
