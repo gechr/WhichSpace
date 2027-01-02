@@ -120,6 +120,7 @@ enum KeySpecs {
     static let keepOneIconVisible = TypedKeySpec(name: "keepOneIconVisible", defaultValue: true)
     static let minimumSpacesPerDisplay = TypedKeySpec(name: "minimumSpacesPerDisplay", defaultValue: 1)
     static let leftClickAction = TypedKeySpec(name: "leftClickAction", defaultValue: ClickAction.switchSpace)
+    static let instantSwipes = TypedKeySpec(name: "instantSwipes", defaultValue: true)
     static let localSpaceNumbers = TypedKeySpec(name: "localSpaceNumbers", defaultValue: false)
     static let middleClickAction = TypedKeySpec(name: "middleClickAction", defaultValue: ClickAction.missionControl)
     static let rightClickAction = TypedKeySpec(name: "rightClickAction", defaultValue: ClickAction.showMenu)
@@ -212,6 +213,7 @@ enum KeySpecs {
         hotkeysSendSkipEmptySpaces,
         hotkeysSkipEmptySpaces,
         includeNightlyUpdates,
+        instantSwipes,
         invertHorizontalScroll,
         invertVerticalScroll,
         leftClickAction,
@@ -268,6 +270,7 @@ enum KeySpecs {
         hotkeysSendSkipEmptySpaces.name,
         hotkeysSkipEmptySpaces.name,
         includeNightlyUpdates.name,
+        instantSwipes.name,
         invertHorizontalScroll.name,
         invertVerticalScroll.name,
         leftClickAction.name,
@@ -832,6 +835,13 @@ final class DefaultsStore {
     var spacePickerStyle: SpacePickerStyle {
         get { self[KeySpecs.spacePickerStyle] }
         set { self[KeySpecs.spacePickerStyle] = newValue }
+    }
+
+    /// Whether trackpad swipes between Spaces skip the animation. Ignored
+    /// with classic switching, which keeps it.
+    var instantSwipes: Bool {
+        get { self[KeySpecs.instantSwipes] }
+        set { self[KeySpecs.instantSwipes] = newValue }
     }
 
     var leftClickAction: ClickAction {

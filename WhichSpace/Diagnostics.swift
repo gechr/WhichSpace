@@ -229,6 +229,7 @@ enum Diagnostics {
             ("Shrink to fit", string(store.shrinkIconToFit)),
             ("Size scale", string(store.sizeScale)),
             ("Classic switching", string(store.classicSpaceSwitching)),
+            ("Instant swipes", string(store.instantSwipes)),
             ("Click to switch", store.clickToSwitchSpacesChoice.map(string) ?? "unset"),
             ("Left-click", store.leftClickAction.rawValue),
             ("Right-click", store.rightClickAction.rawValue),

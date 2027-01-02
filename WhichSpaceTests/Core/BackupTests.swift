@@ -1041,6 +1041,19 @@ final class BackupManagerTests: IsolatedDefaultsTestCase {
         XCTAssertFalse(store.confirmCloseSpace)
     }
 
+    func testInstantSwipesRoundTrip() throws {
+        XCTAssertTrue(store.instantSwipes)
+        store.instantSwipes = false
+
+        let json = try BackupManager.encode(store: store)
+        store.resetAll()
+        XCTAssertTrue(store.instantSwipes)
+
+        let backup = try BackupManager.decode(jsonString: json)
+        BackupManager.apply(backup, to: store)
+        XCTAssertFalse(store.instantSwipes)
+    }
+
     func testMissionControlLabelsRoundTrip() throws {
         store.showLabelsInMissionControl = false
         // Still off when the preferences are read afresh, as at the next launch

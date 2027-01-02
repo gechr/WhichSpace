@@ -141,6 +141,7 @@ enum SettingsAnchor: String, CaseIterable {
     case clickToSwitch = "click-to-switch"
     case confirmCloseSpace = "confirm-close-space"
     case horizontalScroll = "horizontal-scroll"
+    case instantSwipes = "instant-swipes"
     case invertHorizontalScroll = "invert-horizontal-scroll"
     case invertVerticalScroll = "invert-vertical-scroll"
     case leftClick = "left-click"
@@ -203,8 +204,9 @@ enum SettingsAnchor: String, CaseIterable {
              .badgePosition, .font, .sound, .customSounds:
             .spaces
         case .accessibility, .behavior, .classicSwitching, .click, .clickToSwitch, .confirmCloseSpace,
-             .horizontalScroll, .invertHorizontalScroll, .invertVerticalScroll, .leftClick, .middleClick,
-             .rightClick, .scroll, .scrollHaptics, .scrollSensitivity, .scrollWrapAround, .verticalScroll:
+             .horizontalScroll, .instantSwipes, .invertHorizontalScroll, .invertVerticalScroll, .leftClick,
+             .middleClick, .rightClick, .scroll, .scrollHaptics, .scrollSensitivity, .scrollWrapAround,
+             .verticalScroll:
             .mouse
         case .hotkeySwitchLeft, .hotkeySwitchRight, .hotkeySkipEmptySpaces, .hotkeySwitchPrevious,
              .hotkeySendLeft, .hotkeySendRight, .hotkeySendSkipEmptySpaces,

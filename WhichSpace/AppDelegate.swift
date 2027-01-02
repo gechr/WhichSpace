@@ -113,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
     /// the icon it describes
     private var hoverLayout: (icon: NSImage, layout: StatusBarLayout)?
     private var spaceReorder: SpaceReorder?
+    private var trackpadSwipes: TrackpadSwipeTap?
     private var spaceReorderPermissionTask: Task<Void, Never>?
     private var toolTipRestore: Task<Void, Never>?
     private var menuBarAppearanceObservation: NSKeyValueObservation?
@@ -457,6 +458,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         toolTipRestore?.cancel()
         spaceHover?.stop()
         spaceReorder?.stop()
+        trackpadSwipes?.stop()
         DockWindowDrag.shared?.end()
         SpaceSwitcher.restoreForwardedHotKeys()
     }
@@ -523,6 +525,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         startObservingSpaceChanges()
         startObservingPreferences()
         startObservingSpaceReorderPermission()
+        SpaceSwitcher.onInstantSwitchingLost = { [weak self] in
+            self?.updateTrackpadSwipes()
+        }
+        updateTrackpadSwipes()
 
         // Warm the symbol/emoji catalogs off-main so the first settings-window
         // open doesn't pay for instantiating ~600 NSImages on the main thread
@@ -751,8 +757,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         }
     }
 
-    /// Dragging needs an event tap, which only works while permission is
-    /// granted. Follows a grant or revoke without waiting for a relaunch.
+    /// Dragging and swiping need event taps, which only work while permission
+    /// is granted. Follows a grant or revoke without waiting for a relaunch.
     private func startObservingSpaceReorderPermission() {
         spaceReorderPermissionTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -767,6 +773,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                     return
                 }
                 updateStatusBarIcon()
+                updateTrackpadSwipes()
             }
         }
     }
@@ -777,6 +784,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
         spaceReorderPermissionTask = nil
         spaceReorder?.stop()
         spaceReorder = nil
+        trackpadSwipes?.stop()
+        trackpadSwipes = nil
         observationTask?.cancel()
         observationTask = nil
         stopObservingIconVisibility()
@@ -869,6 +878,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
                 guard !Task.isCancelled
                 else { return }
                 self?.store.invalidateCachedValues()
+                self?.updateTrackpadSwipes()
             }
         })
     }
@@ -1172,6 +1182,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpd
             self?.performLeftClick(at: x)
         }
         spaceReorder?.takesPress = { [weak self] in self?.areSpacesMoving != true }
+    }
+
+    /// The tap exists only while it is wanted, as every gesture waits for it.
+    private func updateTrackpadSwipes() {
+        guard TrackpadSwipeTap.isSupported, store.instantSwipes, SpaceSwitcher.switchesInstantly,
+              Accessibility.liveStatus.capabilityTrusted
+        else {
+            trackpadSwipes?.stop()
+            trackpadSwipes = nil
+            return
+        }
+        guard trackpadSwipes == nil else {
+            return
+        }
+        // Hidden Spaces are hidden only from WhichSpace, so a swipe still
+        // stops at each of them, and it never wraps around
+        let tap = TrackpadSwipeTap { right in
+            SpaceSwitcher.switchRelative(goRight: right)
+        }
+        if tap.start() {
+            trackpadSwipes = tap
+        }
     }
 
     private func handleStatusInteraction(_ event: NSEvent) -> NSEvent? {

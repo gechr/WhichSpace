@@ -80,6 +80,12 @@ final class MissionControlLabels {
     private nonisolated static let previewLayer = 15
     /// The window layer of the bar itself
     private nonisolated static let barLayer = 14
+
+    /// Whether WindowManager uses this layer only for Mission Control.
+    nonisolated static func isMissionControlLayer(_ layer: Int?) -> Bool {
+        layer == previewLayer || layer == barLayer
+    }
+
     /// How long to keep looking for a Spaces bar that is not there
     private static let idleTimeout = Duration.seconds(1)
     /// How long after an event the bar can come or go, so that it is looked for

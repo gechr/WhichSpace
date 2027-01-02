@@ -240,11 +240,22 @@ final class SettingsModel {
         }
     }
 
+    /// Catching a swipe needs Accessibility, so turning this on asks for it.
+    var instantSwipesBinding: Binding<Bool> {
+        bindingRequestingAccessibility(\.instantSwipes)
+    }
+
     /// Reading Mission Control's layout needs Accessibility, so turning the
     /// labels on asks for it. The choice is kept either way, and the labels
     /// appear once access is granted.
     var missionControlLabelsBinding: Binding<Bool> {
-        let stored = binding(\.showLabelsInMissionControl)
+        bindingRequestingAccessibility(\.showLabelsInMissionControl)
+    }
+
+    private func bindingRequestingAccessibility(
+        _ keyPath: ReferenceWritableKeyPath<DefaultsStore, Bool>
+    ) -> Binding<Bool> {
+        let stored = binding(keyPath)
         return Binding(
             get: { stored.wrappedValue },
             set: { [self] enabled in

@@ -31,6 +31,8 @@ enum SpaceSwitcher {
 
     /// CGS event type constants.
     private enum EventType {
+        /// Raw touches, sent alongside every swipe
+        static let gesture: Int64 = 29
         static let dockControl: Int64 = 30
     }
 
@@ -164,6 +166,14 @@ enum SpaceSwitcher {
     /// gesture switches bounced.
     @MainActor private static var prefersClassicAfterBounces = false
 
+    /// Called when bounces end instant switching for the session.
+    @MainActor static var onInstantSwitchingLost: (() -> Void)?
+
+    /// Whether a switch skips the animation, short of a window being dragged.
+    @MainActor static var switchesInstantly: Bool {
+        !usesClassicSwitching && !prefersClassicAfterBounces
+    }
+
     /// How long after posting a record stays judgeable. Past this a return
     /// to the origin Space is plausibly the user's own switch back.
     static let gestureBounceWindow: TimeInterval = 0.35
@@ -251,6 +261,7 @@ enum SpaceSwitcher {
         }
         if shouldFallBackToClassic(bounceCount: gestureBounceCount) {
             prefersClassicAfterBounces = true
+            onInstantSwitchingLost?()
             NSLog("SpaceSwitcher: gesture switches keep bouncing back, using classic switching for this session")
         }
     }
@@ -929,7 +940,7 @@ enum SpaceSwitcher {
             fromStatusItemClick: fromStatusItemClick,
             requiresIOHIDPayload: requiresIOHIDPayload
         )
-        return usesClassicSwitching || prefersClassicAfterBounces || heldButtonIsDrag
+        return !switchesInstantly || heldButtonIsDrag
     }
 
     /// On macOS 27 the status item's mouse-up action can run before AppKit's
@@ -1086,6 +1097,137 @@ enum SpaceSwitcher {
     /// flipped to land on the requested Space.
     static func augmentedSwipeGoesRight(requested goRight: Bool, naturalScrollingEnabled: Bool) -> Bool {
         naturalScrollingEnabled ? goRight : !goRight
+    }
+
+    // MARK: - Trackpad Swipes
+
+    static let gestureEventMask = CGEventMask(1 << EventType.gesture | 1 << EventType.dockControl)
+
+    /// What a horizontal swipe between Spaces reports, or nil for any other
+    /// event. Motion is positive to the right whichever way scrolling goes.
+    static func swipeReading(_ event: CGEvent) -> (phase: TrackpadSwipe.Phase, motion: Double)? {
+        guard event.getIntegerValueField(Field.eventType) == EventType.dockControl,
+              event.getIntegerValueField(Field.gestureHIDType) == hidTypeDockSwipe,
+              event.getIntegerValueField(Field.gestureSwipeMotion) == horizontalMotion,
+              let phase = TrackpadSwipe.Phase(rawValue: event.getIntegerValueField(Field.gesturePhase))
+        else {
+            return nil
+        }
+        let progress = event.getDoubleValueField(Field.gestureSwipeProgress)
+        return (phase, progress == 0 ? event.getDoubleValueField(Field.gestureSwipeVelocityX) : progress)
+    }
+
+    static func accompaniesSwipe(_ event: CGEvent) -> Bool {
+        event.getIntegerValueField(Field.eventType) == EventType.gesture
+    }
+
+    /// The sides of the Space a swipe would leave that have another Space.
+    static func swipeNeighbors() -> TrackpadSwipe.Neighbors? {
+        let displays = managedDisplays(connection: _CGSDefaultConnection())
+        let display = switchingDisplay(
+            in: displays,
+            classic: false,
+            pointer: CGEvent(source: nil)?.location,
+            focusedDisplay: CGSDisplaySpaceProvider().copyActiveMenuBarDisplayIdentifier(),
+            bounds: DisplayGeometry.bounds(forDisplayIdentifier:)
+        )
+        return display.flatMap { swipeNeighbors(of: $0.currentSpaceID, in: $0.spaces.map(\.id)) }
+    }
+
+    static func swipeNeighbors(of spaceID: Int, in spaceIDs: [Int]) -> TrackpadSwipe.Neighbors? {
+        guard let index = spaceIDs.firstIndex(of: spaceID) else {
+            return nil
+        }
+        var neighbors: TrackpadSwipe.Neighbors = []
+        if index > 0 {
+            neighbors.insert(.left)
+        }
+        if index < spaceIDs.count - 1 {
+            neighbors.insert(.right)
+        }
+        return neighbors
+    }
+
+    /// A copy of a swipe event that no longer moves anything. The Dock reads
+    /// the motion from the HID payload, so clearing the fields is not enough.
+    /// Nil when there is a payload that cannot be read, as it would still move.
+    static func withoutMotion(_ event: CGEvent) -> CGEvent? {
+        guard let serialized = event.data else {
+            return nil
+        }
+        var bytes = Data(serialized as Data)
+        guard clearPayloadMotion(in: &bytes) else {
+            return nil
+        }
+        let copy = CGEvent(withDataAllocator: kCFAllocatorDefault, data: bytes as CFData)
+        for field in [Field.gestureSwipeProgress, Field.gestureSwipeVelocityX, Field.gestureSwipeVelocityY] {
+            copy?.setDoubleValueField(field, value: 0)
+        }
+        return copy
+    }
+
+    /// Finds the payload by its big-endian field number, then walks the HID
+    /// events inside. False if the number is there but no payload fits it.
+    static func clearPayloadMotion(in bytes: inout Data) -> Bool {
+        let tag = Data([UInt8(Field.iohidPayload >> 8), UInt8(Field.iohidPayload & 0xFF)])
+        var search = bytes.startIndex
+        var isUnknown = false
+        while let found = bytes.range(of: tag, in: search ..< bytes.endIndex) {
+            search = found.lowerBound + 1
+            isUnknown = true
+            guard found.lowerBound >= bytes.startIndex + 2 else {
+                continue
+            }
+            let size = Int(bytes[found.lowerBound - 2]) << 8 | Int(bytes[found.lowerBound - 1])
+            let payload = found.upperBound ..< found.upperBound + size
+            guard payload.upperBound <= bytes.endIndex else {
+                continue
+            }
+            let motion = payloadMotion(in: bytes[payload])
+            for range in motion {
+                bytes.resetBytes(in: range)
+            }
+            if !motion.isEmpty {
+                return true
+            }
+        }
+        return !isUnknown
+    }
+
+    /// Where a payload stores progress and velocity, or nothing if it is not one.
+    private static func payloadMotion(in payload: Data) -> [Range<Int>] {
+        func value(at offset: Int) -> Int? {
+            guard offset + 4 <= payload.endIndex else {
+                return nil
+            }
+            return Int(payload[offset ..< offset + 4].withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
+        }
+        typealias Header = IOHIDSystemQueueElementHeader
+        guard let attributes = value(at: payload.startIndex + MemoryLayout<Header>.offset(of: \.attributeLength)!),
+              let count = value(at: payload.startIndex + MemoryLayout<Header>.offset(of: \.eventCount)!)
+        else {
+            return []
+        }
+        var motion: [Range<Int>] = []
+        var isSwipe = false
+        var offset = payload.startIndex + MemoryLayout<Header>.size + attributes
+        for _ in 0 ..< count {
+            guard let size = value(at: offset), let type = value(at: offset + 4),
+                  size >= MemoryLayout<IOHIDEventBase>.size, offset + size <= payload.endIndex
+            else {
+                return []
+            }
+            if type == IOHID.eventTypeFluidTouchGesture, size >= MemoryLayout<IOHIDFluidTouchGestureData>.size {
+                let start = offset + MemoryLayout<IOHIDFluidTouchGestureData>.offset(of: \.swipeProgress)!
+                motion.append(start ..< start + 4)
+                isSwipe = true
+            } else if type == IOHID.eventTypeVelocity, size >= MemoryLayout<IOHIDVelocityEventData>.size {
+                let start = offset + MemoryLayout<IOHIDVelocityEventData>.offset(of: \.velocityX)!
+                motion.append(start ..< start + 12)
+            }
+            offset += size
+        }
+        return isSwipe ? motion : []
     }
 
     // MARK: - Window Parking

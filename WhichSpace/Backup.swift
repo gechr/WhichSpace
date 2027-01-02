@@ -102,6 +102,7 @@ struct BackupSettings: Codable {
     var hotkeysSendSkipEmptySpaces: Bool
     var hotkeysSkipEmptySpaces: Bool
     var includeNightlyUpdates: Bool
+    var instantSwipes: Bool
     var invertHorizontalScroll: Bool
     var invertVerticalScroll: Bool
     var launchAtLogin: Bool
@@ -143,7 +144,7 @@ struct BackupSettings: Codable {
         case hideEmptySpaces
         case hideFullscreenApps, hideSingleSpace, horizontalScrollEnabled
         case hotkeysMoveSkipEmptySpaces, hotkeysSendSkipEmptySpaces, hotkeysSkipEmptySpaces
-        case includeNightlyUpdates
+        case includeNightlyUpdates, instantSwipes
         case invertHorizontalScroll, invertVerticalScroll, launchAtLogin, leftClickAction, localSpaceNumbers
         case middleClickAction, rightClickAction
         case countFullscreenApps, inactiveSpaceOpacity, keepOneIconVisible, minimumSpacesPerDisplay
@@ -194,6 +195,7 @@ struct BackupSettings: Codable {
             .decodeIfPresent(Bool.self, forKey: .hotkeysSendSkipEmptySpaces) ?? false
         hotkeysSkipEmptySpaces = try container.decodeIfPresent(Bool.self, forKey: .hotkeysSkipEmptySpaces) ?? false
         includeNightlyUpdates = try container.decodeIfPresent(Bool.self, forKey: .includeNightlyUpdates) ?? false
+        instantSwipes = try container.decodeIfPresent(Bool.self, forKey: .instantSwipes) ?? true
         invertHorizontalScroll = try container.decodeIfPresent(Bool.self, forKey: .invertHorizontalScroll) ?? false
         invertVerticalScroll = try container.decodeIfPresent(Bool.self, forKey: .invertVerticalScroll) ?? false
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
@@ -256,6 +258,7 @@ struct BackupSettings: Codable {
         hotkeysSendSkipEmptySpaces: Bool,
         hotkeysSkipEmptySpaces: Bool,
         includeNightlyUpdates: Bool,
+        instantSwipes: Bool,
         invertHorizontalScroll: Bool,
         invertVerticalScroll: Bool,
         launchAtLogin: Bool,
@@ -304,6 +307,7 @@ struct BackupSettings: Codable {
         self.hotkeysSendSkipEmptySpaces = hotkeysSendSkipEmptySpaces
         self.hotkeysSkipEmptySpaces = hotkeysSkipEmptySpaces
         self.includeNightlyUpdates = includeNightlyUpdates
+        self.instantSwipes = instantSwipes
         self.invertHorizontalScroll = invertHorizontalScroll
         self.invertVerticalScroll = invertVerticalScroll
         self.launchAtLogin = launchAtLogin
@@ -758,6 +762,7 @@ enum BackupManager {
             hotkeysSendSkipEmptySpaces: store.hotkeysSendSkipEmptySpaces,
             hotkeysSkipEmptySpaces: store.hotkeysSkipEmptySpaces,
             includeNightlyUpdates: store.includeNightlyUpdates,
+            instantSwipes: store.instantSwipes,
             invertHorizontalScroll: store.invertHorizontalScroll,
             invertVerticalScroll: store.invertVerticalScroll,
             launchAtLogin: launchAtLogin.isEnabled,
@@ -930,6 +935,7 @@ enum BackupManager {
         store.hotkeysSendSkipEmptySpaces = backup.settings.hotkeysSendSkipEmptySpaces
         store.hotkeysSkipEmptySpaces = backup.settings.hotkeysSkipEmptySpaces
         store.includeNightlyUpdates = backup.settings.includeNightlyUpdates
+        store.instantSwipes = backup.settings.instantSwipes
         store.invertHorizontalScroll = backup.settings.invertHorizontalScroll
         store.invertVerticalScroll = backup.settings.invertVerticalScroll
         var launchAtLogin = launchAtLogin

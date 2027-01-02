@@ -321,6 +321,7 @@ struct DefaultsIsolationGuardTests {
             "hotkeysSkipEmptySpaces",
             "inactiveSpaceOpacity",
             "includeNightlyUpdates",
+            "instantSwipes",
             "invertHorizontalScroll",
             "invertVerticalScroll",
             "keepOneIconVisible",
