@@ -151,18 +151,6 @@ struct MousePane: View {
                 anchor: .classicSwitching
             )
             SettingsRowDivider()
-            if TrackpadSwipeTap.isSupported {
-                SettingsToggleRow(
-                    title: Localization.toggleInstantSwipes,
-                    isOn: model.instantSwipesBinding,
-                    icon: "hand.draw",
-                    disabled: model.value(\.classicSpaceSwitching),
-                    tint: permissionTint,
-                    subtitle: Localization.tipInstantSwipes,
-                    anchor: .instantSwipes
-                )
-                SettingsRowDivider()
-            }
             SettingsToggleRow(
                 title: Localization.toggleScrollWrapAround,
                 isOn: model.binding(\.scrollWrapAround),

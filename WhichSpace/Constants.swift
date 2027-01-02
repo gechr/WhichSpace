@@ -620,6 +620,7 @@ enum Localization {
     static let labelSymbolForeground = String(localized: "label_symbol_foreground")
     static let labelSymbolPosition = String(localized: "label_symbol_position")
     static let labelSymbolWrap = String(localized: "label_symbol_wrap")
+    static let labelTrackpad = String(localized: "label_trackpad")
     static let labelStyleBox = String(localized: "label_style_box")
     static let labelStyleBoxOutline = String(localized: "label_style_box_outline")
     static let labelStylePill = String(localized: "label_style_pill")

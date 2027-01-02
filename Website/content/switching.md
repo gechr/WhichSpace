@@ -25,7 +25,7 @@ Instant switching is enabled by default. It works however you switch:
 
 ## Trackpad swipes {#swipes macos="27+"}
 
-Swiping between Spaces on the trackpad is instant too. To get the macOS slide back, turn off <app-ui to="mouse/instant-swipes" needs="macos=27&amp;version=1.9.0">Mouse → Behavior → Instant swipes</app-ui>.
+Swiping between Spaces on the trackpad is instant too. To get the macOS slide back, turn off <app-ui to="extras/instant-swipes" needs="macos=27&amp;version=1.9.1">Extras → Trackpad → Instant swipes</app-ui>.
 
 - At the first or last Space, you still see the macOS bounce
 - In [<mac-ui>Mission Control</mac-ui>](https://support.apple.com/guide/mac-help/mh35798/mac), and while you drag a window, swipes work as they do in macOS

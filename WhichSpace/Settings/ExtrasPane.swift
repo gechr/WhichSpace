@@ -13,26 +13,43 @@ struct ExtrasPane: View {
 
     var body: some View {
         if model.accessibilityGranted {
-            SettingsForm { labels }
+            SettingsForm { sections }
         } else {
             SettingsForm {
                 AccessibilityBannerSection(model: model)
             } content: {
-                labels
+                sections
             }
         }
     }
 
-    private var labels: some View {
+    @ViewBuilder
+    private var sections: some View {
         SettingsSection(Localization.labelMissionControl) {
             SettingsToggleRow(
                 title: Localization.toggleShowLabelsInMissionControl,
                 isOn: model.missionControlLabelsBinding,
                 icon: "character.textbox",
-                tint: model.accessibilityGranted ? nil : Color(nsColor: .systemRed),
+                tint: permissionTint,
                 subtitle: Localization.tipShowLabelsInMissionControl,
                 anchor: .missionControlLabels
             )
         }
+        SettingsSection(Localization.labelTrackpad) {
+            SettingsToggleRow(
+                title: Localization.toggleInstantSwipes,
+                isOn: model.instantSwipesBinding,
+                icon: "hand.draw",
+                disabled: model.value(\.classicSpaceSwitching),
+                tint: permissionTint,
+                subtitle: Localization.tipInstantSwipes,
+                anchor: .instantSwipes
+            )
+        }
+    }
+
+    /// Echoes the banner's red while permission is missing.
+    private var permissionTint: Color? {
+        model.accessibilityGranted ? nil : Color(nsColor: .systemRed)
     }
 }

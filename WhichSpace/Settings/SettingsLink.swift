@@ -141,7 +141,6 @@ enum SettingsAnchor: String, CaseIterable {
     case clickToSwitch = "click-to-switch"
     case confirmCloseSpace = "confirm-close-space"
     case horizontalScroll = "horizontal-scroll"
-    case instantSwipes = "instant-swipes"
     case invertHorizontalScroll = "invert-horizontal-scroll"
     case invertVerticalScroll = "invert-vertical-scroll"
     case leftClick = "left-click"
@@ -165,6 +164,7 @@ enum SettingsAnchor: String, CaseIterable {
     case hotkeyMoveSkipEmptySpaces = "move-skip-empty-spaces"
     case numberedSpaces = "numbered-spaces"
 
+    case instantSwipes = "instant-swipes"
     case missionControlLabels = "mission-control-labels"
 
     /// The anchor owning the row or section a link lands on. Emoji shares the
@@ -204,15 +204,14 @@ enum SettingsAnchor: String, CaseIterable {
              .badgePosition, .font, .sound, .customSounds:
             .spaces
         case .accessibility, .behavior, .classicSwitching, .click, .clickToSwitch, .confirmCloseSpace,
-             .horizontalScroll, .instantSwipes, .invertHorizontalScroll, .invertVerticalScroll, .leftClick,
-             .middleClick, .rightClick, .scroll, .scrollHaptics, .scrollSensitivity, .scrollWrapAround,
-             .verticalScroll:
+             .horizontalScroll, .invertHorizontalScroll, .invertVerticalScroll, .leftClick, .middleClick,
+             .rightClick, .scroll, .scrollHaptics, .scrollSensitivity, .scrollWrapAround, .verticalScroll:
             .mouse
         case .hotkeySwitchLeft, .hotkeySwitchRight, .hotkeySkipEmptySpaces, .hotkeySwitchPrevious,
              .hotkeySendLeft, .hotkeySendRight, .hotkeySendSkipEmptySpaces,
              .hotkeyMoveLeft, .hotkeyMoveRight, .hotkeyMoveSkipEmptySpaces, .numberedSpaces:
             .keyboard
-        case .missionControlLabels:
+        case .instantSwipes, .missionControlLabels:
             .extras
         }
     }

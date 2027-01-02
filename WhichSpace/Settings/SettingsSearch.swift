@@ -155,11 +155,10 @@ enum SettingsSearchIndex {
     /// redirecting elsewhere, `displays` names the Spaces pane's display
     /// picker, which appears only with several displays attached, and the
     /// section anchors name whole cards whose rows are each listed already.
-    /// Settings for a later macOS than this one join them.
+    /// The Extras anchors join them on systems without that pane.
     static let unlisted: Set<SettingsAnchor> = Set([
         .uniqueIconsPerDisplay, .clickToSwitch, .displays, .behavior, .click, .scroll,
-    ]).union(ExtrasPane.isAvailable ? [] : [.missionControlLabels])
-        .union(TrackpadSwipeTap.isSupported ? [] : [.instantSwipes])
+    ]).union(ExtrasPane.isAvailable ? [] : [.missionControlLabels, .instantSwipes])
 
     /// How many results the field offers at once. Past this the list stops
     /// being scannable, and a query that vague is better narrowed.
@@ -590,15 +589,6 @@ enum SettingsSearchIndex {
             subtitle: Localization.tipClassicSwitching,
             keywords: [.space, .hotkey]
         ),
-    ] + (TrackpadSwipeTap.isSupported ? [
-        SettingsSearchEntry(
-            anchor: .instantSwipes,
-            section: Localization.labelBehavior,
-            title: Localization.toggleInstantSwipes,
-            subtitle: Localization.tipInstantSwipes,
-            keywords: [.pointer, .space]
-        ),
-    ] : []) + [
         SettingsSearchEntry(
             anchor: .scrollWrapAround,
             section: Localization.labelBehavior,
@@ -722,6 +712,13 @@ enum SettingsSearchIndex {
             title: Localization.toggleShowLabelsInMissionControl,
             subtitle: Localization.tipShowLabelsInMissionControl,
             keywords: [.label, .space]
+        ),
+        SettingsSearchEntry(
+            anchor: .instantSwipes,
+            section: Localization.labelTrackpad,
+            title: Localization.toggleInstantSwipes,
+            subtitle: Localization.tipInstantSwipes,
+            keywords: [.pointer, .space]
         ),
     ]
 
