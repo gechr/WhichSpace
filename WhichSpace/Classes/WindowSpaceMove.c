@@ -33,11 +33,14 @@ typedef void (*MoveWindowsToManagedSpaceFunc)(int cid, CFArrayRef windowIDs, uin
 typedef int (*SpaceSetCompatIDFunc)(int cid, uint64_t spaceID, int workspace);
 typedef int (*SetWindowListWorkspaceFunc)(int cid, uint32_t *windowIDs, int windowCount, int workspace);
 
+typedef void (*ProcessAssignToSpaceFunc)(int cid, pid_t pid, uint64_t spaceID);
+
 static BridgedOperationFunc gPerformBridgedOperation;
 static Class gBridgedOperationClass;
 static MoveWindowsToManagedSpaceFunc gMoveWindowsToManagedSpace;
 static SpaceSetCompatIDFunc gSpaceSetCompatID;
 static SetWindowListWorkspaceFunc gSetWindowListWorkspace;
+static ProcessAssignToSpaceFunc gProcessAssignToSpace;
 
 #pragma mark - Symbol Lookup
 
@@ -232,6 +235,15 @@ bool WSMoveCompatIDIsAvailable(void)
     return gSpaceSetCompatID != NULL && gSetWindowListWorkspace != NULL;
 }
 
+bool WSMoveAppIsAvailable(void)
+{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        gProcessAssignToSpace = (ProcessAssignToSpaceFunc)dlsym(RTLD_DEFAULT, "SLSProcessAssignToSpace");
+    });
+    return gProcessAssignToSpace != NULL;
+}
+
 #pragma mark - Moves
 
 // WindowManager rejects bridged operations on 27.3. Check both method
@@ -348,4 +360,18 @@ bool WSMoveCompatID(int cid, uint32_t windowID, uint64_t spaceID)
     int result = gSetWindowListWorkspace(cid, windowIDs, 1, COMPAT_ID_TAG);
     gSpaceSetCompatID(cid, spaceID, 0);
     return result == 0;
+}
+
+bool WSMoveApp(int cid, pid_t pid, uint64_t spaceID)
+{
+    if (!WSMoveAppIsAvailable() || spaceID == 0) {
+        return false;
+    }
+
+    // Both calls are asynchronous and leave no meaningful return value, so the
+    // assignment is always ended. It would outlive this process and send the
+    // app's new windows to the Space. The move survives ending it straight away.
+    gProcessAssignToSpace(cid, pid, spaceID);
+    gProcessAssignToSpace(cid, pid, 0);
+    return true;
 }

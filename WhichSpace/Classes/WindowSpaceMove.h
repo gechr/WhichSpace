@@ -8,6 +8,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <sys/types.h>
 #include <CoreFoundation/CoreFoundation.h>
 
 bool WSCanReorderDesktop(void);
@@ -30,5 +31,12 @@ bool WSMoveCompatIDIsAvailable(void);
 bool WSMoveBridged(uint32_t windowID, uint64_t spaceID);
 bool WSMoveManagedSpace(int cid, uint32_t windowID, uint64_t spaceID);
 bool WSMoveCompatID(int cid, uint32_t windowID, uint64_t spaceID);
+
+// Moves every window of an app, including those of its other running copies.
+// An app assigned to a Space in the Dock loses that assignment until it
+// relaunches, so callers must rule that out first.
+
+bool WSMoveAppIsAvailable(void);
+bool WSMoveApp(int cid, pid_t pid, uint64_t spaceID);
 
 #endif

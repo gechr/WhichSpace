@@ -52,6 +52,8 @@ On macOS 27 and later, [instant switching](switching.md) also needs <mac-ui>Swip
 
 On macOS 27.3 and later, both actions need [system-wide access](permissions.md) and work between Desktops on the same Display. <app-ui>Send</app-ui> briefly shows the destination before switching back.
 
+If the app has no other windows to move and no Desktop [assigned in the Dock](https://support.apple.com/guide/mac-help/mh14112/mac), <app-ui>Send</app-ui> can stay on the current Space instead, and both actions can work between Displays.
+
 ## Reorder Spaces {#reorder-spaces macos="27+"}
 
 Turn on <app-ui to="menubar/show-all-spaces">Menu Bar → Spaces → Show every Space</app-ui> to [drag Spaces in the menu bar](mouse.md#reorder-spaces). You need at least two visible Desktops on the same Display. A full-screen app or [Split View](https://support.apple.com/guide/mac-help/mchl4fbe2921/mac) on that Display prevents reordering, even if its icon is hidden.

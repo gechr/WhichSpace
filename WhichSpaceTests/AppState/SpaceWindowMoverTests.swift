@@ -53,6 +53,12 @@ private final class FakeWindowMover: WindowMoving, @unchecked Sendable {
     func spaceIDs(forWindow windowID: CGWindowID) -> [Int] {
         spacesByWindow[windowID] ?? spaces
     }
+
+    var siblingsReadable = true
+
+    func areWindows(_ windowIDs: [CGWindowID], onlyOn spaceID: Int) -> Bool {
+        siblingsReadable && windowIDs.allSatisfy { spaceIDs(forWindow: $0).allSatisfy { $0 == spaceID } }
+    }
 }
 
 private struct FakeLocator: FrontWindowLocating {
@@ -118,6 +124,7 @@ struct SpaceWindowMoverTests {
         allowedOwner: pid_t? = 99,
         followed: FollowRecorder = FollowRecorder(),
         activateApp: @escaping @MainActor (pid_t) -> Void = { _ in },
+        frontmostPID: pid_t? = 99,
         route: WindowMoveRoute = .direct(WindowMoveBackend.allCases)
     ) -> SpaceWindowMover {
         SpaceWindowMover(
@@ -128,6 +135,7 @@ struct SpaceWindowMoverTests {
             canControlApplication: { $0 == allowedOwner },
             followAction: { target, ownerPID in followed.record(target: target, ownerPID: ownerPID) },
             activateApp: activateApp,
+            frontmostPID: { frontmostPID },
             route: route,
             confirmationTimeout: .milliseconds(30),
             confirmationInterval: .milliseconds(1),
@@ -851,6 +859,157 @@ struct SpaceWindowMoverTests {
         await #expect(throws: MoveError.self) {
             try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
         }
+    }
+
+    // MARK: - App Moves
+
+    private func makeAppMove(
+        _ fake: FakeWindowMover,
+        windows: [CGWindowID] = [42],
+        lands: Bool = true,
+        moved: @escaping (pid_t, Int) -> Void = { _, _ in }
+    ) -> AppWindowMove {
+        AppWindowMove(windows: { _ in windows }) { pid, space in
+            moved(pid, space)
+            if lands {
+                fake.spaces = [space]
+            }
+            return true
+        }
+    }
+
+    private var unusedDrag: DockWindowDrag {
+        DockWindowDrag { _, _ in
+            Issue.record("unexpected drag")
+        } switchDesktop: { _, _ in
+            Issue.record("unexpected switch")
+            return false
+        }
+    }
+
+    @Test("an app with nothing else to move skips the Dock", arguments: [false, true])
+    func appMove(follow: Bool) async throws {
+        // 43 is on the target already and 44 is closed but kept by its app
+        let fake = FakeWindowMover(spacesByWindow: [43: [101], 44: []])
+        let raiser = FakeRaiser()
+        let followed = FollowRecorder()
+        var moves: [[Int]] = []
+        let appMove = makeAppMove(fake, windows: [42, 43, 44]) { moves.append([Int($0), $1]) }
+        let mover = makeMover(fake, raiser: raiser, followed: followed, route: .dock(unusedDrag, appMove))
+        try await mover.move(toSpaceNumber: 2, follow: follow, appState: makeAppState())
+        #expect(moves == [[99, 101]])
+        #expect(fake.spaces == [101])
+        #expect(raiser.raised.map(\.id) == [42])
+        #expect(followed.calls.map(\.target) == (follow ? [.space(id: 101)] : []))
+    }
+
+    enum AppMoveRefusal: CaseIterable {
+        case siblingHere, siblingElsewhere, siblingEverywhere, siblingUnreadable, assignedInDock, notMoved
+    }
+
+    @Test("the Dock moves the window when its app cannot be moved", arguments: AppMoveRefusal.allCases)
+    func appMoveFallsBack(reason: AppMoveRefusal) async throws {
+        let sibling = switch reason {
+        case .siblingHere:
+            [100]
+        case .siblingElsewhere:
+            [102]
+        case .siblingEverywhere:
+            [100, 101, 102]
+        case .siblingUnreadable, .assignedInDock, .notMoved:
+            [Int]()
+        }
+        let spaces = [(100, false), (101, false), (102, false)]
+        let fake = FakeWindowMover(spacesByWindow: [43: sibling])
+        fake.siblingsReadable = reason != .siblingUnreadable
+        let state = makeAppState(spaces: spaces)
+        var appMoves = 0
+        var drags: [Bool] = []
+        let appMove = makeAppMove(fake, windows: reason == .assignedInDock ? [] : [42, 43], lands: false) { _, _ in
+            appMoves += 1
+        }
+        let drag = DockWindowDrag { _, dragging in
+            drags.append(dragging)
+        } switchDesktop: { _, to in
+            fake.spaces = [to]
+            stub.displays = [CGSStub.makeDisplay(displayID: "Main", spaces: spaces, activeSpaceID: to)]
+            state.forceSpaceUpdate()
+            return true
+        }
+        try await makeMover(fake, route: .dock(drag, appMove)).move(toSpaceNumber: 2, follow: true, appState: state)
+        #expect(appMoves == (reason == .notMoved ? 1 : 0))
+        #expect(drags == [true, false])
+        #expect(fake.spaces == [101])
+    }
+
+    @Test("an app move hands focus to the next window only from the front app", arguments: [99, 98] as [pid_t])
+    func appMoveFocus(frontmost: pid_t) async throws {
+        // 50 is on another Space and 51 is the next window here
+        let fake = FakeWindowMover(spacesByWindow: [50: [102], 51: [100]])
+        let windows = [(42, 99), (50, 97), (51, 96)].map { FrontWindow(id: $0, ownerPID: $1) }
+        var activated: [pid_t] = []
+        let mover = makeMover(
+            fake,
+            windows: windows,
+            activateApp: { activated.append($0) },
+            frontmostPID: frontmost,
+            route: .dock(unusedDrag, makeAppMove(fake))
+        )
+        try await mover.move(toSpaceNumber: 2, follow: false, appState: makeAppState())
+        #expect(activated == (frontmost == 99 ? [96] : []))
+    }
+
+    @Test("an app move requires switching permission")
+    func appMoveUntrusted() async {
+        let fake = FakeWindowMover()
+        let appMove = makeAppMove(fake) { _, _ in Issue.record("unexpected move") }
+        let mover = makeMover(fake, isProcessTrusted: false, route: .dock(unusedDrag, appMove))
+        let state = makeAppState()
+        await #expect(throws: MoveError.self) {
+            try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
+        }
+    }
+
+    @Test("the Dock never takes a window that is no longer where it started", arguments: [[], [102], [100, 101]])
+    func appMoveStrayed(spaces: [Int]) async {
+        let fake = FakeWindowMover()
+        let appMove = makeAppMove(fake, lands: false) { _, _ in fake.spaces = spaces }
+        let mover = makeMover(fake, route: .dock(unusedDrag, appMove))
+        let state = makeAppState(spaces: [(100, false), (101, false), (102, false)])
+        await #expect(throws: MoveError.self) {
+            try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
+        }
+    }
+
+    @Test("a window on several Spaces is not moved")
+    func appMoveSeveralSpaces() async {
+        let fake = FakeWindowMover(spaces: [100, 102])
+        let appMove = makeAppMove(fake) { _, _ in Issue.record("unexpected move") }
+        let mover = makeMover(fake, route: .dock(unusedDrag, appMove))
+        let state = makeAppState(spaces: [(100, false), (101, false), (102, false)])
+        await #expect(throws: MoveError.self) {
+            try await mover.move(toSpaceNumber: 2, follow: false, appState: state)
+        }
+    }
+
+    @Test("an app assigned in the Dock reports no windows")
+    func appMoveWindows() {
+        // Any layer and size counts, from every copy of the app
+        let windowList = [(1, 99, 0, 400.0), (2, 98, 25, 1.0), (3, 97, 0, 400.0)].map { id, pid, layer, size in
+            window(number: id, pid: pid, layer: layer, width: size, height: size)
+        }
+        func windows(_ dockAssignments: Any?) -> [CGWindowID] {
+            AppWindowMove.resolve(
+                bundleID: "com.example.Editor",
+                pids: [98, 99],
+                windowList: windowList,
+                dockAssignments: dockAssignments
+            )
+        }
+        #expect(windows(nil) == [1, 2])
+        #expect(windows(["com.example.editor2": "AllSpaces"]) == [1, 2])
+        #expect(windows(["com.example.editor": "AllSpaces"]).isEmpty)
+        #expect(windows(["unknown format"]).isEmpty)
     }
 
     // MARK: - Relative Moves

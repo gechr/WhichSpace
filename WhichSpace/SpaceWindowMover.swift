@@ -13,12 +13,12 @@ enum WindowMoveBackend: CaseIterable {
 @MainActor
 enum WindowMoveRoute {
     case direct([WindowMoveBackend])
-    case dock(DockWindowDrag?)
+    case dock(DockWindowDrag?, AppWindowMove? = nil)
 
     static var current: Self {
         // Starting in macOS 27.3, WindowManager rejects bridged moves.
         if #available(macOS 27.3, *) {
-            return .dock(DockWindowDrag.shared)
+            return .dock(DockWindowDrag.shared, AppWindowMove.shared)
         }
         let version = ProcessInfo.processInfo.operatingSystemVersion
         guard version.majorVersion == 14 else {
@@ -26,6 +26,63 @@ enum WindowMoveRoute {
         }
         // The managed call gained validation in 14.5 and compat IDs stopped working in 15.
         return .direct([.bridged, version.minorVersion < 5 ? .managedSpace : .compatID])
+    }
+}
+
+/// Moves all windows of an app without leaving the current Space. Suits an app
+/// whose other windows would not be moved by it.
+@MainActor
+struct AppWindowMove {
+    static let shared: Self? = WSMoveAppIsAvailable() ? Self(windows: windows(ofApp:)) { pid, spaceID in
+        WSMoveApp(_CGSDefaultConnection(), pid, UInt64(spaceID))
+    } : nil
+
+    /// Every window of the app, or none when it must not be moved this way.
+    let windows: @MainActor (pid_t) -> [CGWindowID]
+    let perform: @MainActor (pid_t, Int) -> Bool
+
+    /// Includes windows of every layer and size, since all of them would move.
+    /// macOS treats running copies of an app as one.
+    private static func windows(ofApp owner: pid_t) -> [CGWindowID] {
+        let domain = "com.apple.spaces" as CFString
+        guard let bundleID = NSRunningApplication(processIdentifier: owner)?.bundleIdentifier,
+              CFPreferencesAppSynchronize(domain),
+              let windowList = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]]
+        else {
+            return []
+        }
+        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        let pids = Set(copies.map(\.processIdentifier)).union([owner])
+        return resolve(
+            bundleID: bundleID,
+            pids: pids,
+            windowList: windowList,
+            dockAssignments: CFPreferencesCopyAppValue("app-bindings" as CFString, domain)
+        )
+    }
+
+    /// Returns no windows for an app assigned in the Dock, or when the
+    /// assignments are in an unknown format. Dock can store the identifier in a
+    /// different case. Kept pure so tests cover it directly.
+    static func resolve(
+        bundleID: String,
+        pids: Set<pid_t>,
+        windowList: [[String: Any]],
+        dockAssignments: Any?
+    ) -> [CGWindowID] {
+        if let dockAssignments {
+            guard let assignments = dockAssignments as? [String: Any],
+                  !assignments.keys.contains(where: { $0.caseInsensitiveCompare(bundleID) == .orderedSame })
+            else {
+                return []
+            }
+        }
+        return windowList.compactMap { info in
+            guard let pid = info[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid) else {
+                return nil
+            }
+            return (info[kCGWindowNumber as String] as? Int).map { CGWindowID($0) }
+        }
     }
 }
 
@@ -92,6 +149,9 @@ protocol WindowMoving: Sendable {
     func isAvailable(_ backend: WindowMoveBackend) -> Bool
     func perform(_ backend: WindowMoveBackend, windowID: CGWindowID, spaceID: Int) -> Bool
     func spaceIDs(forWindow windowID: CGWindowID) -> [Int]
+    /// Whether none of the windows is on any other Space. A closed window kept
+    /// by its app is on no Space. False when macOS does not say.
+    func areWindows(_ windowIDs: [CGWindowID], onlyOn spaceID: Int) -> Bool
 }
 
 struct SkyLightWindowMover: WindowMoving {
@@ -124,6 +184,17 @@ struct SkyLightWindowMover: WindowMoving {
             return []
         }
         return result.takeRetainedValue() as? [Int] ?? []
+    }
+
+    func areWindows(_ windowIDs: [CGWindowID], onlyOn spaceID: Int) -> Bool {
+        guard !windowIDs.isEmpty else {
+            return true
+        }
+        let result = SLSCopySpacesForWindows(_CGSDefaultConnection(), 0x7, windowIDs.map(Int.init) as CFArray)
+        guard let spaces = result?.takeRetainedValue() as? [Int] else {
+            return false
+        }
+        return spaces.allSatisfy { $0 == spaceID }
     }
 }
 
@@ -443,6 +514,7 @@ struct SpaceWindowMover {
     private let confirmationInterval: Duration
     private let confirmationTimeout: Duration
     private let followAction: @MainActor (FollowTarget, pid_t) -> Void
+    private let frontmostPID: @MainActor () -> pid_t?
     private let isProcessTrusted: () -> Bool
     private let canControlApplication: (pid_t) -> Bool
     private let locator: any FrontWindowLocating
@@ -468,6 +540,9 @@ struct SpaceWindowMover {
         activateApp: @escaping @MainActor (pid_t) -> Void = { ownerPID in
             NSRunningApplication(processIdentifier: ownerPID)?.activate()
         },
+        frontmostPID: @escaping @MainActor () -> pid_t? = {
+            NSWorkspace.shared.frontmostApplication?.processIdentifier
+        },
         // Tests exercise every route independently of the host macOS version.
         route: WindowMoveRoute = .current,
         confirmationTimeout: Duration = .milliseconds(400),
@@ -486,6 +561,7 @@ struct SpaceWindowMover {
         self.canControlApplication = canControlApplication
         self.followAction = followAction
         self.activateApp = activateApp
+        self.frontmostPID = frontmostPID
         self.route = route
         self.confirmationTimeout = confirmationTimeout
         self.confirmationInterval = confirmationInterval
@@ -670,9 +746,27 @@ struct SpaceWindowMover {
 
         let backends: [WindowMoveBackend]
         switch route {
-        case let .dock(drag):
+        case let .dock(drag, appMove):
             guard let drag else {
                 throw .unsupported
+            }
+            guard isProcessTrusted() else {
+                throw .accessibilityNotTrusted
+            }
+            if let appMove, try await moveApp(
+                appMove,
+                window: window,
+                source: source,
+                target: spaceID,
+                requested: requested
+            ) {
+                raiseIfTrusted(window)
+                if follow {
+                    await switchIfFollowing(follow, to: target, window: window, appState: appState)
+                } else {
+                    focusNextWindow(after: window, on: source)
+                }
+                return
             }
             try await moveWithDock(
                 drag,
@@ -717,6 +811,45 @@ struct SpaceWindowMover {
         throw .moveFailed(requested: requested)
     }
 
+    /// Reports whether the window moved. Refuses when another window would move
+    /// with it. Throws if the window ends up neither here nor there, as the Dock
+    /// can only take it from where it started.
+    private func moveApp(
+        _ appMove: AppWindowMove,
+        window: FrontWindow,
+        source: Set<Int>,
+        target: Int,
+        requested: Int
+    ) async throws(MoveError) -> Bool {
+        let windows = appMove.windows(window.ownerPID)
+        guard source.count == 1, windows.contains(window.id),
+              mover.areWindows(windows.filter { $0 != window.id }, onlyOn: target),
+              appMove.perform(window.ownerPID, target)
+        else {
+            return false
+        }
+        let confirmed = await confirm(window: window, spaceID: target, leaving: source)
+        Self.logger.info("move: backend=app wid=\(window.id) target=\(target) confirmed=\(confirmed)")
+        guard confirmed || Set(mover.spaceIDs(forWindow: window.id)) == source else {
+            throw .moveFailed(requested: requested)
+        }
+        return confirmed
+    }
+
+    /// The app stays in front after its window leaves, so typing would go to a
+    /// window on another Space. Hand focus to the next window on this one.
+    private func focusNextWindow(after window: FrontWindow, on source: Set<Int>) {
+        guard frontmostPID() == window.ownerPID,
+              let next = locator.frontWindows(fallbackPID: nil).first(where: {
+                  $0.ownerPID != window.ownerPID && !source.isDisjoint(with: mover.spaceIDs(forWindow: $0.id))
+              })
+        else {
+            return
+        }
+        raiseIfTrusted(next)
+        activateApp(next.ownerPID)
+    }
+
     /// Release the drag on arrival and verify membership before deciding
     /// whether to stay. Send and unsuccessful moves return to the source.
     private func moveWithDock(
@@ -728,9 +861,6 @@ struct SpaceWindowMover {
         follow: Bool,
         appState: AppState
     ) async throws(MoveError) {
-        guard isProcessTrusted() else {
-            throw .accessibilityNotTrusted
-        }
         guard source.count == 1, let origin = source.first,
               let display = appState.allDisplaysSpaceInfo.first(where: { $0.activeSpaceID == origin }),
               display.entries.contains(where: { $0.id == target }),
@@ -861,7 +991,7 @@ struct SpaceWindowMover {
     /// settings pane can say why the hotkeys do nothing instead of leaving
     /// them silent. Resolved once: capability does not change within a session.
     static let isSupported: Bool = switch WindowMoveRoute.current {
-    case let .dock(drag):
+    case let .dock(drag, _):
         drag != nil
     case let .direct(permitted):
         permitted.contains { SkyLightWindowMover().isAvailable($0) }

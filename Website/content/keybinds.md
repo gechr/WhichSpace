@@ -47,7 +47,7 @@ While <app-ui>Move</app-ui> follows the window there:
 </div>
 
 > [!IMPORTANT]
-> On macOS 27.3 and later, both actions use [system-wide access](permissions.md) to switch Desktops on the same Display. <app-ui>Send</app-ui> briefly shows the destination before switching back.
+> On macOS 27.3 and later, both actions use [system-wide access](permissions.md) to switch Desktops on the same Display. <app-ui>Send</app-ui> briefly shows the destination before switching back. [Apps with one window](compatibility.md#move-windows) can often skip that.
 
 ## Jump
 
