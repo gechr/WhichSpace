@@ -190,7 +190,14 @@ final class AppDelegateActionsTests: XCTestCase {
         XCTAssertTrue(event?.isRightClick ?? false)
     }
 
-    func testNSEventIsRightClick_falseForOptionClick() {
+    /// macOS 27 leaves modifiers out of status item clicks, so the app reads the
+    /// keyboard itself, and so do these tests.
+    private func skipWhileControlIsHeld() throws {
+        try XCTSkipIf(NSEvent.modifierFlags.contains(.control), "Control is held down")
+    }
+
+    func testNSEventIsRightClick_falseForOptionClick() throws {
+        try skipWhileControlIsHeld()
         let event = NSEvent.mouseEvent(
             with: .leftMouseUp,
             location: .zero,
@@ -206,7 +213,8 @@ final class AppDelegateActionsTests: XCTestCase {
         XCTAssertFalse(event?.isRightClick ?? true)
     }
 
-    func testNSEventIsRightClick_falseForPlainLeftClick() {
+    func testNSEventIsRightClick_falseForPlainLeftClick() throws {
+        try skipWhileControlIsHeld()
         let event = NSEvent.mouseEvent(
             with: .leftMouseUp,
             location: .zero,
