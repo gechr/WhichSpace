@@ -10,9 +10,15 @@ This file is signed. Run sign_update on it after every change.
     <sparkle:bundleIdentifier>io.gechr.WhichSpace</sparkle:bundleIdentifier>
     <language>en</language>
     <item>
-        <title>Version 1.9.1</title>
+        <title>Version 1.9.2</title>
         <description><![CDATA[
           <style>.sparkle-installed-version, .sparkle-installed-version ~ * { display: none }</style>
+          <section data-sparkle-version="1.9.2">
+            <h3>v1.9.2</h3>
+            <ul>
+              <li>spaces: Send single-window apps without leaving the Space</li>
+            </ul>
+          </section>
           <section data-sparkle-version="1.9.1">
             <h3>v1.9.1</h3>
             <ul>
@@ -1306,6 +1312,26 @@ This file is signed. Run sign_update on it after every change.
             <h3>v0.1.0</h3>
             <p>Initial release</p>
           </section>
+        ]]></description>
+        <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
+        <pubDate>Sat, 02 Jan 2027 12:40:09 +0000</pubDate>
+        <enclosure
+          url="https://github.com/gechr/WhichSpace/releases/download/v1.9.2/WhichSpace.zip"
+          sparkle:version="1.9.2"
+          sparkle:shortVersionString="1.9.2"
+          sparkle:edSignature="xyImrIDmMMQQoI/9kQbm0XzlYs3E17eYJXjgPPpagiu3iKVzKr2OYL+UtHzlfGH61avNTGFkB1fWMPTQe3uLBw=="
+          length="6886270"
+          type="application/octet-stream" />
+        <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      </item>
+    <item>
+        <title>Version 1.9.1</title>
+        <description><![CDATA[
+          <h3>v1.9.1</h3>
+          <ul>
+            <li>l10n: Match Serbian and Punjabi scripts</li>
+            <li>settings: Move Instant swipes to Extras</li>
+          </ul>
         ]]></description>
         <sparkle:fullReleaseNotesLink>https://github.com/gechr/WhichSpace/releases</sparkle:fullReleaseNotesLink>
         <pubDate>Sat, 02 Jan 2027 02:24:40 +0000</pubDate>
@@ -4807,6 +4833,6 @@ This file is signed. Run sign_update on it after every change.
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: dTnhKdu/8Xf9Ycewt+EWBz1cY9NL/yhQtJL7k4e/Tzp238WL+gMmclXIudwYijBxi8n0TPeNIFQIJFNouXttBw==
-length: 222032
+edSignature: wfCMZWdrbr71T7esgjTT+EEUmpvHASlWtc6yTUDbIAeAMSed601remYMfy8nqFkO74p/Tc/Kz2dwD0WhisDPBA==
+length: 223174
 -->
